@@ -259,6 +259,64 @@ test_that("mapfastej_counties() works", {     # slow
   })
 })
 ############################################## #
+
+test_that("mapfastej_counties() keeps each county's color and popup when an invalid site is listed first", {
+  # issue #801: the map had fewer shapes than rows, so colors and popups landed on the wrong counties
+  bysite <- data.table::copy(testoutput_ejamit_fips_counties$results_bysite)[1:3, ]
+  bysite <- rbind(bysite[1, ], bysite) # row 1 will be the invalid site
+  bysite[1, names(bysite) := lapply(.SD, function(z) z[NA])]
+  bysite$valid <- c(FALSE, TRUE, TRUE, TRUE)
+  bysite$pctile.Demog.Index.Supp <- c(NA, 50, 85, 97) # gray, yellow, red for the 3 valid counties
+  countynames <- fips2countyname(bysite$ejam_uniq_id[2:4])
+
+  polygons_added <- function(m) {
+    m$x$calls[[which(sapply(m$x$calls, function(z) z$method) == "addPolygons")[1]]]$args
+  }
+  legend_added <- function(m) {
+    m$x$calls[[which(sapply(m$x$calls, function(z) z$method) == "addLegend")[1]]]$args[[1]]
+  }
+  suppressMessages(suppressWarnings({
+    x <- mapfastej_counties(bysite)
+  }))
+  expect_s3_class(x, "leaflet")
+  added <- polygons_added(x)
+  expect_length(added[[1]], 3)                    # 3 shapes
+  expect_identical(unlist(added[[2]]), 2:4)       # each is the row number of its site
+  expect_identical(added[[4]]$color, c("#BEBEBE", "#FFFF00", "#FF0000"))
+  popups <- added[[5]]
+  expect_length(popups, 3)
+  for (i in 1:3) {
+    expect_true(grepl(paste0("County: ", countynames[i]), popups[i], fixed = TRUE))
+  }
+
+  # a column that is not a percentile used to stop, with or without an invalid site
+  suppressMessages(suppressWarnings({
+    x <- mapfastej_counties(bysite, colorvarname = "ratio.to.avg.Demog.Index.Supp")
+    xvalid <- mapfastej_counties(bysite[2:4, ], colorvarname = "ratio.to.avg.Demog.Index.Supp")
+  }))
+  for (m in list(x, xvalid)) {
+    expect_s3_class(m, "leaflet")
+    expect_length(polygons_added(m)[[1]], 3)
+    expect_length(polygons_added(m)[[4]]$color, 3)
+    lgnd <- legend_added(m)
+    expect_length(lgnd$colors, 4)
+    expect_length(lgnd$labels, 4)
+  }
+  # the invalid site does not change the colors of the valid counties
+  expect_identical(polygons_added(x)[[4]]$color, polygons_added(xvalid)[[4]]$color)
+  # the highest of the 3 values is in the top bin (red), the lowest in the bottom bin (gray)
+  ratios <- bysite$ratio.to.avg.Demog.Index.Supp[2:4]
+  expect_identical(polygons_added(xvalid)[[4]]$color[which.max(ratios)], "#FF0000")
+  expect_identical(polygons_added(xvalid)[[4]]$color[which.min(ratios)], "#BEBEBE")
+
+  # nothing valid to map: NULL and a warning, not an error
+  expect_warning(
+    expect_warning(xnone <- mapfastej_counties(bysite[1, ]), "no map was drawn"),
+    "no valid fips"
+  )
+  expect_null(xnone)
+})
+############################################## #
 ############################################## #
 
 # shapes_from_fips() tests ####

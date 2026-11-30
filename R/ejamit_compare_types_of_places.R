@@ -12,7 +12,7 @@
 #' @description This function may change but works as currently designed
 #'  e.g., may change output formats of results_bytype vs results_overall
 #'
-#' @param sitepoints see [ejamit()]
+#' @param sitepoints see [ejamit()]. Leave it out (NULL) if using fips or shapefile.
 #' @param typeofsite   vector of length same as NROW(sitepoints), where
 #'   each unique value defines a group of sites
 #' @param silentinteractive passed to [ejamit()]
@@ -21,6 +21,12 @@
 #' @param shp alias (synonym) for shapefile
 #' @param fips  see [ejamit()]
 #' @param ...  see [ejamit()]
+#'
+#' @details If no site of some type can be analyzed, such as when every site of
+#'   that type is invalid, there is a warning, and that type still gets its row
+#'   in results_bytype and results_overall, with zero population and NA for the
+#'   indicators. Its sites still get their rows in results_bysite, marked as not valid.
+#'   It stops only if no site of any type can be analyzed.
 #'
 #' @return similar to ejamit output but results_overall has one row per unique typeofsite
 #' @examples
@@ -83,7 +89,7 @@
 #'
 #' @export
 #'
-ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
+ejamit_compare_types_of_places <- function(sitepoints = NULL, typeofsite = NULL,
                                            shapefile = NULL, fips = NULL,
                                            silentinteractive = TRUE, ..., shape = NULL, shp = NULL) {
 
@@ -94,6 +100,9 @@ ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
   ########################################################## #
   # note this means latlon vs fips vs shp, not type in the sense of which group (subset) that is specified via typeofsite param
   sitetype <- ejamit_sitetype_from_input(sitepoints = sitepoints, fips = fips, shapefile = shapefile)
+  if (is.null(sitetype)) {
+    stop("sitepoints, fips, or shapefile must be provided")
+  }
   ########################################################## #
 
   if (sitetype == 'fips') {
@@ -208,6 +217,7 @@ ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
   longnames           <- list()
   typeofsite_list     <- list()
   sitecount_bytype    <- list()
+  why_no_results      <- list() # for a type where no site could be analyzed, the reason
   ########################################################## #
 
   began <- Sys.time()
@@ -223,7 +233,10 @@ ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
     if (sitetype == "fips")   {fips_subset       = fips[      typeofsite == types[i]  ]} else {fips_subset       = NULL}
     if (sitetype == "shp")    {shapefile_subset  = shp[       typeofsite == types[i], ]} else {shapefile_subset  = NULL}
 
-    out <- suppressWarnings({
+    # If no site of this type can be analyzed (such as when every one is invalid), ejamit() returns NULL
+    # or stops. That must not stop the whole comparison, so the reason is noted here and, after the loop,
+    # this type gets rows of NA results (issue #801).
+    out <- try(suppressWarnings({
 
       # *** make sure ejamit() does not reASSIGN ejam_uniq_id 1:N within each group of sites
       #  we want 1:N for the full set of sites only  ***
@@ -234,7 +247,28 @@ ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
         fips       = fips_subset,
         shapefile  = shapefile_subset,
         ..., quiet = TRUE, silentinteractive = TRUE)
-    })
+    }), silent = TRUE)
+
+    if (inherits(out, "try-error") || is.null(out) || is.null(out$results_bysite)) {
+      why_no_results[[i]] <- if (inherits(out, "try-error")) {
+        trimws(conditionMessage(attr(out, "condition")))
+      } else {
+        "no valid sites"
+      }
+      n_this_type <- sum(typeofsite == types[i])
+      if (sitetype == "latlon") {ids_this_type <- sitepoints_subset$ejam_uniq_id}
+      if (sitetype == "fips")   {ids_this_type <- suppressWarnings(as.character(fips_lead_zero(fips_subset)))} # as ejamit() would report them
+      if (sitetype == "shp")    {ids_this_type <- seq_len(n_this_type)} # as ejamit() would number them
+      # just the IDs for now -- the other columns are added after the loop, once a type with results shows which columns there are
+      results_bysite[[i]]  <- data.table::data.table(ejam_uniq_id = ids_this_type)
+      results_overall[[i]] <- data.table::data.table(ejam_uniq_id = NA)
+      typeofsite_list[[i]] <- typeofsite[typeofsite == types[i]]
+      sitecount_bytype[[i]] <- n_this_type
+      ndone <- ndone + n_this_type
+      cat("No valid sites of this type, so it has no results. ")
+      next
+    }
+    why_no_results[i] <- list(NULL)
 
     results_overall[[i]] <- out$results_overall   # one row, for this group of places (this type)
     results_bysite[[i]]  <- out$results_bysite    # one row per site, in this group
@@ -262,6 +296,40 @@ ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
     junk <- speedreport(began, Sys.time(), ndone)
   }
   cat("\n\n")
+
+  # types where no site could be analyzed ####
+  # Each one gets a row of NA results in results_bytype, and one row per site in results_bysite
+  # (valid FALSE, with a reason), so every type and every site still has its row (issue #801).
+  no_results <- vapply(seq_along(types), function(i) {
+    i <= length(why_no_results) && !is.null(why_no_results[[i]])
+  }, logical(1))
+  if (all(no_results)) {
+    stop("None of the sites could be analyzed. For the first type of site (", types[1], "): ", why_no_results[[1]])
+  }
+  if (any(no_results)) {
+    has_results <- which(!no_results)[1]
+    for (i in which(no_results)) {
+      ids_this_type <- results_bysite[[i]]$ejam_uniq_id
+      # one row of NA per site, with the same columns (and types of columns) as a type that has results
+      na_bysite <- results_bysite[[has_results]][rep(NA_integer_, length(ids_this_type)), ]
+      storage.mode(ids_this_type) <- storage.mode(results_bysite[[has_results]]$ejam_uniq_id) # character for FIPS, integer otherwise
+      na_bysite[, ejam_uniq_id := ids_this_type]
+      na_bysite[, valid := FALSE]
+      na_bysite[, invalid_msg := "no site of this type could be analyzed"] # the warning below gives the reason
+      if (sitetype == "fips") {
+        na_bysite[!fips_valid(ejam_uniq_id), invalid_msg := "invalid FIPS"] # same wording as ejamit()
+      }
+      na_bysite <- ejamit_invalid_site_pop_zero(na_bysite) # pop is 0, as for any invalid site in ejamit() results
+      results_bysite[[i]] <- na_bysite
+
+      na_overall <- results_overall[[has_results]][NA_integer_, ]
+      if ("pop" %in% names(na_overall)) {na_overall[, pop := 0]} # no residents counted for this type
+      results_overall[[i]] <- na_overall
+    }
+    warning("No site could be analyzed for ", sum(no_results), " of the ", length(types),
+            " types of sites, so results for these are NA: ",
+            paste0(types[no_results], " (", unlist(why_no_results[no_results]), ")", collapse = "; "))
+  }
 
   ## Be careful about how many were submitted in original list,
   ## vs  how many valid and included in results_bysite, etc.
@@ -307,7 +375,7 @@ ejamit_compare_types_of_places <- function(sitepoints, typeofsite = NULL,
 
     # results_summarized <- 0, # format is different. ## not sure how/if to report this... *** tbd
 
-    longnames = longnames[[1]]
+    longnames = longnames[[which(!no_results)[1]]] # same for every type that has results
   )
 
   # print(data.frame(sitecount = as.vector(out$sitecount_bytype), out$results_overall[ , c("typeofsite", "pop")]))

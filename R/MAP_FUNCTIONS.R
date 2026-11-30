@@ -364,6 +364,14 @@ map_counties_in_state <- function(ST = "DE", colorcolumn = c('pop', "NAME", "POP
 #'
 #' @details This assumes that mydf$ejam_uniq_id contains county FIPS codes.
 #'
+#' Rows of mydf that are invalid sites, such as an invalid FIPS code, are not
+#'   mapped. Each county that is mapped keeps its own color and popup.
+#'
+#' If colorvarname is a numeric column that is not a percentile (and colorbins,
+#'   colorfills, colorlabels and colorpalette are left at their defaults),
+#'   the same 4 colors are used with cutoffs at the 80th, 90th and 95th
+#'   percentiles of the values in mydf, and the legend shows those cutoffs.
+#'
 #' For standard percentile columns produced by [ejamit()], a county's
 #'   aggregated indicator score is compared with the blockgroup distribution
 #'   in the US or its State, depending on colorvarname. A county shown at the
@@ -373,7 +381,9 @@ map_counties_in_state <- function(ST = "DE", colorcolumn = c('pop', "NAME", "POP
 #'
 #' @seealso [mapfastej()] [map_shapes_leaflet()]
 #' @return leaflet html widget (but if static_not_leaflet = TRUE,
-#'   returns just shapes_counties_from_countyfips(mydf$ejam_uniq_id))
+#'   returns just shapes_from_fips(mydf$ejam_uniq_id), which has one row per
+#'   row of mydf, with an empty shape for an invalid site).
+#'   Returns NULL, with a warning, if there is nothing to map.
 #' @examples \dontrun{
 #' myfips = fips_counties_from_state_abbrev(c("AL", "GA", "MS"))
 #' mydf = ejamit(fips = myfips )$results_bysite
@@ -405,6 +415,7 @@ mapfastej_counties <- function(mydf, colorvarname = "pctile.Demog.Index.Supp",
     mydf <- out$results_bysite
     rm(out)
   }
+  scores_binned <- NULL # used only if colorvarname is a column that is not a percentile
 
   # *** CANNOT HANDLE colorvarname = ANYTHING ELSE BESIDES THOSE SCALED 0 TO 100, SO FAR
   if (!(colorvarname %in% names(mydf))) {
@@ -427,23 +438,70 @@ mapfastej_counties <- function(mydf, colorvarname = "pctile.Demog.Index.Supp",
   } else {
     if (missing(colorfills) && missing(colorlabels) && missing(colorbins) && missing(colorpalette)) {
       if (!grepl('pctile', colorvarname)) {
-        # it is not one of the standard percentile variables so it might not vary 0:100 as defaults assume it does
-        setDF(mydf)
-        scores <- mydf[ , colorvarname]
-        colorfills = colorfills
-        probs = c(0.80, 0.90, 0.95)
-        colorbins = quantile(scores, probs = probs) # quantiles of provided values not of all in some universe overall
-        colorlabels = paste0(round(colorbins,2), " (", 100*probs, "%ile of these)")
-        colorpalette = colorpalette
+        # It is not one of the standard percentile variables, so it might not vary 0:100 as the defaults assume.
+        # Use the same 4 colors, with cutoffs at the 80th, 90th and 95th percentiles of the values provided
+        # (not of all places in some larger universe). Invalid sites have no value (NA) and are left out.
+        scores <- mydf[[colorvarname]]
+        if (!is.numeric(scores)) {
+          stop("colorvarname must be the name of a numeric column of mydf, but '", colorvarname, "' is not numeric")
+        }
+        probs <- c(0.80, 0.90, 0.95)
+        if (any(is.finite(scores))) {
+          scores[!is.finite(scores)] <- NA
+          cuts <- as.vector(stats::quantile(scores, probs = probs, na.rm = TRUE))
+          # Bin numbers 1-4, so the 4 colors and 4 legend labels match. A cutoff belongs to the higher bin.
+          scores_binned <- findInterval(scores, cuts) + 1L
+        } else {
+          cuts <- rep(NA_real_, length(probs))
+          scores_binned <- rep(NA_integer_, length(scores))
+        }
+        colorbins <- c(0.5, 1.5, 2.5, 3.5, 4.5) # boundaries around bin numbers 1-4
+        colorlabels <- c(
+          paste0("< ", round(cuts[1], 2), " (below ", 100 * probs[1], "%ile of these)"),
+          paste0(round(cuts, 2), "+ (", 100 * probs, "%ile of these)")
+        )
       }
     }
   }
 
-  mymapdata <- shapes_counties_from_countyfips(mydf$ejam_uniq_id)
+  # mydf has one row per site, including invalid sites, so get one shape per row:
+  # shapes_from_fips() returns an empty shape for a FIPS that is invalid or missing, and
+  # map_shapes_leaflet() drops each empty shape together with its popup and its color.
+  # (shapes_counties_from_countyfips() returns only the valid ones, so colors and popups
+  # were put on the wrong counties if any row was invalid - issue #801.)
+  ids <- mydf$ejam_uniq_id
+  suppressWarnings({
+    idtype <- fipstype(ids)
+    idtype[!fips_valid(ids)] <- NA
+  })
+  if (any(!is.na(idtype) & !(idtype %in% "county"))) {
+    stop("mapfastej_counties() expects mydf$ejam_uniq_id to be county FIPS codes")
+  }
+  mymapdata <- shapes_from_fips(ids)
+  if (is.null(mymapdata) || NROW(mymapdata) != NROW(mydf)) {
+    warning("Could not get one boundary per row of mydf, so no map was drawn")
+    return(NULL)
+  }
+  if (inherits(mymapdata, "sf")) {
+    has_shape <- !(sf::st_is_empty(mymapdata) %in% TRUE)
+    if (!any(has_shape)) {
+      warning("No valid county FIPS codes with boundaries were found in mydf$ejam_uniq_id, so no map was drawn")
+      return(NULL)
+    }
+    if (any(!has_shape)) {
+      message(sum(!has_shape), " of ", length(has_shape),
+              " rows are not mapped (invalid site or no boundary found)")
+    }
+  } else {
+    has_shape <- rep(TRUE, NROW(mymapdata))
+  }
 
   setDT(mydf)
   ## see color-coding of one percentile variable:
   scores <- as.vector(unlist(mydf[ , ..colorvarname]))
+  if (!is.null(scores_binned)) {
+    scores <- scores_binned # bin numbers 1-4, for a column that is not a percentile
+  }
   if (length(colorbins) >= 2L) {
     shading <- pctile2colorhex(scores, colorbins = colorbins,
                                colorfills = colorpalette, na.color = "#808080")
@@ -455,8 +513,9 @@ mapfastej_counties <- function(mydf, colorvarname = "pctile.Demog.Index.Supp",
 
   if (static_not_leaflet) {
 
-    map_shapes_plot(mymapdata, main = main, ...) # or just # plot(mymapdata)
-    plot(mymapdata, col = shading, add = TRUE)
+    # empty shapes (invalid sites) are not drawn, and each color stays with its own shape
+    map_shapes_plot(mymapdata[has_shape, ], main = main, ...)
+    plot(sf::st_geometry(mymapdata)[has_shape], col = shading[has_shape], add = TRUE)
     # to color code and flag the max value county:
     # flagged <- which.max(df[ , ..colorvarname])
     # plot(mymapdata[flagged, ], col = "purple", add = TRUE)

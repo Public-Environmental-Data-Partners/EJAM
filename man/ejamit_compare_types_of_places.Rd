@@ -5,7 +5,7 @@
 \title{Compare subsets (types) of places that are all from one list}
 \usage{
 ejamit_compare_types_of_places(
-  sitepoints,
+  sitepoints = NULL,
   typeofsite = NULL,
   shapefile = NULL,
   fips = NULL,
@@ -16,7 +16,7 @@ ejamit_compare_types_of_places(
 )
 }
 \arguments{
-\item{sitepoints}{see \code{\link[=ejamit]{ejamit()}}}
+\item{sitepoints}{see \code{\link[=ejamit]{ejamit()}}. Leave it out (NULL) if using fips or shapefile.}
 
 \item{typeofsite}{vector of length same as NROW(sitepoints), where
 each unique value defines a group of sites}
@@ -39,6 +39,13 @@ similar to ejamit output but results_overall has one row per unique typeofsite
 \description{
 This function may change but works as currently designed
 e.g., may change output formats of results_bytype vs results_overall
+}
+\details{
+If no site of some type can be analyzed, such as when every site of
+that type is invalid, there is a warning, and that type still gets its row
+in results_bytype and results_overall, with zero population and NA for the
+indicators. Its sites still get their rows in results_bysite, marked as not valid.
+It stops only if no site of any type can be analyzed.
 }
 \examples{
   out <- ejamit_compare_types_of_places(testpoints_10[1:4, ],

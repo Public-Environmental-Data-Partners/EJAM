@@ -77,10 +77,70 @@ test_that("ejamit_compare_types_of_places error if type of place not provided", 
   })
 })
 ############################################################ #
+test_that("a type whose sites are all invalid gets NA results instead of stopping (issue #801)", {
 
+  # every site of type A is invalid, and type A is listed first.
+  # fips is used without sitepoints, which also used to stop.
+  expect_warning({
+    junk <- capture_output({
+      suppressMessages({
+        out <- ejamit_compare_types_of_places(
+          fips = c("99999", "10999", "10001", "10003"),
+          typeofsite = c("A", "A", "B", "B")
+        )
+      })
+    })
+  }, "No site could be analyzed for 1 of the 2 types")
 
+  expect_equal(out$types, c("A", "B"))
+  expect_identical(out$sitecount_bytype, c(2L, 2L))
+  expect_equal(out$typeofsite, c("A", "A", "B", "B"))
 
+  # one row per input site, in input order, with the invalid sites marked
+  expect_equal(NROW(out$results_bysite), 4)
+  expect_equal(out$results_bysite$ejam_uniq_id, c(NA, "10999", "10001", "10003"))
+  expect_equal(out$results_bysite$valid, c(FALSE, FALSE, TRUE, TRUE))
+  expect_equal(out$results_bysite$invalid_msg[1:2], c("invalid FIPS", "invalid FIPS"))
+  expect_equal(out$results_bysite$pop[1:2], c(0, 0))
+  expect_true(all(is.na(out$results_bysite$pctlowinc[1:2])))
+  expect_true(all(out$results_bysite$pop[3:4] > 0))
 
+  # one row per type, with NA results for the type that has no valid sites
+  expect_equal(NROW(out$results_bytype), 2)
+  expect_equal(out$results_overall$typeofsite, c("A", "B"))
+  expect_equal(out$results_bytype$valid, c(0, 2))
+  expect_equal(out$results_bytype$pop[1], 0)
+  expect_true(is.na(out$results_bytype$pctlowinc[1]))
+  expect_false(is.na(out$results_bytype$pctlowinc[2]))
+  expect_equal(out$validstats$valid, c(0, 2))
+  expect_equal(out$validstats$pctofallpop, c(0, 100))
+  expect_true(length(out$longnames) > 0)
 
-
+  # type B has the same results as when it is analyzed on its own
+  junk <- capture_output({
+    suppressMessages({
+      suppressWarnings({
+        outB <- ejamit_compare_types_of_places(fips = c("10001", "10003"), typeofsite = c("B", "B"))
+      })
+    })
+  })
+  expect_equal(out$results_bytype$pop[2], outB$results_bytype$pop[1])
+  expect_equal(out$results_bysite$pop[3:4], outB$results_bysite$pop)
+})
+############################################################ #
+test_that("it stops with a clear message if no site of any type is valid, or no sites are given", {
+  expect_error({
+    junk <- capture_output({
+      suppressMessages({
+        suppressWarnings({
+          ejamit_compare_types_of_places(fips = c("99999", "99998"), typeofsite = c("A", "B"))
+        })
+      })
+    })
+  }, "None of the sites could be analyzed")
+  expect_error(
+    ejamit_compare_types_of_places(typeofsite = "A"),
+    "sitepoints, fips, or shapefile must be provided"
+  )
+})
 ############################################################ #

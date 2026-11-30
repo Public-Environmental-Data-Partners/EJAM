@@ -51,13 +51,23 @@ or to \code{\link[=map_shapes_leaflet]{map_shapes_leaflet()}} which passes it to
 }
 \value{
 leaflet html widget (but if static_not_leaflet = TRUE,
-returns just shapes_counties_from_countyfips(mydf$ejam_uniq_id))
+returns just shapes_from_fips(mydf$ejam_uniq_id), which has one row per
+row of mydf, with an empty shape for an invalid site).
+Returns NULL, with a warning, if there is nothing to map.
 }
 \description{
 Map - County polygons / boundaries - Create leaflet or static map of results of analysis
 }
 \details{
 This assumes that mydf$ejam_uniq_id contains county FIPS codes.
+
+Rows of mydf that are invalid sites, such as an invalid FIPS code, are not
+mapped. Each county that is mapped keeps its own color and popup.
+
+If colorvarname is a numeric column that is not a percentile (and colorbins,
+colorfills, colorlabels and colorpalette are left at their defaults),
+the same 4 colors are used with cutoffs at the 80th, 90th and 95th
+percentiles of the values in mydf, and the legend shows those cutoffs.
 
 For standard percentile columns produced by \code{\link[=ejamit]{ejamit()}}, a county's
 aggregated indicator score is compared with the blockgroup distribution

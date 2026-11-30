@@ -24,6 +24,9 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 - `ejam2shapefile()` works for FIPS analyses (buffered if the analysis used a buffer; invalid FIPS codes get empty shapes) and no longer turns the input data.table into a data.frame (#797).
 - `mapfast()` maps results that include invalid FIPS codes, and a shape with no boundary no longer shifts the colors of the shapes after it (#793).
 - `getblocksnearby_from_fips()` gives each copy of a repeated FIPS code its own blockgroups, instead of none for the first copy and double for the last (#793).
+- `mapfastej_counties()` keeps each county's own color and popup when a FIPS code is invalid, and works with a color column that is not a percentile (#801).
+- `ejam2map()` with `sitenumber` maps that row of the results even if an earlier site is invalid, instead of mapping all sites (#801).
+- `ejamit_compare_types_of_places()` no longer stops when every site of one type is invalid, and accepts `fips` or `shapefile` without `sitepoints` (#801).
 
 ### For developers
 
