@@ -4,7 +4,7 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 
 ### Fixes that can change results
 
-- **Polygon and buffered-FIPS analyses** no longer miss some Census blocks, and so some residents, inside the area (#763).
+- **Polygon, city, ZIP code, and buffered-FIPS analyses** no longer miss some Census blocks, and so some residents, inside the area (#763).
 - **A FIPS code listed twice** is analyzed once. Later copies stay in the results as invalid rows, with a warning, instead of each copy reporting double the population (#793).
 - **Places sent from another app** (such as EJSCREEN) to the EJAM web app no longer get a buffer that wasn't asked for. They use the distance that was sent, or none (#763, #766).
 - **When some sites are invalid,** results stay in input order, so each site's report link is on its own row. Site counts and percentages (such as the percent of sites near schools) count only the sites analyzed, and the multisite report still names the type of place (#793, #801).
