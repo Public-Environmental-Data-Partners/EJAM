@@ -352,6 +352,8 @@ map_counties_in_state <- function(ST = "DE", colorcolumn = c('pop', "NAME", "POP
 #' @param colorfills Vector of colors shown in the legend. The historical
 #'   default is darkgray, yellow, orange, and darkred. Set this to the same
 #'   colors as colorpalette to match the polygon fills exactly.
+#'   (For a column that is not a percentile, the legend already uses the
+#'   colors of colorpalette if these are left at their defaults -- see details.)
 #' @param colorlabels Vector of text labels shown in the legend, one per bin.
 #' @param colorbins Increasing bin boundaries INCLUDING endpoints; the default
 #'   is c(0, 80, 90, 95, 100). A cutoff belongs to the higher bin, and 100 is
@@ -370,7 +372,8 @@ map_counties_in_state <- function(ST = "DE", colorcolumn = c('pop', "NAME", "POP
 #' If colorvarname is a numeric column that is not a percentile (and colorbins,
 #'   colorfills, colorlabels and colorpalette are left at their defaults),
 #'   the same 4 colors are used with cutoffs at the 80th, 90th and 95th
-#'   percentiles of the values in mydf, and the legend shows those cutoffs.
+#'   percentiles of the values of the counties that are mapped. The legend
+#'   shows those cutoffs, in the same colors as the counties (colorpalette).
 #'
 #' For standard percentile columns produced by [ejamit()], a county's
 #'   aggregated indicator score is compared with the blockgroup distribution
@@ -415,7 +418,8 @@ mapfastej_counties <- function(mydf, colorvarname = "pctile.Demog.Index.Supp",
     mydf <- out$results_bysite
     rm(out)
   }
-  scores_binned <- NULL # used only if colorvarname is a column that is not a percentile
+  bin_by_quantile <- FALSE # TRUE only if colorvarname is a column that is not a percentile
+  na_color <- "#808080"    # fill for a county with no score
 
   # *** CANNOT HANDLE colorvarname = ANYTHING ELSE BESIDES THOSE SCALED 0 TO 100, SO FAR
   if (!(colorvarname %in% names(mydf))) {
@@ -439,27 +443,11 @@ mapfastej_counties <- function(mydf, colorvarname = "pctile.Demog.Index.Supp",
     if (missing(colorfills) && missing(colorlabels) && missing(colorbins) && missing(colorpalette)) {
       if (!grepl('pctile', colorvarname)) {
         # It is not one of the standard percentile variables, so it might not vary 0:100 as the defaults assume.
-        # Use the same 4 colors, with cutoffs at the 80th, 90th and 95th percentiles of the values provided
-        # (not of all places in some larger universe). Invalid sites have no value (NA) and are left out.
-        scores <- mydf[[colorvarname]]
-        if (!is.numeric(scores)) {
+        # The same 4 colors are used, with cutoffs worked out below, once it is known which rows are mapped.
+        if (!is.numeric(mydf[[colorvarname]])) {
           stop("colorvarname must be the name of a numeric column of mydf, but '", colorvarname, "' is not numeric")
         }
-        probs <- c(0.80, 0.90, 0.95)
-        if (any(is.finite(scores))) {
-          scores[!is.finite(scores)] <- NA
-          cuts <- as.vector(stats::quantile(scores, probs = probs, na.rm = TRUE))
-          # Bin numbers 1-4, so the 4 colors and 4 legend labels match. A cutoff belongs to the higher bin.
-          scores_binned <- findInterval(scores, cuts) + 1L
-        } else {
-          cuts <- rep(NA_real_, length(probs))
-          scores_binned <- rep(NA_integer_, length(scores))
-        }
-        colorbins <- c(0.5, 1.5, 2.5, 3.5, 4.5) # boundaries around bin numbers 1-4
-        colorlabels <- c(
-          paste0("< ", round(cuts[1], 2), " (below ", 100 * probs[1], "%ile of these)"),
-          paste0(round(cuts, 2), "+ (", 100 * probs, "%ile of these)")
-        )
+        bin_by_quantile <- TRUE
       }
     }
   }
@@ -499,12 +487,33 @@ mapfastej_counties <- function(mydf, colorvarname = "pctile.Demog.Index.Supp",
   setDT(mydf)
   ## see color-coding of one percentile variable:
   scores <- as.vector(unlist(mydf[ , ..colorvarname]))
-  if (!is.null(scores_binned)) {
-    scores <- scores_binned # bin numbers 1-4, for a column that is not a percentile
+  if (bin_by_quantile) {
+    # A column that is not a percentile: cutoffs at the 80th, 90th and 95th percentiles of the values of
+    # the counties that are mapped (not of all places in some larger universe). A row that is not mapped
+    # is left out, so that it cannot move the cutoffs of the counties that are shown.
+    scores[!has_shape | !is.finite(scores)] <- NA
+    probs <- c(0.80, 0.90, 0.95)
+    colorbins <- c(0.5, 1.5, 2.5, 3.5, 4.5) # boundaries around bin numbers 1-4
+    if (any(!is.na(scores))) {
+      cuts <- as.vector(stats::quantile(scores, probs = probs, na.rm = TRUE))
+      # Bin numbers 1-4, so the 4 colors and 4 legend labels match. A cutoff belongs to the higher bin.
+      scores <- findInterval(scores, cuts) + 1L
+      # The legend shows exactly the colors that fill the counties.
+      colorfills <- pctile2colorhex(1:4, colorbins = colorbins, colorfills = colorpalette, na.color = na_color)
+      colorlabels <- c(
+        paste0("< ", round(cuts[1], 2), " (below ", 100 * probs[1], "%ile of these)"),
+        paste0(round(cuts, 2), "+ (", 100 * probs, "%ile of these)")
+      )
+    } else {
+      # no county that is mapped has a score, so there are no cutoffs to show
+      scores <- rep(NA_integer_, length(scores))
+      colorfills <- na_color
+      colorlabels <- "No data"
+    }
   }
   if (length(colorbins) >= 2L) {
     shading <- pctile2colorhex(scores, colorbins = colorbins,
-                               colorfills = colorpalette, na.color = "#808080")
+                               colorfills = colorpalette, na.color = na_color)
   } else {
     # Retain Leaflet's numeric bin-count mode, including single-color maps.
     pal <- leaflet::colorBin(palette = colorpalette, domain = NULL, bins = colorbins)

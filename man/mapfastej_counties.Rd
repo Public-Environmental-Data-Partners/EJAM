@@ -26,7 +26,9 @@ mapfastej_counties(
 
 \item{colorfills}{Vector of colors shown in the legend. The historical
 default is darkgray, yellow, orange, and darkred. Set this to the same
-colors as colorpalette to match the polygon fills exactly.}
+colors as colorpalette to match the polygon fills exactly.
+(For a column that is not a percentile, the legend already uses the
+colors of colorpalette if these are left at their defaults -- see details.)}
 
 \item{colorlabels}{Vector of text labels shown in the legend, one per bin.}
 
@@ -67,7 +69,8 @@ mapped. Each county that is mapped keeps its own color and popup.
 If colorvarname is a numeric column that is not a percentile (and colorbins,
 colorfills, colorlabels and colorpalette are left at their defaults),
 the same 4 colors are used with cutoffs at the 80th, 90th and 95th
-percentiles of the values in mydf, and the legend shows those cutoffs.
+percentiles of the values of the counties that are mapped. The legend
+shows those cutoffs, in the same colors as the counties (colorpalette).
 
 For standard percentile columns produced by \code{\link[=ejamit]{ejamit()}}, a county's
 aggregated indicator score is compared with the blockgroup distribution

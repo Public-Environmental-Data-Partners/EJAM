@@ -308,6 +308,33 @@ test_that("mapfastej_counties() keeps each county's color and popup when an inva
   ratios <- bysite$ratio.to.avg.Demog.Index.Supp[2:4]
   expect_identical(polygons_added(xvalid)[[4]]$color[which.max(ratios)], "#FF0000")
   expect_identical(polygons_added(xvalid)[[4]]$color[which.min(ratios)], "#BEBEBE")
+  # the legend shows the same colors that fill the counties, lowest bin first
+  for (m in list(x, xvalid)) {
+    legendcolors <- as.character(legend_added(m)$colors) # leaflet stores them as class AsIs
+    expect_identical(legendcolors, c("#BEBEBE", "#FFFF00", "#FFA500", "#FF0000"))
+    expect_true(all(polygons_added(m)[[4]]$color %in% legendcolors))
+    expect_identical(polygons_added(m)[[4]]$color[which.max(ratios)], legendcolors[4])
+    expect_identical(polygons_added(m)[[4]]$color[which.min(ratios)], legendcolors[1])
+  }
+
+  # a row that is not mapped does not move the cutoffs, even if it has a very large score
+  outlier <- data.table::copy(bysite)
+  outlier$ratio.to.avg.Demog.Index.Supp[1] <- 1e6 # row 1 has no FIPS, so it is not mapped
+  suppressMessages(suppressWarnings({
+    xoutlier <- mapfastej_counties(outlier, colorvarname = "ratio.to.avg.Demog.Index.Supp")
+  }))
+  expect_identical(polygons_added(xoutlier)[[4]]$color, polygons_added(xvalid)[[4]]$color)
+  expect_identical(as.character(legend_added(xoutlier)$labels), as.character(legend_added(xvalid)$labels))
+
+  # no county that is mapped has a score: a "No data" key, not cutoffs of NA
+  nodata <- data.table::copy(outlier)
+  nodata$ratio.to.avg.Demog.Index.Supp[2:4] <- NA
+  suppressMessages(suppressWarnings({
+    xnodata <- mapfastej_counties(nodata, colorvarname = "ratio.to.avg.Demog.Index.Supp")
+  }))
+  expect_identical(polygons_added(xnodata)[[4]]$color, rep("#808080", 3))
+  expect_identical(as.character(legend_added(xnodata)$colors), "#808080")
+  expect_identical(as.character(legend_added(xnodata)$labels), "No data")
 
   # nothing valid to map: NULL and a warning, not an error
   expect_warning(

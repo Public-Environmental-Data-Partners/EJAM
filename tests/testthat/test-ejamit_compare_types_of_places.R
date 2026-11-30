@@ -128,6 +128,47 @@ test_that("a type whose sites are all invalid gets NA results instead of stoppin
   expect_equal(out$results_bysite$pop[3:4], outB$results_bysite$pop)
 })
 ############################################################ #
+test_that("a failed analysis of a type that has valid sites is not reported as invalid sites", {
+
+  # Type A has a valid FIPS, but its analysis fails (as a failed download would make it fail).
+  # That must stop with the reason, not come back as an invalid site with zero population.
+  real_ejamit <- ejamit
+  testthat::local_mocked_bindings(
+    ejamit = function(sitepoints = NULL, fips = NULL, shapefile = NULL, ...) {
+      if (any(fips %in% "10005")) {stop("Cannot download boundaries")}
+      real_ejamit(sitepoints = sitepoints, fips = fips, shapefile = shapefile, ...)
+    }
+  )
+  expect_error({
+    junk <- capture_output({
+      suppressMessages({
+        suppressWarnings({
+          ejamit_compare_types_of_places(fips = c("10005", "10001"), typeofsite = c("A", "B"))
+        })
+      })
+    })
+  }, "analysis failed for the type of site 'A'.*Cannot download boundaries")
+
+  # If ejamit() returns NULL for a type with a valid FIPS, it found no blocks, and says so for that site.
+  testthat::local_mocked_bindings(
+    ejamit = function(sitepoints = NULL, fips = NULL, shapefile = NULL, ...) {
+      if (any(fips %in% "10005")) {return(NULL)}
+      real_ejamit(sitepoints = sitepoints, fips = fips, shapefile = shapefile, ...)
+    }
+  )
+  expect_warning({
+    junk <- capture_output({
+      suppressMessages({
+        out <- ejamit_compare_types_of_places(fips = c("99999", "10005", "10001"), typeofsite = c("A", "A", "B"))
+      })
+    })
+  }, "no residents found at any valid site")
+  expect_equal(out$results_bysite$valid, c(FALSE, FALSE, TRUE))
+  expect_equal(out$results_bysite$invalid_msg[1], "invalid FIPS")
+  expect_true(grepl("no block centroids", out$results_bysite$invalid_msg[2]))
+  expect_equal(out$results_bysite$pop[1:2], c(0, 0))
+})
+############################################################ #
 test_that("it stops with a clear message if no site of any type is valid, or no sites are given", {
   expect_error({
     junk <- capture_output({
