@@ -817,7 +817,7 @@ test_that("Excel and county-map defaults retain their existing argument names an
 test_that("county maps use shared hex colors and preserve single-color maps", {
   shading <- NULL
   testthat::local_mocked_bindings(
-    shapes_counties_from_countyfips = function(x) data.frame(id = x),
+    shapes_from_fips = function(x) data.frame(id = x),
     map_shapes_leaflet = function(shapes, color, ...) {
       shading <<- color
       leaflet::leaflet()

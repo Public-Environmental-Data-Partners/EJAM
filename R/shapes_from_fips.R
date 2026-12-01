@@ -197,7 +197,14 @@ shapes_from_fips <- function(fips,
         return(NULL)
       } else {
         # stop("Error in downloading shapefile from API. Check your internet connection and the API URL.")
-        warning("Error in downloading some shapefile data from API. Check your internet connection and the API URL.")
+        # The message is the same as it has been. The class and the download_error field let a caller
+        # tell a failed download apart from boundaries that do not exist, and see why it failed.
+        warning(warningCondition(
+          "Error in downloading some shapefile data from API. Check your internet connection and the API URL.",
+          download_error = trimws(conditionMessage(attr(shp, "condition"))),
+          class = "ejam_boundary_download_failed",
+          call = sys.call()
+        ))
         return(TRUE)
       }
     } else {

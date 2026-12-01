@@ -31,6 +31,9 @@
 #' @param sitenumber Optional integer. If a valid positive integer is provided,
 #'   only that one site (row `sitenumber` of `ejamitout$results_bysite`) is
 #'   mapped. If omitted, NULL, zero, negative, or out of range, all sites are mapped.
+#'   Rows of invalid sites count, since `results_bysite` has one row per input site:
+#'   with 4 sites of which the 2nd is invalid, `sitenumber = 4` maps the 4th.
+#'   If the chosen site is invalid, there is a warning and the map may be empty.
 #'   Works for all site types (latlon, fips, shp): when `sitetype` is "fips"
 #'   and `shp` is provided, both the results table and `shp` are subsetted to
 #'   the requested row; when `shp` is not provided, the FIPS polygon is
@@ -128,13 +131,26 @@ ejam2map <- function(ejamitout, column_names = "ej", launch_browser = TRUE, shp 
   sitenumber <- as.numeric(sitenumber)
 
   ##   nsites ####
-  nsites <- NROW(ejamitout$results_bysite[ejamitout$results_bysite$valid %in% TRUE, ]) # might differ from ejamout1$sitecount_unique
-  # if (sitenumber > nsites) {stop("sitenumber > number of sites found in results")}
-  if (all(is.na(sitenumber)) || sitenumber > nsites) {
+  # sitenumber is a row number of results_bysite, which has one row per input site including
+  # invalid ones. So it is compared with the number of rows, not with the number of valid sites:
+  # with 4 rows and row 2 invalid, sitenumber = 4 must still pick row 4 (issue #801).
+  nrows_bysite <- NROW(ejamitout$results_bysite)
+  if ("valid" %in% names(ejamitout$results_bysite)) {
+    site_is_valid <- ejamitout$results_bysite$valid %in% TRUE
+  } else {
+    site_is_valid <- rep(TRUE, nrows_bysite) # a table with no valid column is assumed to have only valid sites
+  }
+  nsites <- sum(site_is_valid) # number of valid sites. might differ from ejamout1$sitecount_unique
+  if (all(is.na(sitenumber)) || sitenumber > nrows_bysite) {
     sitenumber <- -1
   }
   if (sitenumber %in% -1 && nsites == 1) {
-    sitenumber <- which(ejamitout$results_bysite$valid %in% TRUE)[1]
+    sitenumber <- which(site_is_valid)[1]
+  }
+  if (sitenumber > 0 && !site_is_valid[sitenumber]) {
+    why <- ejamitout$results_bysite$invalid_msg[sitenumber]
+    why <- if (length(why) == 1 && !is.na(why) && nzchar(why)) paste0(" (", why, ")") else ""
+    warning("Site ", sitenumber, " is not a valid site", why, ", so it may be missing from the map.")
   }
 
   ##  ALL sites vs only Nth site ###################################################
