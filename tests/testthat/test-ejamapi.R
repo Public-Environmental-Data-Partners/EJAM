@@ -209,6 +209,28 @@ for (endpoint in c("data", "report")) {
       })
     })
     ##################### #
+    testthat::test_that(paste0(endpoint, ": ", "scale state, city, tract need every fips to be that type"), {
+      junk <- capture_output({
+        x <- ejamapi(fips = c("10", "44"), dry_run = eg, endpoint = endpoint, browse = browse, scale = "state")
+        expect_equal(x$body$data$scale, "state")
+        # a state name or abbreviation counts as a state, as it does in the API
+        x <- ejamapi(fips = "DE", dry_run = eg, endpoint = endpoint, browse = browse, scale = "state")
+        expect_equal(x$body$data$scale, "state")
+        x <- ejamapi(fips = "10001040100", dry_run = eg, endpoint = endpoint, browse = browse, scale = "Tract")
+        expect_equal(x$body$data$scale, "tract")
+        x <- ejamapi(fips = "4835000", dry_run = eg, endpoint = endpoint, browse = browse, scale = "city")
+        expect_equal(x$body$data$scale, "city")
+        expect_error(
+          ejamapi(fips = fips_county1, dry_run = eg, endpoint = endpoint, browse = browse, scale = "tract"),
+          "every FIPS code must be a tract FIPS")
+        expect_error(
+          ejamapi(fips = c("10", fips_county1), dry_run = eg, endpoint = endpoint, browse = browse, scale = "state"),
+          "every FIPS code must be a state FIPS")
+        expect_error(
+          ejamapi(fips = fips_county1, dry_run = eg, endpoint = endpoint, browse = browse, scale = "zipcode"))
+      })
+    })
+    ##################### #
     testthat::test_that(paste0(endpoint, ": ", "multi point ok"), {
       ### >1
       expect_no_error({

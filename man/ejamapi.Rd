@@ -64,6 +64,8 @@ Ignored for the endpoint "report". Assuming fips is provided:
 \item "blockgroup" returns one row for each blockgroup found within the fips
 (for example, all blockgroups in a County fips, which can be very many rows).
 \item "county" returns one row for each county in a State fips, or one row for a County fips.
+\item "state", "city" (a Census place) or "tract" returns one row for each fips as given.
+Every fips must be of that type: these never split or combine areas.
 \item If scale is not specified, every fips must be a blockgroup FIPS, and each
 is returned as one row. For any other fips, scale must be specified:
 no scale is assumed, and leaving it out is an error.
@@ -185,6 +187,9 @@ t(xcounty[1:4,3:100])
 
 # 1 county as one row
 xcounty1 = ejamapi(fips="10001", scale="county", endpoint = "data", dry_run=eg)
+
+# 2 states, one row each
+xstates = ejamapi(fips=c("10", "44"), scale="state", endpoint = "data", dry_run=eg)
 
 # blockgroup FIPS need no scale
 xbg2 = ejamapi(fips=c("100010401001", "100010402011"), endpoint = "data", dry_run=eg)
