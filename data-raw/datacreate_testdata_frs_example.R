@@ -14,5 +14,5 @@ if (any(!keep)) {
   x <- x[keep, , drop = FALSE]
   write.csv(x, csv_path, row.names = FALSE, na = "")
   openxlsx::write.xlsx(x,
-    "inst/testdata/registryid/FRS_example_data.xlsx", overwrite = TRUE)
+    "inst/testdata/registryid/FRS_example_data.xlsx", overwrite = TRUE, creator = "EJAM")
 }

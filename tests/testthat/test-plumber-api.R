@@ -29,7 +29,7 @@ plumb_mirror <- function() {
 test_that("EJAM-API mirror file plumbs and defines the deployed endpoints", {
   pr <- plumb_mirror()
   paths <- route_paths(pr)
-  expect_true(all(c("/", "/data", "/query", "/report", "/handoff", "/handoff/<token>") %in% paths))
+  expect_true(all(c("/", "/data", "/query", "/report", "/handoff", "/handoff/<token>", "/warmup") %in% paths))
   # /report must be there twice (GET and POST)
   allpaths <- unlist(lapply(pr$endpoints, function(group) vapply(group, function(e) e$path, character(1))))
   expect_gte(sum(allpaths == "/report"), 2)
@@ -52,7 +52,7 @@ test_that("draft endpoints file plumbs and defines the draft-only endpoints", {
   expect_length(intersect(paths, c("/report2", "/reportpost", "/ejamit_csv", "/doaggregate")), 0)
   # drafts must NOT define any deployed-API path: they are mounted under /draft,
   # and a same-named route would shadow or confuse the mirror after any re-sync
-  expect_length(intersect(paths, c("/", "/data", "/query", "/report", "/handoff")), 0)
+  expect_length(intersect(paths, c("/", "/data", "/query", "/report", "/handoff", "/warmup")), 0)
 })
 
 test_that("mirror + drafts compose: drafts mount at /draft with no route collisions", {

@@ -96,19 +96,56 @@ fipper <- function(area, scale = "blockgroup") {
     }
   )
 
-  # Determine the type of the provided FIPS code.
-  fips_type <- fipstype(fips_area)[1]
+  # Determine the type of each provided FIPS code.
+  fips_types <- fipstype(fips_area)
 
-  if (fips_type == scale) {
+  # No scale (the /data default): do not guess one. Block group FIPS are
+  # analyzed as given, one row each. Any other FIPS needs scale, and gets a
+  # clear message. Before this, scale = NULL reached `if (fips_type == scale)`
+  # and R stopped with "argument is of length zero" (EJAM#764).
+  if (is.null(scale) || length(scale) == 0 || is.na(scale[1]) || !nzchar(trimws(scale[1]))) {
+    if (length(fips_types) > 0 && isTRUE(all(fips_types == "blockgroup"))) {
+      return(fips_area)
+    }
+    stop('scale must be specified unless every FIPS code is a block group FIPS. Use "blockgroup" for one row per block group in the area, "county" for one row per county, or "state", "city" or "tract" for one row per FIPS code of that type.')
+  }
+  scale <- tolower(trimws(as.character(scale[1])))
+
+  # "state", "city" and "tract" return each FIPS code as given, one row each,
+  # so every FIPS code must be of that type. They never split or combine areas.
+  if (scale %in% c("state", "city", "tract")) {
+    if (length(fips_types) > 0 && isTRUE(all(fips_types == scale))) {
+      return(fips_area)
+    }
+    stop(sprintf('scale "%s" returns each FIPS code as given, so every FIPS code must be a %s FIPS. Use "blockgroup" or "county" to split an area into smaller units.', scale, scale))
+  }
+  if (!(scale %in% c("blockgroup", "county"))) {
+    stop('scale must be "blockgroup", "county", "tract", "city", or "state".')
+  }
+
+  # Every FIPS code is already at the requested scale: return them as given.
+  if (length(fips_types) > 0 && isTRUE(all(fips_types == scale))) {
     return(fips_area)
   }
 
-  # Convert the FIPS code to the desired scale.
-  switch(scale,
-         "county" = fips_counties_from_statefips(fips_area),
-         "blockgroup" = fips_bgs_in_fips(fips_area),
-         fips_area # Default to returning the original FIPS if the scale is not recognized.
-  )
+  # Convert every FIPS code to the requested scale. Each code is handled by its
+  # own type, so a mixed list gives the same result in any order.
+  if (scale == "county") {
+    # Only a state can be split into counties. A county stays as it is.
+    if (!isTRUE(all(fips_types %in% c("state", "county")))) {
+      stop('scale "county" needs state or county FIPS codes: it returns each county given, and every county in each state given.')
+    }
+    out <- unlist(lapply(seq_along(fips_area), function(i) {
+      if (fips_types[i] == "county") fips_area[i] else fips_counties_from_statefips(fips_area[i])
+    }), use.names = FALSE)
+  } else {
+    out <- fips_bgs_in_fips(fips_area)
+  }
+  out <- unique(out[!is.na(out)])
+  if (length(out) == 0) {
+    stop(sprintf("No %s was found for the FIPS codes given.", if (scale == "county") "county" else "block group"))
+  }
+  out
 }
 
 # The ejamit_interface function serves as a unified interface for the ejamit function,
@@ -491,7 +528,7 @@ function(sites = NULL, shape = NULL, fips = NULL, buffer = 0, radius = NULL, sit
 #* @param buffer The buffer radius in miles
 #* @param radius Synonym for buffer.
 #* @param geometries A boolean to indicate whether to include geometries in the output
-#* @param scale The Census geography at which to return results (blockgroup or county)
+#* @param scale Used only with fips. Required unless every FIPS code is a block group FIPS (those return one row each); otherwise leaving it out is a 400 error. "blockgroup" returns one row per block group in the area (can be very many rows). "county" returns one row per county in a state FIPS, or one row for a county FIPS. With "blockgroup" or "county", a list may mix FIPS types, and the order does not matter. "state", "city" (a Census place) and "tract" return one row for each FIPS code as given, and every FIPS code must be of that type.
 #* @post /data
 function(sites = NULL, shape = NULL, fips = NULL, buffer = 0, radius = NULL, geometries = FALSE, scale = NULL, res, zip = NULL, zipcode = NULL) {
   if (!is.null(radius)) {buffer <- radius}  # radius is a synonym (alias) for buffer
@@ -700,6 +737,15 @@ function(token, res) {
 }
 # ~ ####
 # / Docs GET ####
+
+#* Wake the API. Answers at once and does no work. Apps (the EJAM app on Start, EJSCREEN when a Reports tool is picked) call it so a stopped API starts before a report is requested. On a new container the answer comes after the start-up warm-up.
+#* @tag Docs
+#* @serializer unboxedJSON
+#* @get /warmup
+function(res) {
+  res$setHeader("Cache-Control", "no-store")
+  list(status = "ok")
+}
 
 #* Redirect the API root to the interactive documentation page, so visiting the base URL (no endpoint or parameters) shows the Swagger UI.
 #* @tag Docs
