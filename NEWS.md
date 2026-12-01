@@ -15,8 +15,10 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 - **Analyses of many FIPS codes** are much faster. For example, finding the blockgroups in all of California's tracts takes under a second instead of about 85 seconds (#791).
 - **One-site report links open faster** after an analysis in the web app, because clicking Start also wakes the EJAM API (#772).
 
-### Documentation
+### Web app and documentation
 
+- **A Roadmap button** in the web app links to the list of planned features (#722).
+- **New articles:** frequently asked questions about EJSCREEN, and descriptions of the EJ indexes and supplemental indexes, restored from EPA's archived pages.
 - **Experimental:** try EJAM's R functions in a web browser through GitHub Codespaces, without installing R. See the article "Using EJAM R functions in a browser via GitHub Codespaces" (#806).
 
 ### R functions
@@ -27,6 +29,7 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 - `mapfastej_counties()` keeps each county's own color and popup when a FIPS code is invalid, and works with a color column that is not a percentile (#801).
 - `ejam2map()` with `sitenumber` maps that row of the results even if an earlier site is invalid, instead of mapping all sites (#801).
 - `ejamit_compare_types_of_places()` no longer stops when every site of one type is invalid, and accepts `fips` or `shapefile` without `sitepoints` (#801).
+- `ejamapi()` no longer assumes `scale = "blockgroup"` for the data endpoint: with FIPS codes that are not blockgroups, `scale` must be specified, and can now also be "state", "city" or "tract" (#764).
 - Excel files that EJAM saves no longer store the computer's user name as the author (#807).
 
 ### For developers
