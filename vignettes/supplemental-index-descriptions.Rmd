@@ -35,7 +35,7 @@ Indexes are:
   (lowest) to 100 (highest). This indicator does not designate
   compliance with the national ambient air quality standard for PM2.5.
   *Source:* EPA's [Office of Air and
-  Radiation](/aboutepa/about-office-air-and-radiation).
+  Radiation](https://www.epa.gov/aboutepa/about-office-air-and-radiation).
 
   For more details on the PM2.5 indicator, including why it is important
   and what you can do moving forward, please visit the [EJScreen
@@ -59,7 +59,7 @@ Indexes are:
   (highest). This indicator does not designate compliance with the
   national ambient air quality standard for ozone. *Source*: EPA's
   [Office of Air and
-  Radiation](/aboutepa/about-office-air-and-radiation).
+  Radiation](https://www.epa.gov/aboutepa/about-office-air-and-radiation).
 
   For more details on the ozone indicator, including why it is important
   and what you can do moving forward, please visit the [EJScreen
@@ -101,7 +101,7 @@ Indexes are:
   exposed to in terms of micrograms per cubic meter (µg/m^3^). EJScreen
   presents diesel PM concentrations using percentile rank, ranging from
   0 (lowest) to 100 (highest). *Source:* EPA's [Air Toxics Screening
-  Assessment](/AirToxScreen).
+  Assessment](https://www.epa.gov/AirToxScreen).
 
   For more details on the diesel PM indicator, including why it is
   important and what you can do moving forward, please visit the
@@ -121,12 +121,12 @@ Indexes are:
   the average annual chemical concentrations in air weighted by the
   toxicity of each chemical. This indicator includes chemicals covered
   by [EPA's Toxics Release Inventory (TRI)
-  Program](/toxics-release-inventory-tri-program) which can cause
+  Program](https://www.epa.gov/toxics-release-inventory-tri-program) which can cause
   cancer, other significant human health effects, are reactive,
   ignitable, or cause significant adverse environmental effects.
   EJScreen presents these toxic releases using percentile rank, ranging
   from 0 (lowest) to 100 (highest). *Source:* EPA's [RSEI Geographic
-  Microdata](/rsei/rsei-geographic-microdata-rsei-gm).
+  Microdata](https://www.epa.gov/rsei/rsei-geographic-microdata-rsei-gm).
 
   For more details on the toxic releases to air indicator, including why
   it is important and what you can do moving forward, please visit the
@@ -215,7 +215,7 @@ Indexes are:
   nearest within 10 km), divided by distance. EJScreen presents RMP
   facility proximity using percentile rank, ranging from 0 (lowest) to
   100 (highest). *Source*: EPA's [RMP
-  database](/rmp/risk-management-program-rmp-rule-overview).
+  database](https://www.epa.gov/rmp/risk-management-program-rmp-rule-overview).
 
   For more details on the RMP facility proximity indicator, including
   why it is important and what you can do moving forward, please visit
@@ -258,7 +258,7 @@ Indexes are:
   live. This indicator is based on the sum of LUSTs and USTs within a
   1,500-foot buffered block group. EJScreen presents this relative
   density of USTs using percentile rank, ranging from 0 (lowest) to 100
-  (highest). *Source*: EPA's [UST Finder](/ust/ust-finder) tool.
+  (highest). *Source*: EPA's [UST Finder](https://www.epa.gov/ust/ust-finder) tool.
 
   For more details on the UST indicator, including why it is important
   and what you can do moving forward, please visit the [EJScreen
@@ -281,7 +281,7 @@ Indexes are:
   in downstream water bodies within 500 meters, divided by distance in
   km. EJScreen presents wastewater discharge proximity using percentile
   rank, ranging from 0 (lowest) to 100 (highest). *Source*: EPA's [RSEI
-  modeled toxic concentrations to stream reach segments](/rsei).
+  modeled toxic concentrations to stream reach segments](https://www.epa.gov/rsei).
 
   For more details on the wastewater discharge indicator, including why
   it is important and what you can do moving forward, please visit the
@@ -300,10 +300,10 @@ Indexes are:
   The environmental burden indicator for drinking water non-compliance
   highlights populations served by community water systems that have
   challenges complying with [Safe Drinking Water
-  Act](/ground-water-and-drinking-water/safe-drinking-water-information-system-sdwis-federal-reporting)
+  Act](https://www.epa.gov/ground-water-and-drinking-water/safe-drinking-water-information-system-sdwis-federal-reporting)
   requirements. Points are calculated using a modified version of EPA's
   [Enforcement Targeting
-  Tool](/tribaldrinkingwater/drinking-water-enforcement-response-policy-and-enforcement-targeting-tool)
+  Tool](https://www.epa.gov/tribaldrinkingwater/drinking-water-enforcement-response-policy-and-enforcement-targeting-tool)
   criteria, which accounts for violation severity and age. EJScreen
   presents drinking water non-compliance using percentile rank, ranging
   from 0 (lowest) to 100 (highest). *Source*: EPA's [Safe Drinking Water
@@ -311,7 +311,7 @@ Indexes are:
   System](https://sdwis.epa.gov/ords/sfdw_pub/r/sfdw/sdwis_fed_reports_public/200)
   & [Drinking Water Enforcement Response Policy and Enforcement
   Targeting
-  Tool](/tribaldrinkingwater/drinking-water-enforcement-response-policy-and-enforcement-targeting-tool).
+  Tool](https://www.epa.gov/tribaldrinkingwater/drinking-water-enforcement-response-policy-and-enforcement-targeting-tool).
 
   For more details on the drinking water non-compliance indicator,
   including why it is important and what you can do moving forward,

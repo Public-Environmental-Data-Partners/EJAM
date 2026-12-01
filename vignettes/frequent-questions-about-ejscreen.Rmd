@@ -60,7 +60,7 @@ indicators to create EJ and supplemental indexes.
 
 ------------------------------------------------------------------------
 
-### What happened to EJscreen? {#q2}
+### What happened to EJScreen? {#q2}
 
 EJScreen, EJAM, and associated web pages were removed from EPA websites on 
 February 5th, 2025. Within days, the [Public Environmental Data Partners (PEDP)](https://www.publicenvirodata.org/) 
