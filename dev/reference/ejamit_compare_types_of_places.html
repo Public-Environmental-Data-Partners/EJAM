@@ -9,7 +9,7 @@ e.g., may change output formats of results_bytype vs results_overall"><meta prop
 
     <a class="navbar-brand me-2" href="../index.html">EJAM</a>
 
-    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.0</small>
+    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,7 +102,7 @@ e.g., may change output formats of results_bytype vs results_overall</p>
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">ejamit_compare_types_of_places</span><span class="op">(</span></span>
-<span>  <span class="va">sitepoints</span>,</span>
+<span>  sitepoints <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  typeofsite <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  shapefile <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fips <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -118,7 +118,7 @@ e.g., may change output formats of results_bytype vs results_overall</p>
 
 
 <dl><dt id="arg-sitepoints">sitepoints<a class="anchor" aria-label="anchor" href="#arg-sitepoints"></a></dt>
-<dd><p>see <code><a href="ejamit.html">ejamit()</a></code></p></dd>
+<dd><p>see <code><a href="ejamit.html">ejamit()</a></code>. Leave it out (NULL) if using fips or shapefile.</p></dd>
 
 
 <dt id="arg-typeofsite">typeofsite<a class="anchor" aria-label="anchor" href="#arg-typeofsite"></a></dt>
@@ -153,6 +153,17 @@ each unique value defines a group of sites</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>similar to ejamit output but results_overall has one row per unique typeofsite</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>If no site of some type can be analyzed, such as when every site of
+that type is invalid, there is a warning, and that type still gets its row
+in results_bytype and results_overall, with zero population and NA for the
+indicators. Its sites still get their rows in results_bysite, marked as not valid.
+It stops if no site of any type can be analyzed, or if the analysis of a
+type that has valid sites fails for another reason, such as a failed download
+of boundaries. If boundaries cannot be downloaded for only some sites of a
+type, there is a warning and those sites are marked as not valid.</p>
     </div>
 
     <div class="section level2">
@@ -220,11 +231,11 @@ each unique value defines a group of sites</p></dd>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>November 2026</p>
+  <p>December 2026</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>EJAM Version 4.2024.0</p>
+  <p>EJAM Version 4.2024.1</p>
 </div>
 
     </footer></div>

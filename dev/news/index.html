@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">EJAM</a>
 
-    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.0</small>
+    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -92,23 +92,64 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="ejam-development-version">EJAM (development version)<a class="anchor" aria-label="anchor" href="#ejam-development-version"></a></h2>
-<ul><li><p>Fixed polygon and buffered-FIPS analyses missing Census blocks because their bounding-box lookup was too small. FIPS handoffs without an explicit buffer now start at 0 miles (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/763" class="external-link">#763</a>).</p></li>
-<li><p><code><a href="../reference/ejamapi.html">ejamapi()</a></code> no longer assumes <code>scale = "blockgroup"</code> for the data endpoint: with FIPS codes that are not blockgroups, <code>scale</code> must be specified, and can now also be “state”, “city” or “tract” (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/764" class="external-link">#764</a>).</p></li>
-<li><p>Improved GitHub Actions that test if EJAM can be installed: Simplified vignette, simplified Ubuntu setup &amp; checks. Explain what failed, check the R version EJAM specifies as minimum. (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/714" class="external-link">#714</a> &amp; <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/723" class="external-link">#723</a>).</p></li>
-<li><p>Moved open-issue-ranking reports out of the package, into GitHub issue <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/715" class="external-link">#715</a> (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/716" class="external-link">#716</a>).</p></li>
-<li><p>A test deployment of the web app can link to a test EJScreen site: set the environment variable <code>EJAM_EJSCREEN_BASEURL</code> (or <code>options(ejam.ejscreen.baseurl = ...)</code>).</p></li>
-<li><p>Web app: polygons, cities and counties sent from another app (such as EJScreen) no longer get an unrequested buffer; they use the distance that was sent, or no buffer (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/766" class="external-link">#766</a>).</p></li>
-<li><p><code><a href="../reference/ejamit.html">ejamit()</a></code> analyzes a FIPS code listed more than once only once: each later copy keeps its row but is marked invalid, with a warning, instead of every copy reporting double the population (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>).</p></li>
-<li><p>When some FIPS codes are invalid, <code><a href="../reference/ejamit.html">ejamit()</a></code> results stay in input order, so each site’s report link is on its own row, and the percent of sites near schools and other features counts only the sites analyzed. <code><a href="../reference/mapfast.html">mapfast()</a></code> now maps these results, and a shape with no boundary no longer shifts the colors of the shapes after it (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>).</p></li>
-<li><p>Results with invalid sites (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/801" class="external-link">#801</a>): the multisite report header names the type of place (“3 specified counties”) even if a FIPS code is invalid; site counts in the Excel notes and the long report count only the sites analyzed; and a polygon that is empty or has an invalid shape stays in <code><a href="../reference/ejamit.html">ejamit()</a></code> results as an invalid row, instead of being dropped or stopping the analysis.</p></li>
-<li><p>Web app: clicking Start also wakes the EJAM API, so one-site report links open faster after an analysis (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/772" class="external-link">#772</a>).</p></li>
-<li><p><code><a href="../reference/ejam2shapefile.html">ejam2shapefile()</a></code> now works for FIPS analyses (buffered if the analysis used a buffer; invalid FIPS get empty geometry), and no longer converts the input data.table to a data.frame.</p></li>
-<li><p>Analyses of many FIPS codes are much faster: for example, finding the blockgroups in all of California’s tracts now takes under a second instead of about 85 seconds (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/791" class="external-link">#791</a>).</p></li>
-<li><p><code><a href="../reference/getblocksnearby_from_fips.html">getblocksnearby_from_fips()</a></code> gives each copy of a repeated FIPS code its own blockgroups, instead of none for the first copy and double for the last (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>).</p></li>
-<li><p>Excel files that EJAM saves no longer store the computer’s user name as the author.</p></li>
-<li><p>Experimental and unsupported: a GitHub Codespaces setup (the <code>.devcontainer</code> folder) lets you try the development version of EJAM in RStudio in a web browser, without installing R. See the article “Using EJAM R functions in a browser via GitHub Codespaces”.</p></li>
+<h2 class="pkg-version" data-toc-text="4.2024.1" id="ejam-420241-december-2026">EJAM 4.2024.1 (December 2026)<a class="anchor" aria-label="anchor" href="#ejam-420241-december-2026"></a></h2>
+<p>A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata v4.2024.0). It fixes results for some area analyses and makes analyses of many places faster.</p>
+<div class="section level4">
+<h4 id="fixes-that-can-change-results-4-2024-1">Fixes that can change results<a class="anchor" aria-label="anchor" href="#fixes-that-can-change-results-4-2024-1"></a></h4>
+<ul><li>
+<strong>Polygon, city, ZIP code, and buffered-FIPS analyses</strong> no longer miss some Census blocks, and so some residents, inside the area (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/763" class="external-link">#763</a>).</li>
+<li>
+<strong>A FIPS code listed twice</strong> is analyzed once. Later copies stay in the results as invalid rows, with a warning, instead of each copy reporting double the population (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>).</li>
+<li>
+<strong>Places sent from another app</strong> (such as EJSCREEN) to the EJAM web app no longer get a buffer that wasn’t asked for. They use the distance that was sent, or none (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/763" class="external-link">#763</a>, <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/766" class="external-link">#766</a>).</li>
+<li>
+<strong>When some sites are invalid,</strong> results stay in input order, so each site’s report link is on its own row. Site counts and percentages (such as the percent of sites near schools) count only the sites analyzed, and the multisite report still names the type of place (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>, <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/801" class="external-link">#801</a>).</li>
+<li>
+<strong>An empty or invalid polygon</strong> stays in the results as an invalid row, instead of being dropped or stopping the analysis (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/801" class="external-link">#801</a>).</li>
 </ul></div>
+<div class="section level4">
+<h4 id="faster-4-2024-1">Faster<a class="anchor" aria-label="anchor" href="#faster-4-2024-1"></a></h4>
+<ul><li>
+<strong>Analyses of many FIPS codes</strong> are much faster. For example, finding the blockgroups in all of California’s tracts takes under a second instead of about 85 seconds (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/791" class="external-link">#791</a>).</li>
+<li>
+<strong>One-site report links open faster</strong> after an analysis in the web app, because clicking Start also wakes the EJAM API (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/772" class="external-link">#772</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="web-app-and-documentation-4-2024-1">Web app and documentation<a class="anchor" aria-label="anchor" href="#web-app-and-documentation-4-2024-1"></a></h4>
+<ul><li>
+<strong>A Roadmap button</strong> in the web app links to the list of planned features (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/722" class="external-link">#722</a>).</li>
+<li>
+<strong>New articles:</strong> frequently asked questions about EJSCREEN, and descriptions of the EJ indexes and supplemental indexes, restored from EPA’s archived pages.</li>
+<li>
+<strong>Experimental:</strong> try EJAM’s R functions in a web browser through GitHub Codespaces, without installing R. See the article “Using EJAM R functions in a browser via GitHub Codespaces” (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/806" class="external-link">#806</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="r-functions-4-2024-1">R functions<a class="anchor" aria-label="anchor" href="#r-functions-4-2024-1"></a></h4>
+<ul><li>
+<code><a href="../reference/ejam2shapefile.html">ejam2shapefile()</a></code> works for FIPS analyses (buffered if the analysis used a buffer; invalid FIPS codes get empty shapes) and no longer turns the input data.table into a data.frame (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/797" class="external-link">#797</a>).</li>
+<li>
+<code><a href="../reference/mapfast.html">mapfast()</a></code> maps results that include invalid FIPS codes, and a shape with no boundary no longer shifts the colors of the shapes after it (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>).</li>
+<li>
+<code><a href="../reference/getblocksnearby_from_fips.html">getblocksnearby_from_fips()</a></code> gives each copy of a repeated FIPS code its own blockgroups, instead of none for the first copy and double for the last (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/793" class="external-link">#793</a>).</li>
+<li>
+<code><a href="../reference/mapfastej_counties.html">mapfastej_counties()</a></code> keeps each county’s own color and popup when a FIPS code is invalid, and works with a color column that is not a percentile (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/801" class="external-link">#801</a>).</li>
+<li>
+<code><a href="../reference/ejam2map.html">ejam2map()</a></code> with <code>sitenumber</code> maps that row of the results even if an earlier site is invalid, instead of mapping all sites (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/801" class="external-link">#801</a>).</li>
+<li>
+<code><a href="../reference/ejamit_compare_types_of_places.html">ejamit_compare_types_of_places()</a></code> no longer stops when every site of one type is invalid, and accepts <code>fips</code> or <code>shapefile</code> without <code>sitepoints</code> (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/801" class="external-link">#801</a>).</li>
+<li>
+<code><a href="../reference/ejamapi.html">ejamapi()</a></code> no longer assumes <code>scale = "blockgroup"</code> for the data endpoint: with FIPS codes that are not blockgroups, <code>scale</code> must be specified, and can now also be “state”, “city” or “tract” (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/764" class="external-link">#764</a>).</li>
+<li>
+<code><a href="../reference/ejamapi_local.html">ejamapi_local()</a></code> runs the current EJAM-API code: it answers <code>GET /warmup</code>, and its data endpoint needs <code>scale</code> unless every FIPS code is a block group (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/771" class="external-link">#771</a>, <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/764" class="external-link">#764</a>).</li>
+<li>Excel files that EJAM saves no longer store the computer’s user name as the author (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/807" class="external-link">#807</a>).</li>
+</ul></div>
+<div class="section level4">
+<h4 id="for-developers-4-2024-1">For developers<a class="anchor" aria-label="anchor" href="#for-developers-4-2024-1"></a></h4>
+<ul><li>A test deployment of the web app can link to a test EJSCREEN site, with the setting <code>EJAM_EJSCREEN_BASEURL</code> or <code>options(ejam.ejscreen.baseurl = ...)</code> (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/784" class="external-link">#784</a>).</li>
+<li>The GitHub Actions that check whether EJAM installs now say what failed and test the minimum R version EJAM requires (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/714" class="external-link">#714</a>, <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/723" class="external-link">#723</a>).</li>
+<li>The open-issue ranking reports moved out of the package, into issue <a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/715" class="external-link">#715</a> (<a href="https://github.com/Public-Environmental-Data-Partners/EJAM/issues/716" class="external-link">#716</a>).</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="4.2024.0" id="ejam-420240-november-2026">EJAM 4.2024.0 (November 2026)<a class="anchor" aria-label="anchor" href="#ejam-420240-november-2026"></a></h2>
 <div class="section level4">
@@ -1251,11 +1292,11 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>November 2026</p>
+  <p>December 2026</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>EJAM Version 4.2024.0</p>
+  <p>EJAM Version 4.2024.1</p>
 </div>
 
     </footer></div>

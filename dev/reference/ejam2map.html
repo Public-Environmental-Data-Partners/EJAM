@@ -9,7 +9,7 @@ using circles for point locations or polygons for shapefile and FIPS results."><
 
     <a class="navbar-brand me-2" href="../index.html">EJAM</a>
 
-    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.0</small>
+    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -145,6 +145,9 @@ using circles for point locations or polygons for shapefile and FIPS results.</p
 <dd><p>Optional integer. If a valid positive integer is provided,
 only that one site (row <code>sitenumber</code> of <code>ejamitout$results_bysite</code>) is
 mapped. If omitted, NULL, zero, negative, or out of range, all sites are mapped.
+Rows of invalid sites count, since <code>results_bysite</code> has one row per input site:
+with 4 sites of which the 2nd is invalid, <code>sitenumber = 4</code> maps the 4th.
+If the chosen site is invalid, there is a warning and the map may be empty.
 Works for all site types (latlon, fips, shp): when <code>sitetype</code> is "fips"
 and <code>shp</code> is provided, both the results table and <code>shp</code> are subsetted to
 the requested row; when <code>shp</code> is not provided, the FIPS polygon is
@@ -246,11 +249,11 @@ and see it in your web browser.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>November 2026</p>
+  <p>December 2026</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>EJAM Version 4.2024.0</p>
+  <p>EJAM Version 4.2024.1</p>
 </div>
 
     </footer></div>

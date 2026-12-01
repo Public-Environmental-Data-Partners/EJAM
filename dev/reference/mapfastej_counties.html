@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">EJAM</a>
 
-    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.0</small>
+    <small class="nav-text text-warning me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">4.2024.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,7 +129,9 @@
 <dt id="arg-colorfills">colorfills<a class="anchor" aria-label="anchor" href="#arg-colorfills"></a></dt>
 <dd><p>Vector of colors shown in the legend. The historical
 default is darkgray, yellow, orange, and darkred. Set this to the same
-colors as colorpalette to match the polygon fills exactly.</p></dd>
+colors as colorpalette to match the polygon fills exactly.
+(For a column that is not a percentile, the legend already uses the
+colors of colorpalette if these are left at their defaults – see details.)</p></dd>
 
 
 <dt id="arg-colorlabels">colorlabels<a class="anchor" aria-label="anchor" href="#arg-colorlabels"></a></dt>
@@ -172,11 +174,20 @@ or to <code><a href="map_shapes_leaflet.html">map_shapes_leaflet()</a></code> wh
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>leaflet html widget (but if static_not_leaflet = TRUE,
-returns just shapes_counties_from_countyfips(mydf$ejam_uniq_id))</p>
+returns just shapes_from_fips(mydf$ejam_uniq_id), which has one row per
+row of mydf, with an empty shape for an invalid site).
+Returns NULL, with a warning, if there is nothing to map.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This assumes that mydf$ejam_uniq_id contains county FIPS codes.</p>
+<p>Rows of mydf that are invalid sites, such as an invalid FIPS code, are not
+mapped. Each county that is mapped keeps its own color and popup.</p>
+<p>If colorvarname is a numeric column that is not a percentile (and colorbins,
+colorfills, colorlabels and colorpalette are left at their defaults),
+the same 4 colors are used with cutoffs at the 80th, 90th and 95th
+percentiles of the values of the counties that are mapped. The legend
+shows those cutoffs, in the same colors as the counties (colorpalette).</p>
 <p>For standard percentile columns produced by <code><a href="ejamit.html">ejamit()</a></code>, a county's
 aggregated indicator score is compared with the blockgroup distribution
 in the US or its State, depending on colorvarname. A county shown at the
@@ -208,11 +219,11 @@ other counties, and this is not the average of its blockgroup percentiles.</p>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>November 2026</p>
+  <p>December 2026</p>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>EJAM Version 4.2024.0</p>
+  <p>EJAM Version 4.2024.1</p>
 </div>
 
     </footer></div>
