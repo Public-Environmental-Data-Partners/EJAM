@@ -2,6 +2,8 @@
 
 A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata v4.2024.0). It fixes results for some area analyses and makes analyses of many places faster.
 
+**Until the January 2027 launch,** the EJAM API and EJSCREEN at their usual addresses still serve the 2018-2022 data (v3.2022.3). So `ejamapi()` and the report and EJSCREEN links in results show that data, even from EJAM 4.2024.1. To get 2020-2024 results from the API before then, run it on your own computer with `ejamapi_local()`.
+
 ### Fixes that can change results
 
 - **Polygon, city, ZIP code, and buffered-FIPS analyses** no longer miss some Census blocks, and so some residents, inside the area (#763).
