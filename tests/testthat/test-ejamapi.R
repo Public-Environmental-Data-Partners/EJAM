@@ -182,7 +182,30 @@ for (endpoint in c("data", "report")) {
         ejamapi(fips = fips_bg,     dry_run = eg, endpoint = endpoint, browse = browse)
       })
       expect_no_error({
-        ejamapi(fips = fips_county, dry_run = eg, endpoint = endpoint, browse = browse)
+        ejamapi(fips = fips_county, dry_run = eg, endpoint = endpoint, browse = browse, scale = "county")
+      })
+    })
+    ##################### #
+    testthat::test_that(paste0(endpoint, ": ", "fips without scale: only blockgroup fips are allowed"), {
+      junk <- capture_output({
+        # blockgroup fips need no scale, and are sent as scale "blockgroup"
+        x <- ejamapi(fips = fips_bg, dry_run = eg, endpoint = endpoint, browse = browse)
+        expect_equal(x$body$data$scale, "blockgroup")
+        # any other fips, or a mix, needs scale: none is assumed
+        expect_error(
+          ejamapi(fips = fips_county1, dry_run = eg, endpoint = endpoint, browse = browse),
+          "scale must be specified")
+        expect_error(
+          ejamapi(fips = c(fips_bg1, fips_county1), dry_run = eg, endpoint = endpoint, browse = browse),
+          "scale must be specified")
+        expect_error(
+          ejamapi(fips = fips_county1, dry_run = eg, endpoint = endpoint, browse = browse, scale = ""),
+          "scale must be specified")
+        # scale is used as given, and is not sent without fips
+        x <- ejamapi(fips = fips_county1, dry_run = eg, endpoint = endpoint, browse = browse, scale = "County")
+        expect_equal(x$body$data$scale, "county")
+        x <- ejamapi(sites = pts, dry_run = eg, endpoint = endpoint, browse = browse)
+        expect_null(x$body$data$scale)
       })
     })
     ##################### #
