@@ -7,9 +7,11 @@ The files in this folder are byte-for-byte copies from
 - `query_pagination.R`   — /query pagination helpers, `source()`d by rest_controller.r
 - `assets/`              — static files served at `/assets`
 
-**Synced from commit:** `118b2e8d080495806cf050d40bd96bda8af68a67` (2026-10-14)
+**Synced from commit:** `193a65b5497fb57be9a6a03d2ecdb71cf805e17f` (2026-11-30)
 
 **Upstream ZIP support:** [EJAM-API#61](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/61) merged into `main`; the four mirrored files above were re-exported from that merge commit and verified byte-for-byte.
+
+**Upstream warm-up and `/data` scale rule:** [EJAM-API#65](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/65) (`GET /warmup`) and [EJAM-API#66](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/66) (`/data` requires `scale` unless every FIPS code is a block group) merged into `main` on 2026-11-30; only `rest_controller.r` changed among the mirrored files. Upstream's new `warmup.R` is run by `main.r` at container start, not by `rest_controller.r`, so it is not mirrored.
 
 NOTE: `rest_controller.r` does `source("query_pagination.R")` and `@assets ./assets`
 with paths relative to its own directory (the Docker WORKDIR in production), so callers

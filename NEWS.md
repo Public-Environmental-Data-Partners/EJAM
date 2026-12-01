@@ -30,6 +30,7 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 - `ejam2map()` with `sitenumber` maps that row of the results even if an earlier site is invalid, instead of mapping all sites (#801).
 - `ejamit_compare_types_of_places()` no longer stops when every site of one type is invalid, and accepts `fips` or `shapefile` without `sitepoints` (#801).
 - `ejamapi()` no longer assumes `scale = "blockgroup"` for the data endpoint: with FIPS codes that are not blockgroups, `scale` must be specified, and can now also be "state", "city" or "tract" (#764).
+- `ejamapi_local()` runs the current EJAM-API code: it answers `GET /warmup`, and its data endpoint needs `scale` unless every FIPS code is a block group (#771, #764).
 - Excel files that EJAM saves no longer store the computer's user name as the author (#807).
 
 ### For developers
