@@ -46,7 +46,7 @@
 #'
 #' EJAM uses the same approach as EJSCREEN does to identify the count and residential population of nearby residents,
 #' so EJSCREEN technical documentation should be consulted on the approach,
-#' at [EJSCREEN Technical Info](http://htmlpreview.github.io/?https://github.com/ejanalysis/EJAM/blob/development/data-raw/EJSCREEN_archived_pages/technical-information-and-data-downloads.html)
+#' at [EJSCREEN Technical Info](https://htmlpreview.github.io/?https://github.com/Public-Environmental-Data-Partners/EJAM/blob/v3.2022.3/data-raw/EJSCREEN_archived_pages/technical-information-and-data-downloads.html)
 #' or [as archived](https://web.archive.org/web/20250118072723/https://www.epa.gov/ejscreen/technical-information-and-data-downloads "EJSCREEN Technical Info").
 #' EJAM implements that approach using faster code and data formats, but it
 #' still uses the same high-resolution approach as described in EJSCREEN documentation
