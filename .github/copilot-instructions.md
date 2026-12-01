@@ -301,7 +301,7 @@ Two ACS vintages are supported at once: a **frozen** one and a **live** one (the
 - See https://ejanalysis.com/ejam-code for key URLs for relevant repositories and documentation.
 
 **Documentation:** See the DESCRIPTION fields `URL` and `Config/EJAM/url_ejamdocs` for the github.io documentation URL. `EJAM::url_package("docs", get_full_url = T)` reads the latter.
-Also, https://ejanalysis.com/docs redirects to the package documentation site. However that URL is for a set of pages that document the main branch or latest release, and does not necessarily document the most recent source version or any other branch such as the development branch.
+Also, https://docs.ejanalysis.com redirects to the package documentation site. However that URL is for a set of pages that document the main branch or latest release, and does not necessarily document the most recent source version or any other branch such as the development branch.
   However, it is important to note that the most recent documentation for a given branch is in roxygen2 tags within the .R files in the given branch. Periodically those are converted to .Rd files in the man folder (via document()), and eventually may be converted to .html files in the docs folder via pkgdown_update()
 
 **Code Repository:** See the DESCRIPTION fields `URL` and `Config/EJAM/url_ejamrepo` for the github.com R package code URL. `EJAM::url_package("code", get_full_url = T)` reads the latter.
