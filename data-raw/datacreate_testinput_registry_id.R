@@ -70,7 +70,7 @@ dataset_documenter(
 savex <-  function(x, folder = "./inst/testdata", fname = "example.xlsx")  {
   if (!dir.exists(folder)) {stop("tried to save .xlsx but folder does not exist: ", folder)}
   fpath <- file.path(folder, fname)
-  openxlsx::write.xlsx(x, file = fpath, overwrite = TRUE)
+  openxlsx::write.xlsx(x, file = fpath, overwrite = TRUE, creator = "EJAM")
   if (!file.exists(fpath)) {stop("tried but could not save ", fpath)} else {cat("saved ", fpath, "\n")}
 }
 

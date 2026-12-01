@@ -35,7 +35,7 @@ for (n in c(10L, 100L, 1000L, 10000L)) {
 # alongside text IDs, as documented in its note column.
 ten <- as.data.frame(sampled[1:10, .(program, pgm_sys_id)])
 ten$note <- c("stored as a number", rep("stored as text", 9L))
-wb <- openxlsx::createWorkbook()
+wb <- openxlsx::createWorkbook(creator = "EJAM")
 openxlsx::addWorksheet(wb, "Sheet1")
 openxlsx::writeData(wb, "Sheet1", ten)
 openxlsx::writeData(wb, "Sheet1", as.numeric(ten$pgm_sys_id[1]),
@@ -46,7 +46,7 @@ known <- as.data.frame(sampled[1:1000,
   .(knownlat = lat, knownlon = lon, knownregid = REGISTRY_ID,
     program, pgm_sys_id)])
 openxlsx::write.xlsx(known, file.path(folder, "test_pgm_sys_id_1000.xlsx"),
-                    overwrite = TRUE)
+                    overwrite = TRUE, creator = "EJAM")
 
 for (n in c(10L, 100L, 1000L, 10000L)) {
   actual <- read.csv(file.path(folder, paste0("program_test_data_", n, ".csv")),

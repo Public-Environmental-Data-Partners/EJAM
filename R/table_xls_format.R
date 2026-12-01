@@ -266,7 +266,8 @@ table_xls_format <- function(overall,
     updateProgress(message_main = boldtext, value = 0.1)
   }
 
-  wb <- openxlsx::createWorkbook()
+  # creator is set so that the file does not store the computer's user name as its author (the openxlsx default)
+  wb <- openxlsx::createWorkbook(creator = "EJAM")
 
   ## Overall sheet and Each Site sheet
 

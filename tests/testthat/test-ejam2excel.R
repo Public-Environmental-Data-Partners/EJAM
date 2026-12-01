@@ -294,3 +294,32 @@ test_that("ejam2excel shapefile analyses use EJAM app links in excel", {
   expect_true(any(grepl(app_url, xml_text, fixed = TRUE)))
   expect_false(any(grepl("ejamapi-84652557241\\.us-central1\\.run\\.app/report", xml_text)))
 })
+
+test_that("ejam2excel() does not store the computer's user name as the author", {
+  # openxlsx would use the USER (or on Windows USERNAME) environment variable
+  old <- Sys.getenv(c("USER", "USERNAME"), unset = NA)
+  on.exit({
+    for (v in names(old)) {
+      if (is.na(old[[v]])) Sys.unsetenv(v) else do.call(Sys.setenv, as.list(old[v]))
+    }
+  }, add = TRUE)
+  Sys.setenv(USER = "someusername", USERNAME = "someusername")
+
+  fname <- tempfile("excel_author_", fileext = ".xlsx")
+  on.exit(unlink(fname), add = TRUE)
+  junk <- capture.output({
+    suppressWarnings(ejam2excel(
+      testoutput_ejamit_10pts_1miles,
+      interactive_console = FALSE,
+      fname = fname,
+      community_reportadd = FALSE,
+      ok2plot = FALSE
+    ))
+  })
+  con <- unz(fname, "docProps/core.xml")
+  on.exit(try(close(con), silent = TRUE), add = TRUE)
+  core <- paste(readLines(con, warn = FALSE), collapse = "")
+  expect_false(grepl("someusername", core, fixed = TRUE))
+  expect_true(grepl("<dc:creator>EJAM</dc:creator>", core, fixed = TRUE))
+  expect_true(grepl("<cp:lastModifiedBy>EJAM</cp:lastModifiedBy>", core, fixed = TRUE))
+})
