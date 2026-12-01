@@ -27,7 +27,9 @@
 #'   in results_bytype and results_overall, with zero population and NA for the
 #'   indicators. Its sites still get their rows in results_bysite, marked as not valid.
 #'   It stops if no site of any type can be analyzed, or if the analysis of a
-#'   type that has valid sites fails for another reason, such as a failed download.
+#'   type that has valid sites fails for another reason, such as a failed download
+#'   of boundaries. If boundaries cannot be downloaded for only some sites of a
+#'   type, there is a warning and those sites are marked as not valid.
 #'
 #' @return similar to ejamit output but results_overall has one row per unique typeofsite
 #' @examples
@@ -220,6 +222,7 @@ ejamit_compare_types_of_places <- function(sitepoints = NULL, typeofsite = NULL,
   sitecount_bytype    <- list()
   why_no_results      <- list() # for a type where no site could be analyzed, the reason
   why_each_site       <- list() # for such a type, the reason for each of its sites
+  why_download_failed <- list() # for a type with results where some boundaries could not be downloaded, the reason
   ########################################################## #
 
   began <- Sys.time()
@@ -255,7 +258,11 @@ ejamit_compare_types_of_places <- function(sitepoints = NULL, typeofsite = NULL,
     # If no site of this type can be analyzed (such as when every one is invalid), ejamit() returns NULL
     # or stops. That must not stop the whole comparison, so the reason is noted here and, after the loop,
     # this type gets rows of NA results (issue #801).
-    out <- try(suppressWarnings({
+    # Warnings are not shown, as before, except that a failed download of boundaries is noted:
+    # shapes_from_fips() reports that as a warning and an empty shape, not as an error, and it must
+    # not be mistaken for a place where no residents were found.
+    download_failures <- character(0)
+    out <- try(withCallingHandlers({
 
       # *** make sure ejamit() does not reASSIGN ejam_uniq_id 1:N within each group of sites
       #  we want 1:N for the full set of sites only  ***
@@ -266,18 +273,35 @@ ejamit_compare_types_of_places <- function(sitepoints = NULL, typeofsite = NULL,
         fips       = fips_subset,
         shapefile  = shapefile_subset,
         ..., quiet = TRUE, silentinteractive = TRUE)
+    }, warning = function(w) {
+      if (inherits(w, "ejam_boundary_download_failed")) {
+        download_failures <<- c(download_failures, w$download_error)
+      }
+      invokeRestart("muffleWarning")
     }), silent = TRUE)
+    download_failures <- unique(download_failures[!is.na(download_failures)])
+    got_results <- !inherits(out, "try-error") && !is.null(out) && !is.null(out$results_bysite)
 
-    if (inherits(out, "try-error") && any(input_valid)) {
-      # This type has valid sites, so the analysis itself failed (a failed download, for example).
-      # That is not the same as having no valid sites, and must not be reported as invalid sites
-      # with zero population, so it stops here with the reason.
-      stop("The analysis failed for the type of site '", types[i], "', which has ", sum(input_valid),
-           " valid site(s): ", trimws(conditionMessage(attr(out, "condition"))), call. = FALSE)
+    # If this type has valid sites, then an error, or no results after a failed download of boundaries,
+    # means the analysis itself failed. That is not the same as having no valid sites or no residents,
+    # and must not be reported as invalid sites with zero population, so it stops here with the reason.
+    why_failed <- NULL
+    if (inherits(out, "try-error")) {
+      why_failed <- trimws(conditionMessage(attr(out, "condition")))
+    } else if (!got_results && length(download_failures) > 0) {
+      why_failed <- paste0("boundaries could not be downloaded (", paste(download_failures, collapse = "; "), ")")
     }
-    if (inherits(out, "try-error") || is.null(out) || is.null(out$results_bysite)) {
+    if (!is.null(why_failed) && any(input_valid)) {
+      stop("The analysis failed for the type of site '", types[i], "', which has ", sum(input_valid),
+           " valid site(s): ", why_failed, call. = FALSE)
+    }
+    if (got_results && length(download_failures) > 0) {
+      # some sites of this type have results, and ejamit() marks the others as having no boundaries
+      why_download_failed[[as.character(types[i])]] <- paste(download_failures, collapse = "; ")
+    }
+    if (!got_results) {
       if (any(input_valid)) {
-        # ejamit() returned NULL, which is how it reports that no block was found for any valid site.
+        # ejamit() returned NULL, and no download failed, so no block was found for any valid site.
         # Each such site is marked the way ejamit() marks one when other sites do have results.
         why_no_results[[i]] <- "no residents found at any valid site"
         input_msg[input_valid] <- ejamit_no_block_centroids_message(sitetype)
@@ -357,6 +381,10 @@ ejamit_compare_types_of_places <- function(sitepoints = NULL, typeofsite = NULL,
     warning("No site could be analyzed for ", sum(no_results), " of the ", length(types),
             " types of sites, so results for these are NA: ",
             paste0(types[no_results], " (", unlist(why_no_results[no_results]), ")", collapse = "; "))
+  }
+  if (length(why_download_failed) > 0) {
+    warning("Boundaries could not be downloaded for some sites of these types, so those sites have no results: ",
+            paste0(names(why_download_failed), " (", unlist(why_download_failed), ")", collapse = "; "))
   }
 
   ## Be careful about how many were submitted in original list,

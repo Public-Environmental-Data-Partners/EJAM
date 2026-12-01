@@ -169,6 +169,49 @@ test_that("a failed analysis of a type that has valid sites is not reported as i
   expect_equal(out$results_bysite$pop[1:2], c(0, 0))
 })
 ############################################################ #
+test_that("a failed download of boundaries is not reported as a place with no residents", {
+
+  # This fails at the downloader, not at ejamit(). shapes_from_fips() turns a download error into
+  # a warning and an empty shape, and ejamit() then returns NULL, just as when it finds no blocks.
+  testthat::local_mocked_bindings(
+    offline_cat = function(...) FALSE, # so it gets as far as the download, with or without a connection
+    shapes_tract_from_tractfips = function(...) stop("Timeout was reached")
+  )
+
+  # the warning from shapes_from_fips() keeps its wording, and now carries the reason
+  w <- tryCatch(shapes_from_fips("10001040100"), warning = function(w) w)
+  expect_s3_class(w, "ejam_boundary_download_failed")
+  expect_s3_class(w, "warning")
+  expect_match(conditionMessage(w), "Error in downloading some shapefile data from API", fixed = TRUE)
+  expect_equal(w$download_error, "Timeout was reached")
+
+  # Type B is one valid tract, and its boundary cannot be downloaded: stop and say why,
+  # instead of a row with zero population.
+  expect_error({
+    junk <- capture_output({
+      suppressMessages({
+        suppressWarnings({
+          ejamit_compare_types_of_places(fips = c("10001", "10001040100"), typeofsite = c("A", "B"), radius = 0.1)
+        })
+      })
+    })
+  }, "analysis failed for the type of site 'B'.*boundaries could not be downloaded.*Timeout was reached")
+
+  # Type A is a county, which has results, and a tract whose boundary cannot be downloaded:
+  # the comparison finishes, with a warning that gives the reason.
+  expect_warning({
+    junk <- capture_output({
+      suppressMessages({
+        out <- ejamit_compare_types_of_places(fips = c("10001", "10001040100", "10003"),
+                                              typeofsite = c("A", "A", "B"), radius = 0.1)
+      })
+    })
+  }, "Boundaries could not be downloaded for some sites of these types.*A \\(Timeout was reached\\)")
+  expect_equal(out$results_bysite$valid, c(TRUE, FALSE, TRUE))
+  expect_true(grepl("boundaries not obtained", out$results_bysite$invalid_msg[2]))
+  expect_true(all(out$results_bysite$pop[c(1, 3)] > 0))
+})
+############################################################ #
 test_that("it stops with a clear message if no site of any type is valid, or no sites are given", {
   expect_error({
     junk <- capture_output({

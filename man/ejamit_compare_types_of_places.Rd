@@ -46,7 +46,9 @@ that type is invalid, there is a warning, and that type still gets its row
 in results_bytype and results_overall, with zero population and NA for the
 indicators. Its sites still get their rows in results_bysite, marked as not valid.
 It stops if no site of any type can be analyzed, or if the analysis of a
-type that has valid sites fails for another reason, such as a failed download.
+type that has valid sites fails for another reason, such as a failed download
+of boundaries. If boundaries cannot be downloaded for only some sites of a
+type, there is a warning and those sites are marked as not valid.
 }
 \examples{
   out <- ejamit_compare_types_of_places(testpoints_10[1:4, ],
