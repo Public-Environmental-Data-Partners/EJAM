@@ -27,6 +27,7 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 - `mapfastej_counties()` keeps each county's own color and popup when a FIPS code is invalid, and works with a color column that is not a percentile (#801).
 - `ejam2map()` with `sitenumber` maps that row of the results even if an earlier site is invalid, instead of mapping all sites (#801).
 - `ejamit_compare_types_of_places()` no longer stops when every site of one type is invalid, and accepts `fips` or `shapefile` without `sitepoints` (#801).
+- Excel files that EJAM saves no longer store the computer's user name as the author (#807).
 
 ### For developers
 
