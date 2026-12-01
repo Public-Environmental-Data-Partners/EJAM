@@ -25,7 +25,7 @@ It is an independent project that initially was based on the USEPA/EJAM-open v2.
 The EPA version of the open source EJAM package repository was archived in mid-2025 
 with no plans for it to be further developed by EPA.
 Further development and any open source contributions will take place in 
-this [non-EPA EJAM repository](https://ejanalysis.org/ejamrepo).
+this [non-EPA EJAM repository](https://ejamrepo.ejanalysis.com).
 
 All contributions to this project will be released under the MIT dedication
 or the CCO-1.0 license file dedication. By submitting a pull request or issue, 
