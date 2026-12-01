@@ -97,11 +97,6 @@ EJAM-related repositories.
         Detailed documentation of EJSCREEN methods (2024) for Version 2.3 (7/31/2024), .pdf manual (also 
         [at archive.org](https://web.archive.org/web/20250929044644/https://www.epa.gov/system/files/documents/2024-07/ejscreen-tech-doc-version-2-3.pdf){target="_blank"})
 
-    ```{r notes, eval=FALSE, echo=FALSE, include=FALSE}
-    # (`r EJAM::url_ejscreentechdoc()`)
-    # (`r EJAM::url_package(get_full_url = TRUE)`/blob/development/data-raw/EJSCREEN_archived_pages/ejscreen-tech-doc-version-2-3.pdf)
-    ```
-
     -   Documentation of EJAM software that generates EJSCREEN reports
         (from 2025 on):
         [EJAM documentation](`r EJAM::url_package("docs")`){target="_blank"}
