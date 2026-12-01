@@ -20,6 +20,7 @@ articles:
   dev-update-ejscreen-datasets-yearly: dev-update-ejscreen-datasets-yearly.html
   dev-update-package: dev-update-package.html
   distances: distances.html
+  ej-index-descriptions: ej-index-descriptions.html
   env-indicators/ejscreen-indicators-overview-diesel-particulate-matter: env-indicators/ejscreen-indicators-overview-diesel-particulate-matter.html
   env-indicators/ejscreen-indicators-overview-drinking-water-non-compliance: env-indicators/ejscreen-indicators-overview-drinking-water-non-compliance.html
   env-indicators/ejscreen-indicators-overview-hazardous-waste-proximity: env-indicators/ejscreen-indicators-overview-hazardous-waste-proximity.html
@@ -35,6 +36,7 @@ articles:
   env-indicators/ejscreen-indicators-overview-wastewater-discharge: env-indicators/ejscreen-indicators-overview-wastewater-discharge.html
   ejscreen-map-descriptions: ejscreen-map-descriptions.html
   ejscreen: ejscreen.html
+  frequent-questions-about-ejscreen: frequent-questions-about-ejscreen.html
   env-indicators/indicator-source-data: env-indicators/indicator-source-data.html
   installing: installing.html
   island-areas: island-areas.html
@@ -42,12 +44,13 @@ articles:
   naics: naics.html
   overview-environmental-indicators-ejscreen: overview-environmental-indicators-ejscreen.html
   overview-socioeconomic-indicators-ejscreen: overview-socioeconomic-indicators-ejscreen.html
+  supplemental-index-descriptions: supplemental-index-descriptions.html
   technical-information-and-data-downloads: technical-information-and-data-downloads.html
   testdata: testdata.html
   webapp: webapp.html
   whatis: whatis.html
   zipcodes: zipcodes.html
-last_built: 2026-12-01T02:28Z
+last_built: 2026-12-01T02:50Z
 urls:
   reference: https://public-environmental-data-partners.github.io/EJAM/reference
   article: https://public-environmental-data-partners.github.io/EJAM/articles
