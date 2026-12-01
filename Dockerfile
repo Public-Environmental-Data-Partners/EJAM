@@ -157,6 +157,16 @@ RUN install2.r --error \
     \
     && rm -rf /tmp/downloaded_packages /tmp/*.rds
 
+
+# Optional: set to "internal" when building under emulation (e.g. amd64 on an
+# Apple Silicon Mac), where the system tar fails with "Function not implemented"
+# while unpacking GitHub archives. R then uses its built-in untar instead.
+# Empty by default, so native amd64 builds (GitHub runners, EC2) are unchanged.
+# Build-time only: ARG values are not kept in the running container's environment.
+ARG TAR=
+ARG R_INSTALL_TAR=
+ARG R_BUILD_TAR=
+
 # GitHub packages
 RUN R -e "remotes::install_github('ericnost/AOI')" && \
     R -e "remotes::install_github('hrbrmstr/hrbrthemes')" && \
