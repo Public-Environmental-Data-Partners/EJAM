@@ -72,7 +72,7 @@ compliance challenges.
   service area into the census block group geography used in EJScreen.
   For technical details on the calculations and source data, visit the
   [EJScreen Technical
-  Documentation](https://www.epa.gov/ejscreen/technical-information-and-data-downloads).
+  Documentation](https://web.archive.org/web/20250118072723/https://www.epa.gov/ejscreen/technical-information-and-data-downloads).
 
 ## Moving Forward – What You Can Do
 
