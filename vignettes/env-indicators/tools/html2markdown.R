@@ -3,7 +3,7 @@ library(rmarkdown)
 # 1. Set up directory paths
 wd <- getwd()
 sourcePath <- file.path(wd, "vignettes", "env-indicators", "tools", "archived_html", "htmlScrubbed")
-destPath   <- file.path(wd, "vignettes", "env-indicators", "tools", "archived_html", "rmdReady")
+destPath   <- file.path(wd, "vignettes", "env-indicators", "tools", "archived_html", "pandocMarkdown")
 
 # 2. Ensure the destination directory exists
 if (!dir.exists(destPath)) {

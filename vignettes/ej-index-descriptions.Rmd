@@ -59,7 +59,7 @@ environmental indicators. The 13 EJ Indexes are:
   For more details on the ozone indicator, including why it is important
   and what you can do moving forward, please visit the [EJScreen
   Indicator Overview for
-  Ozone](env-indicators/ejscreen-/1.html.
+  Ozone](env-indicators/ejscreen-indicators-overview-ozone.html).
 
 - **EJ Index - Nitrogen Dioxide (NO~2~) (level in air)**
 

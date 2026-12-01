@@ -64,8 +64,9 @@ indicators to create EJ and supplemental indexes.
 
 EJScreen, EJAM, and associated web pages were removed from EPA websites on 
 February 5th, 2025. Within days, the [Public Environmental Data Partners (PEDP)](https://www.publicenvirodata.org/) 
-reconstructed EJScreen, and the archived tool
-is available [here](https://pedp-ejscreen-archive.azurewebsites.net/).  
+reconstructed EJScreen. Starting with the new release in January 2027, that
+version stays available as an archived tool at
+[ejscreen-archive.ejanalysis.com](https://ejscreen-archive.ejanalysis.com/).
 
 In addition to archiving the last version released by the EPA, 
 PEDP has been working on replicating methods used by the EPA to 
@@ -351,7 +352,7 @@ in all places within the country.
 
 ### What are threshold maps? {#q20}
 
-The threshold map widget allows EJScreen users to look across all twelve
+The threshold map widget allows EJScreen users to look across all thirteen
 indexes at once, providing a cumulative outlook on vulnerable
 populations facing higher pollution burdens. Users select a percentile
 range, for example the 80th to 100th percentile, and the tool then maps
@@ -366,16 +367,17 @@ and state level.
 
 ### What are the supplemental indexes? {#q21}
 
-The supplemental indexes are combinations of the twelve single
+The supplemental indexes are combinations of the thirteen single
 environmental indicators with five socioeconomic factors. The
 supplemental indexes use the same [EJScreen
 methodology](ej-index-descriptions.html) and
 calculation as the EJ indexes but are based on a new five-factor
 supplemental demographic index, rather than the two-factor demographic
 index. The five demographic indicators that are considered in the
-supplemental demographic index are: percent low-income, percent
-linguistically isolated, percent less than high school education,
-percent unemployed, and low life expectancy.
+supplemental demographic index are: percent low-income, percent persons
+with disabilities, percent limited English speaking, percent less than
+high school education, and low life expectancy. See the [Supplemental
+Index Descriptions](supplemental-index-descriptions.html).
 
 ------------------------------------------------------------------------
 
