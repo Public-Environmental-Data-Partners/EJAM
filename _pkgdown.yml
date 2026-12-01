@@ -49,6 +49,7 @@ articles:
   contents:
   - '`whatis`'
   - '`webapp`'
+  - known-problems
 - title: The EJAM R Package
   desc: For analysts using R
   navbar: For analysts using R

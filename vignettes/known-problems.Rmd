@@ -1,0 +1,112 @@
+---
+title: "Problems in v3.2022.3 data or results (fixed in v4 but not in v3)"
+description: "Known problems in EJAM v3.2022.3 results, when they arise, and how to avoid them"
+output: 
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Problems in v3.2022.3 data or results (fixed in v4 but not in v3)}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+editor_options:
+  markdown:
+    wrap: 80
+---
+
+```{r SETUP_default_eval_or_not, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+knitr::opts_chunk$set(eval = FALSE)
+```
+
+EJAM v3.2022.3 is kept as an archive and is no longer updated. Some of its results are known to be wrong. Every problem on this page is fixed in EJAM v4.2024.1 and later, so use the [current version of EJAM](https://ejam.ejanalysis.com) when one of them could affect your analysis.
+
+## 1. Analyses that fail or are very slow
+
+- One invalid FIPS code in an uploaded file stops the whole analysis in the web app.
+- An empty polygon stops the analysis. An invalid polygon is left out of the results with no row to say why.
+- An analysis too large for the server can end the session of everyone using the web app at that moment. This can happen with any kind of site, including points.
+- Analyses of many FIPS codes can be very slow. For example, finding the blockgroups in all of California's tracts takes about 85 seconds, and under a second in v4.2024.1.
+
+## Who the remaining problems affect
+
+**The remaining problems do not arise in an analysis of points (sites with a radius), as long as every point is valid.** A valid point has a latitude and a longitude that are both present, are numbers, and fall in a place EJAM has data for. EJAM marks every other row as invalid in its results.
+
+The problems below matter only for analyses of:
+
+- FIPS codes (states, counties, cities and towns, tracts or blockgroups)
+- ZIP codes
+- polygons (shapefiles or drawn areas)
+- points, when some of them are invalid
+
+## 2. "Send to EJAM" adds a 0.5-mile buffer to cities, counties and polygons
+
+This is the problem most likely to affect people who move from EJSCREEN into the EJAM web app. It can happen anywhere in the United States.
+
+**How to avoid it:** in EJSCREEN, use "EJScreen Community Report" (for one place) or "Multisite Report" (for several places), and not "Send to EJAM". Those two reports do not have this problem.
+
+EJSCREEN sends the places correctly, with no buffer. The v3.2022.3 EJAM web app adds the buffer when it receives them.
+
+**What creates the problem.** In EJSCREEN you select or draw one or more areas, click "Add to Multisite list", and then click **"Send to EJAM"**. The EJAM web app opens with those places and analyzes each one plus everything within 0.5 mile of it. This applies to:
+
+- areas picked with "Select an Area", such as cities and counties
+- areas drawn with "Draw an Area", when no buffer was entered
+
+The same thing happens when the EJAM web app is opened by a link that lists FIPS codes.
+
+**What does not create the problem.** These give results with no added buffer:
+
+- the "EJScreen Community Report" link for a single place in EJSCREEN
+- the "Multisite Report" button in EJSCREEN's multisite list
+- points sent with "Send to EJAM", which keep the distance you entered
+- areas chosen or uploaded inside the EJAM web app itself, including after opening it with EJSCREEN's "Multisite Tool" link
+- analyses done in R
+
+**Effect.** The results include people who live outside the place. For cities and counties the distance slider in the web app is disabled, so the buffer can't be removed there. In one test of a later version that had the same problem, Wilmington, Delaware came out as 86,100 residents; the correct count was 66,816.
+
+**How to tell.** The report header in the EJAM web app says "Residents within 0.5 mile of" the place.
+
+**What to do.** Use the current version. If you must use v3.2022.3, get the report inside EJSCREEN as described above, or choose the places inside the EJAM web app, and do not use "Send to EJAM" for areas.
+
+A place analyzed with a buffer is also subject to problem 3, so it can include outsiders and miss residents at the same time. Problem 3 also applies to reports obtained inside EJSCREEN.
+
+## 3. Residents missed in polygons, cities and ZIP codes
+
+v3.2022.3 does not find every Census block inside some areas. The population count is then too low, and the other indicators describe only the residents who were found. This affects the web app, reports from EJSCREEN and the EJAM API, and analyses done in R.
+
+- **Affected:** polygons (uploaded or drawn), ZIP codes, and cities and towns, even with no buffer. Also any state, county, tract or blockgroup analyzed with a buffer.
+- **Not affected:** points, and states, counties, tracts and blockgroups chosen by FIPS code with no buffer.
+- **Where:** almost all of the effect is east of about 90°W longitude, which is roughly Memphis and eastward.
+- **What to do:** use the current version. If you must use v3.2022.3 for a state, county, tract or blockgroup, choose it by FIPS code with no buffer and not as a polygon.
+
+**Estimated residents missed in v3.2022.3**
+
+| Place | Share missed | Residents |
+|:---|---:|---:|
+| New York, NY (city) | 3.5% | about 300,000 |
+| Buffalo, NY (city) | 12% | about 33,000 |
+| Wilmington, DE (city) | 7% | about 5,000 |
+| Boston, MA (city) | 3% | about 20,000 |
+| New Castle County, DE, analyzed as a polygon | 20% | about 117,000 |
+| All Maine counties, analyzed as polygons | 22% overall | |
+
+These are estimates, not results from running v3.2022.3. They apply its block lookup to 2018-2022 population. For New Castle County and Wilmington they closely match results reported from EJAM. City estimates use 2022 boundaries.
+
+## 4. Other wrong results
+
+| Problem | When it happens | Effect | What to do in v3.2022.3 |
+|:---|:---|:---|:---|
+| A FIPS code listed more than once | The same code appears two or more times in the input | Each copy's row shows double the population. Overall totals are correct. | Remove the repeats |
+| Towns and townships with no residents | Many towns and townships in New England, New York, New Jersey, Pennsylvania and the Midwest have no boundary in v3.2022.3 | The analysis finds no residents and gives no warning | Use the current version |
+| Invalid sites counted as analyzed | The input includes invalid sites | The percent of sites near schools and other features, and the site counts and population-share sentences in the Excel notes, count the invalid sites too | Remove the invalid sites and run again |
+| Results on the wrong rows | The input includes two or more invalid FIPS codes | Rows can be out of input order, so one site's report link can sit on another site's row. A map popup can show the wrong site number. | Remove the invalid codes and run again |
+
+## The datasets
+
+A comparison found no errors in the v3.2022.3 datasets themselves. They are older: v3.2022.3 uses the 2018-2022 American Community Survey, and v4 uses 2020-2024 along with newer ozone, PM2.5 and boundary data. Results from v4 differ from v3.2022.3 for that reason too, not only because of the fixes above.
+
+## More detail
+
+The [news page of the current version](https://public-environmental-data-partners.github.io/EJAM/news/) lists every fix, including several that matter only to people using EJAM in R.
