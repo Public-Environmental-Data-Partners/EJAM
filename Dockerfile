@@ -218,7 +218,16 @@ WORKDIR /root
 # capitals-only font from texlive-fonts-extra), so chart text drawn by R came out
 # as boxes. The same image was fine under plain docker. A fresh cache takes a few
 # seconds and always matches the files actually present.
-CMD ["R", "-e", "system('fc-cache -r'); httpuv::startServer('0.0.0.0', 2001, list(call = function(req) { list(status = 200, body = 'OK', headers = list('Content-Type' = 'text/plain')) })); library(EJAM); EJAM::ejamapp(isPublic = TRUE, options = list(host = '0.0.0.0', port = 2000))"]
+#
+# The start-up commands are in launch_archive.R (same folder as this Dockerfile):
+# the fontconfig cache rebuild, the health-check responder on port 2001, and
+# ejamapp(isPublic = TRUE) on port 2000, as before. The script also adds a notice
+# above the app's header that links to the article on known problems in
+# v3.2022.3. The notice is passed to ejamapp() as a setting, so the EJAM package
+# and its v3.2022.3-archive tag are unchanged. To change the wording, edit
+# launch_archive.R and rebuild this image.
+COPY launch_archive.R /root/launch_archive.R
+CMD ["Rscript", "/root/launch_archive.R"]
 
 # NOTE on isPublic: this ARCHIVE image runs isPublic = TRUE, like PRODUCTION
 # (prod-deploy): the streamlined public app most users see. (The DEV/staging
