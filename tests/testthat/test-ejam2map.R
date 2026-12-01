@@ -185,6 +185,64 @@ test_that("ejam2map() works fips given shp, sitenumber=2", {
 })
 ################################################################################ ############# #
 
+test_that("ejam2map() sitenumber is a row number even if earlier sites are invalid (issue #801)", {
+  mapped <- NULL
+  testthat::local_mocked_bindings(
+    mapfast = function(mydf, ...) {
+      mapped <<- mydf$ejam_uniq_id
+      leaflet::leaflet()
+    },
+    map_ejam_plus_shp = function(shp, out, ...) {
+      mapped <<- out$results_bysite$ejam_uniq_id
+      leaflet::leaflet()
+    },
+    .package = "EJAM"
+  )
+  # 5 points, the first 2 invalid
+  out <- list(sitetype = "latlon", results_bysite = data.frame(
+    ejam_uniq_id = 1:5, pop = c(0, 0, 100, 200, 300),
+    valid = c(FALSE, FALSE, TRUE, TRUE, TRUE),
+    invalid_msg = c("latlon missing", "latlon missing", "", "", ""),
+    lat = c(NA, NA, 38, 39, 40), lon = c(NA, NA, -75, -76, -77), radius.miles = 1
+  ))
+  for (as_dt in c(FALSE, TRUE)) {
+    if (as_dt) out$results_bysite <- data.table::as.data.table(out$results_bysite)
+    for (n in 3:5) {
+      # sitenumber 4 and 5 are more than the 3 valid sites, and used to map all 5 sites
+      expect_no_warning(ejam2map(out, sitenumber = n, launch_browser = FALSE))
+      expect_identical(mapped, n)
+    }
+    # an invalid site can be chosen, with a warning that says why it may not be on the map
+    expect_warning(
+      ejam2map(out, sitenumber = 2, launch_browser = FALSE),
+      "Site 2 is not a valid site \\(latlon missing\\)"
+    )
+    expect_identical(mapped, 2L)
+    # out of range, zero, or omitted still means all sites
+    for (n in list(6, 0, NULL)) {
+      ejam2map(out, sitenumber = n, launch_browser = FALSE)
+      expect_identical(mapped, 1:5)
+    }
+  }
+  # a table that has no valid column: every row is taken to be a valid site
+  out$results_bysite <- as.data.frame(out$results_bysite)[3:5, c("ejam_uniq_id", "pop", "lat", "lon", "radius.miles")]
+  ejam2map(out, sitenumber = 2, launch_browser = FALSE)
+  expect_identical(mapped, 4L)
+
+  # FIPS, with an invalid code listed second: sitenumber 4 used to map all 3 counties
+  out <- list(sitetype = "fips", results_bysite = data.frame(
+    ejam_uniq_id = c("10001", NA, "10003", "10005"), pop = c(100, 0, 200, 300),
+    valid = c(TRUE, FALSE, TRUE, TRUE), invalid_msg = c("", "invalid FIPS", "", ""),
+    radius.miles = 0
+  ))
+  shp <- sf::st_as_sf(data.frame(id = 1:4, lon = -75, lat = 39), coords = c("lon", "lat"), crs = 4326)
+  ejam2map(out, shp = shp, sitenumber = 4, launch_browser = FALSE)
+  expect_identical(mapped, "10005")
+  ejam2map(out, shp = shp, sitenumber = 3, launch_browser = FALSE)
+  expect_identical(mapped, "10003")
+})
+############################################## #
+
 test_that("ejam2map() works given shp", {
   expect_no_error({
     suppressWarnings({

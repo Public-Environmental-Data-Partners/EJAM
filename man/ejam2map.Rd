@@ -33,6 +33,9 @@ ejam2map(
 \item{sitenumber}{Optional integer. If a valid positive integer is provided,
 only that one site (row \code{sitenumber} of \code{ejamitout$results_bysite}) is
 mapped. If omitted, NULL, zero, negative, or out of range, all sites are mapped.
+Rows of invalid sites count, since \code{results_bysite} has one row per input site:
+with 4 sites of which the 2nd is invalid, \code{sitenumber = 4} maps the 4th.
+If the chosen site is invalid, there is a warning and the map may be empty.
 Works for all site types (latlon, fips, shp): when \code{sitetype} is "fips"
 and \code{shp} is provided, both the results table and \code{shp} are subsetted to
 the requested row; when \code{shp} is not provided, the FIPS polygon is

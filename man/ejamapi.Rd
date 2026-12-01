@@ -15,7 +15,7 @@ ejamapi(
   buffer = NULL,
   radius = NULL,
   geometries = FALSE,
-  scale = c("blockgroup", "county"),
+  scale = NULL,
   baseurl = paste0(url_package("api"), "/"),
   endpoint = c("data", "report", "query"),
   browse = TRUE,
@@ -48,8 +48,8 @@ Like the sitepoints param in \code{\link[=url_ejamapi]{url_ejamapi()}}}
 The area of interest, as either an \code{sf} polygon object (auto-converted to GeoJSON) or a
 ready-made GeoJSON string, like the shapefile param in \code{\link[=url_ejamapi]{url_ejamapi()}}.}
 
-\item{fips}{A FIPS code for a specific US Census geography, like "050014801001",
-and must be consistent with the scale parameter}
+\item{fips}{One or more FIPS codes for US Census geographies, like "050014801001".
+For the "data" endpoint, see the scale parameter.}
 
 \item{buffer, radius}{Only one of these should be provided - they are synonymous.
 The buffer radius in miles,
@@ -60,11 +60,16 @@ relevant only for the "data" endpoint}
 
 \item{scale}{Only used if fips is provided and the endpoint is "data".
 Ignored for the endpoint "report". Assuming fips is provided:
-If scale is not specified, the API tries to return results for each of the fips.
-If scale is specified and is "county" or "blockgroup",
-the API tries to return one result for each "county" or "blockgroup"
-that is found within the specified fips. For example, all counties in specified State fips,
-or all blockgroups in specified County fips.}
+\itemize{
+\item "blockgroup" returns one row for each blockgroup found within the fips
+(for example, all blockgroups in a County fips, which can be very many rows).
+\item "county" returns one row for each county in a State fips, or one row for a County fips.
+\item "state", "city" (a Census place) or "tract" returns one row for each fips as given.
+Every fips must be of that type: these never split or combine areas.
+\item If scale is not specified, every fips must be a blockgroup FIPS, and each
+is returned as one row. For any other fips, scale must be specified:
+no scale is assumed, and leaving it out is an error.
+}}
 
 \item{baseurl}{base API URL without the endpoint path. Defaults to \code{url_package("api")},
 the single source of the API endpoint (\code{\link[=url_package]{url_package()}} reads the
@@ -179,6 +184,15 @@ if (!eg) {
 # all blockgroups in 1 county
 xcounty = ejamapi(fips="10001", scale="blockgroup", endpoint = "data", dry_run=eg)
 t(xcounty[1:4,3:100])
+
+# 1 county as one row
+xcounty1 = ejamapi(fips="10001", scale="county", endpoint = "data", dry_run=eg)
+
+# 2 states, one row each
+xstates = ejamapi(fips=c("10", "44"), scale="state", endpoint = "data", dry_run=eg)
+
+# blockgroup FIPS need no scale
+xbg2 = ejamapi(fips=c("100010401001", "100010402011"), endpoint = "data", dry_run=eg)
 
 # one point, report endpoint
 xpoint1 = ejamapi(lat = 45, lon = -118,

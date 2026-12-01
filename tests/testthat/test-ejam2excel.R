@@ -247,6 +247,24 @@ test_that("ejam2excel saves key tables, tabs, saved numbers match original", {
 
 })
 
+test_that("ejam2excel notes sheet counts only the sites that have results", {
+  # issue #801: an invalid site, listed first, was counted as a place with zero residents
+  out <- testoutput_ejamit_10pts_1miles
+  out$results_bysite <- data.table::copy(out$results_bysite)
+  out$results_bysite$valid[1] <- FALSE
+  out$results_bysite$pop[1] <- 0
+  fname <- tempfile(fileext = ".xlsx")
+  expect_no_error({
+    ejam2excel(out, interactive_console = FALSE, fname = fname, community_reportadd = FALSE, ok2plot = FALSE)
+  })
+  notes_tab <- readxl::read_excel(fname, sheet = "notes", col_names = FALSE) %>% as.data.frame()
+  note <- function(label) as.character(notes_tab[which(notes_tab[[1]] %in% label), 2])
+  expect_match(note("Number of Locations Analyzed"), "^9 valid \\(of 10 provided; 1 could not be analyzed\\)$")
+  expect_match(note("Population at x% of sites"), "of the 9 places", fixed = TRUE)
+  expect_identical(note("Population at N sites"),
+                   popshare_at_top_n(out$results_bysite$pop[-1], c(1, 5, 10), astext = TRUE))
+})
+
 test_that("ejam2excel shapefile analyses use EJAM app links in excel", {
   fname <- tempfile(fileext = ".xlsx")
 
@@ -275,4 +293,33 @@ test_that("ejam2excel shapefile analyses use EJAM app links in excel", {
 
   expect_true(any(grepl(app_url, xml_text, fixed = TRUE)))
   expect_false(any(grepl("ejamapi-84652557241\\.us-central1\\.run\\.app/report", xml_text)))
+})
+
+test_that("ejam2excel() does not store the computer's user name as the author", {
+  # openxlsx would use the USER (or on Windows USERNAME) environment variable
+  old <- Sys.getenv(c("USER", "USERNAME"), unset = NA)
+  on.exit({
+    for (v in names(old)) {
+      if (is.na(old[[v]])) Sys.unsetenv(v) else do.call(Sys.setenv, as.list(old[v]))
+    }
+  }, add = TRUE)
+  Sys.setenv(USER = "someusername", USERNAME = "someusername")
+
+  fname <- tempfile("excel_author_", fileext = ".xlsx")
+  on.exit(unlink(fname), add = TRUE)
+  junk <- capture.output({
+    suppressWarnings(ejam2excel(
+      testoutput_ejamit_10pts_1miles,
+      interactive_console = FALSE,
+      fname = fname,
+      community_reportadd = FALSE,
+      ok2plot = FALSE
+    ))
+  })
+  con <- unz(fname, "docProps/core.xml")
+  on.exit(try(close(con), silent = TRUE), add = TRUE)
+  core <- paste(readLines(con, warn = FALSE), collapse = "")
+  expect_false(grepl("someusername", core, fixed = TRUE))
+  expect_true(grepl("<dc:creator>EJAM</dc:creator>", core, fixed = TRUE))
+  expect_true(grepl("<cp:lastModifiedBy>EJAM</cp:lastModifiedBy>", core, fixed = TRUE))
 })

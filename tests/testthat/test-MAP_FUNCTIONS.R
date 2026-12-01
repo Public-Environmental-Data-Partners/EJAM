@@ -259,6 +259,91 @@ test_that("mapfastej_counties() works", {     # slow
   })
 })
 ############################################## #
+
+test_that("mapfastej_counties() keeps each county's color and popup when an invalid site is listed first", {
+  # issue #801: the map had fewer shapes than rows, so colors and popups landed on the wrong counties
+  bysite <- data.table::copy(testoutput_ejamit_fips_counties$results_bysite)[1:3, ]
+  bysite <- rbind(bysite[1, ], bysite) # row 1 will be the invalid site
+  bysite[1, names(bysite) := lapply(.SD, function(z) z[NA])]
+  bysite$valid <- c(FALSE, TRUE, TRUE, TRUE)
+  bysite$pctile.Demog.Index.Supp <- c(NA, 50, 85, 97) # gray, yellow, red for the 3 valid counties
+  countynames <- fips2countyname(bysite$ejam_uniq_id[2:4])
+
+  polygons_added <- function(m) {
+    m$x$calls[[which(sapply(m$x$calls, function(z) z$method) == "addPolygons")[1]]]$args
+  }
+  legend_added <- function(m) {
+    m$x$calls[[which(sapply(m$x$calls, function(z) z$method) == "addLegend")[1]]]$args[[1]]
+  }
+  suppressMessages(suppressWarnings({
+    x <- mapfastej_counties(bysite)
+  }))
+  expect_s3_class(x, "leaflet")
+  added <- polygons_added(x)
+  expect_length(added[[1]], 3)                    # 3 shapes
+  expect_identical(unlist(added[[2]]), 2:4)       # each is the row number of its site
+  expect_identical(added[[4]]$color, c("#BEBEBE", "#FFFF00", "#FF0000"))
+  popups <- added[[5]]
+  expect_length(popups, 3)
+  for (i in 1:3) {
+    expect_true(grepl(paste0("County: ", countynames[i]), popups[i], fixed = TRUE))
+  }
+
+  # a column that is not a percentile used to stop, with or without an invalid site
+  suppressMessages(suppressWarnings({
+    x <- mapfastej_counties(bysite, colorvarname = "ratio.to.avg.Demog.Index.Supp")
+    xvalid <- mapfastej_counties(bysite[2:4, ], colorvarname = "ratio.to.avg.Demog.Index.Supp")
+  }))
+  for (m in list(x, xvalid)) {
+    expect_s3_class(m, "leaflet")
+    expect_length(polygons_added(m)[[1]], 3)
+    expect_length(polygons_added(m)[[4]]$color, 3)
+    lgnd <- legend_added(m)
+    expect_length(lgnd$colors, 4)
+    expect_length(lgnd$labels, 4)
+  }
+  # the invalid site does not change the colors of the valid counties
+  expect_identical(polygons_added(x)[[4]]$color, polygons_added(xvalid)[[4]]$color)
+  # the highest of the 3 values is in the top bin (red), the lowest in the bottom bin (gray)
+  ratios <- bysite$ratio.to.avg.Demog.Index.Supp[2:4]
+  expect_identical(polygons_added(xvalid)[[4]]$color[which.max(ratios)], "#FF0000")
+  expect_identical(polygons_added(xvalid)[[4]]$color[which.min(ratios)], "#BEBEBE")
+  # the legend shows the same colors that fill the counties, lowest bin first
+  for (m in list(x, xvalid)) {
+    legendcolors <- as.character(legend_added(m)$colors) # leaflet stores them as class AsIs
+    expect_identical(legendcolors, c("#BEBEBE", "#FFFF00", "#FFA500", "#FF0000"))
+    expect_true(all(polygons_added(m)[[4]]$color %in% legendcolors))
+    expect_identical(polygons_added(m)[[4]]$color[which.max(ratios)], legendcolors[4])
+    expect_identical(polygons_added(m)[[4]]$color[which.min(ratios)], legendcolors[1])
+  }
+
+  # a row that is not mapped does not move the cutoffs, even if it has a very large score
+  outlier <- data.table::copy(bysite)
+  outlier$ratio.to.avg.Demog.Index.Supp[1] <- 1e6 # row 1 has no FIPS, so it is not mapped
+  suppressMessages(suppressWarnings({
+    xoutlier <- mapfastej_counties(outlier, colorvarname = "ratio.to.avg.Demog.Index.Supp")
+  }))
+  expect_identical(polygons_added(xoutlier)[[4]]$color, polygons_added(xvalid)[[4]]$color)
+  expect_identical(as.character(legend_added(xoutlier)$labels), as.character(legend_added(xvalid)$labels))
+
+  # no county that is mapped has a score: a "No data" key, not cutoffs of NA
+  nodata <- data.table::copy(outlier)
+  nodata$ratio.to.avg.Demog.Index.Supp[2:4] <- NA
+  suppressMessages(suppressWarnings({
+    xnodata <- mapfastej_counties(nodata, colorvarname = "ratio.to.avg.Demog.Index.Supp")
+  }))
+  expect_identical(polygons_added(xnodata)[[4]]$color, rep("#808080", 3))
+  expect_identical(as.character(legend_added(xnodata)$colors), "#808080")
+  expect_identical(as.character(legend_added(xnodata)$labels), "No data")
+
+  # nothing valid to map: NULL and a warning, not an error
+  expect_warning(
+    expect_warning(xnone <- mapfastej_counties(bysite[1, ]), "no map was drawn"),
+    "no valid fips"
+  )
+  expect_null(xnone)
+})
+############################################## #
 ############################################## #
 
 # shapes_from_fips() tests ####
@@ -422,6 +507,67 @@ test_that("map_shapes_leaflet_proxy() keeps popup alignment after dropping empty
                                  popup = c("already filtered first", "already filtered third"))
   expect_equal(map2popups_polygon(x3), c("already filtered first", "already filtered third"))
 })
+
+test_that("map_shapes_leaflet() and map_shapes_leaflet_proxy() keep per-row colors aligned after dropping empty geometries", {
+  # One color per row: the empty middle shape's color must be dropped with it,
+  # or the third shape is drawn in the second row's color (#793).
+  shp <- sf::st_sf(
+    FIPS = c("0000001", "0000002", "0000003"),
+    geometry = sf::st_sfc(
+      sf::st_polygon(list(matrix(c(0, 0, 0, 1, 1, 1, 1, 0, 0, 0), ncol = 2, byrow = TRUE))),
+      sf::st_as_sfc("POLYGON EMPTY")[[1]],
+      sf::st_polygon(list(matrix(c(2, 2, 2, 3, 3, 3, 3, 2, 2, 2), ncol = 2, byrow = TRUE)))
+    )
+  )
+  cols <- c("#ff0000", "#808080", "#0000ff")
+  polygons_call <- function(mymap) {
+    Filter(function(z) identical(z$method, "addPolygons"), mymap$x$calls)[[1]]
+  }
+  # addPolygons args: 1 polygons, 2 layerId, 3 group, 4 options (which hold color)
+  k <- polygons_call(map_shapes_leaflet(shp, color = cols, popup_style = "none"))
+  expect_equal(k$args[[2]], c(1L, 3L))
+  expect_equal(k$args[[4]]$color, c("#ff0000", "#0000ff"))
+
+  kp <- polygons_call(map_shapes_leaflet_proxy(leaflet::leaflet(), shapes = shp, color = cols, popup = NULL))
+  expect_equal(kp$args[[4]]$color, c("#ff0000", "#0000ff"))
+
+  # a single color is kept as is
+  k1 <- polygons_call(map_shapes_leaflet(shp, color = "green", popup_style = "none"))
+  expect_equal(k1$args[[4]]$color, "green")
+
+  # mapfast() with an NA id, as ejamit() gives an invalid or repeated FIPS code
+  m <- suppressWarnings(mapfast(data.frame(ejam_uniq_id = c("10001", NA, "10003"), pop = c(10, 0, 30)),
+                                color = cols, popup_style = "none"))
+  km <- polygons_call(m)
+  expect_equal(km$args[[2]], c(1L, 3L))
+  expect_equal(km$args[[4]]$color, c("#ff0000", "#0000ff"))
+
+  # mapfast() with an invalid code that keeps its id, as ejamit() gives "10999"
+  # (a real state, no such county) with valid FALSE
+  m2 <- suppressWarnings(mapfast(data.frame(ejam_uniq_id = c("10001", "10999", "10003"),
+                                            valid = c(TRUE, FALSE, TRUE), pop = c(10, 0, 30)),
+                                 color = cols, popup_style = "none"))
+  expect_true(inherits(m2, "leaflet"))
+  km2 <- polygons_call(m2)
+  expect_equal(km2$args[[2]], c(1L, 3L))
+  expect_equal(km2$args[[4]]$color, c("#ff0000", "#0000ff"))
+})
+
+test_that("mapfast() maps ejamit() FIPS results that include invalid and repeated codes (#793)", {
+  x <- suppressWarnings(ejamit(fips = c("10001", "10999", "10003", "10001"),
+                               quiet = TRUE, silentinteractive = TRUE))
+  # "10999" keeps its id but is invalid; the repeated "10001" is invalid with id NA
+  expect_equal(x$results_bysite$ejam_uniq_id, c("10001", "10999", "10003", NA))
+  expect_equal(x$results_bysite$valid, c(TRUE, FALSE, TRUE, FALSE))
+  polygons_call <- function(mymap) {
+    Filter(function(z) identical(z$method, "addPolygons"), mymap$x$calls)[[1]]
+  }
+  for (input in list(x, x$results_bysite)) {
+    m <- suppressWarnings(mapfast(input, popup_style = "none"))
+    expect_true(inherits(m, "leaflet"))
+    expect_equal(polygons_call(m)$args[[2]], c(1L, 3L))
+  }
+})
 ############################################## #
 
 test_that("shapefile upload map path logs no console error (issue #136)", {
@@ -536,3 +682,25 @@ test_that("mapfast_gg() works", {
   expect_true('ggplot' %in% class(x))
 })
 ############################################## # ############################################## #
+
+test_that("map_ejam_plus_shp() popups use each site's row number when an invalid site is listed first", {
+  # issue #801: with site 1 invalid, the popups of sites 2 and 3 said "Site 1" and "Site 2"
+  out <- testoutput_ejamit_shapes_2
+  bysite <- data.table::copy(out$results_bysite)
+  bysite <- rbind(bysite[1, ], bysite)
+  bysite$ejam_uniq_id <- 1:3
+  bysite$valid <- c(FALSE, TRUE, TRUE)
+  out$results_bysite <- bysite
+  good <- sf::st_geometry(testinput_shapes_2)
+  shp <- sf::st_sf(ejam_uniq_id = 1:3, geometry = c(good[1], good[1:2]))
+  junk <- capture_output({
+    suppressMessages(suppressWarnings({
+      x <- map_ejam_plus_shp(shp = shp, out = out, radius_buffer = 0, launch_browser = FALSE, popup_style = "full")
+    }))
+  })
+  maptext <- paste(unlist(x$x$calls), collapse = " ")
+  expect_true(grepl("Site 2", maptext, fixed = TRUE))
+  expect_true(grepl("Site 3", maptext, fixed = TRUE))
+  expect_false(grepl("Site 1", maptext, fixed = TRUE))
+})
+############################################## #
