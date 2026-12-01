@@ -58,7 +58,7 @@ The following information was provided by EPA as of mid-2025, and is included he
 
 - [EPA Info on Open Source Projects](https://github.com/USEPA/open-source-projects) and
 
-- [EPA Interim Guidance on Open Source Code](https://developer.epa.gov/guide/open-source-code/).
+- [EPA Interim Guidance on Open Source Code](https://web.archive.org/web/20210319094757/https://developer.epa.gov/guide/open-source-code/) (archived copy; EPA's page is no longer online).
 
 - Effective August 8, 2016, the [OMB Mandate: M-16-21; Federal Source Code Policy: Achieving Efficiency, Transparency, and Innovation through Reusable and Open Source Software](https://obamawhitehouse.archives.gov/sites/default/files/omb/memoranda/2016/m_16_21.pdf){.uri target="_blank" rel="noreferrer noopener"} applies to new custom-developed code created or procured by EPA consistent with the scope and applicability requirements of Office of Management and Budget's (OMB's) Federal Source Code Policy. In general, it states that all new custom-developed code by Federal Agencies should be made available and reusable as open-source code.
 
