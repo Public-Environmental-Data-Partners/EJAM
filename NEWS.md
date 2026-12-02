@@ -13,7 +13,7 @@ This release provides important fixes and speed improvements. v4.2024.1 uses the
 ### Faster
 
 - **Analyses of many FIPS codes** are much faster. For example, finding the blockgroups in all of California's tracts takes under a second instead of about 85 seconds (#791).
-- **One-site report links open faster** after an analysis in the web app, because clicking Start also wakes the EJAM API. When the API has been idle, the first report took 50 to 60 seconds; this saves about 20 to 25 seconds of that, and more once the API's own warm-up is deployed (#772).
+- **One-site report links open faster** after an analysis in the web app, because clicking Start also wakes the EJAM API. When the API has been idle, the first report took 50 to 60 seconds; now it usually takes 5 to 15 seconds, the same as any other report (#772).
 
 ### Web app and documentation
 
