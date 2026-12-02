@@ -47,10 +47,10 @@ to 100 (highest) with higher scores representing closer proximities.
   Facilities or reporting Large Quantity Generators.
 - Data were collected through the [RCRAInfo Search
   website](https://enviro.epa.gov/facts/rcrainfo/search.html) and [BR
-  Search website](https://www.epa.gov/enviro/br-search).
+  Search website](https://web.archive.org/web/20250118094142/https://www.epa.gov/enviro/br-search).
 - For technical details on the calculations and source data, visit the
   [EJScreen Technical
-  Documentation](https://www.epa.gov/ejscreen/technical-information-and-data-downloads).
+  Documentation](https://web.archive.org/web/20250118072723/https://www.epa.gov/ejscreen/technical-information-and-data-downloads).
 
 ## Moving Forward – What You Can Do
 

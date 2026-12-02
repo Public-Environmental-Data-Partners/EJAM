@@ -147,7 +147,7 @@ Indexes are:
   rank, ranging from 0 (lowest) to 100 (highest). *Source*: U.S.
   Department of Transportation National Transportation Atlas Database,
   [Highway Performance Monitoring
-  System](https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-b7a2f).
+  System](https://web.archive.org/web/20250109011154/https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-b7a2f).
 
   For more details on the traffic proximity indicator, including why it
   is important and what you can do moving forward, please visit the

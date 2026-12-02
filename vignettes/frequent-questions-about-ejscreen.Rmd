@@ -394,12 +394,12 @@ allocation of government resources when awarding grants.
 ### What is the difference in EJScreen and CEJST? {#q23}
 
 The [Climate and Economic Justice Screen Tool
-(CEJST)](https://screeningtool.geoplatform.gov/en/#3/33.47/-97.5) was
+(CEJST)](https://web.archive.org/web/20250116093400/https://screeningtool.geoplatform.gov/en) was
 purpose-built by the [Council on Environmental Quality
 (CEQ)](https://www.whitehouse.gov/ceq/) to identify \"disadvantaged
 communities\" that have been historically marginalized, underserved, and
 overburdened by pollution for purposes of
-[Justice40](https://www.whitehouse.gov/environmentaljustice/justice40/).\
+[Justice40](https://web.archive.org/web/20250115223818/https://www.whitehouse.gov/environmentaljustice/justice40/).\
 EJScreen, on the other hand, was created by EPA and does not identify
 areas as disadvantaged or \"EJ communities\" but rather enables users to
 identify communities based on socioeconomic and environmental factors.
