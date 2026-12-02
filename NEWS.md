@@ -2,7 +2,7 @@
 
 This release provides important fixes and speed improvements. v4.2024.1 uses the same datasets as v4.2024.0, but it fixes results for some area analyses and makes analyses of many places faster. The [release notes for v4.2024.0](https://github.com/Public-Environmental-Data-Partners/EJAM/releases/tag/v4.2024.0) provide more information about all the updates and enhancements in these releases.
 
-### Fixes that can change results
+### Corrections affecting some analyses & reports
 
 - **Places sent from another app**, such as from EJScreen's "Send to EJAM" feature, to the EJAM web app no longer get a buffer that wasn't asked for. They use the distance that was sent, or none (#763, #766).
 - **Polygon, city, ZIP code, and buffered-FIPS analyses** no longer miss some Census blocks, and so some residents, inside the area (#763).
@@ -10,7 +10,7 @@ This release provides important fixes and speed improvements. v4.2024.1 uses the
 - **When some sites are invalid,** results now stay in input order, so each site's report link is on its own row. Site counts and percentages (such as the percent of sites near schools) count only the sites analyzed, and the multisite report still names the type of place (#793, #801).
 - **An empty or invalid polygon** now stays in the results as an invalid row, instead of being dropped or stopping the analysis (#801).
 
-### Faster
+### Speed improvements
 
 - **Analyses of many FIPS codes** are much faster. For example, finding the blockgroups in all of California's tracts takes under a second instead of about 85 seconds (#791).
 - **One-site report links open faster** after an analysis in the web app, because clicking Start also wakes the EJAM API. When the API has been idle, the first report took 50 to 60 seconds; now it usually takes 5 to 15 seconds, the same as any other report (#772).
