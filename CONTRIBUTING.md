@@ -25,7 +25,7 @@ It is an independent project that initially was based on the USEPA/EJAM-open v2.
 The EPA version of the open source EJAM package repository was archived in mid-2025 
 with no plans for it to be further developed by EPA.
 Further development and any open source contributions will take place in 
-this [non-EPA EJAM repository](https://ejanalysis.org/ejamrepo).
+this [non-EPA EJAM repository](https://ejamrepo.ejanalysis.com).
 
 All contributions to this project will be released under the MIT dedication
 or the CCO-1.0 license file dedication. By submitting a pull request or issue, 
@@ -58,7 +58,7 @@ The following information was provided by EPA as of mid-2025, and is included he
 
 - [EPA Info on Open Source Projects](https://github.com/USEPA/open-source-projects) and
 
-- [EPA Interim Guidance on Open Source Code](https://developer.epa.gov/guide/open-source-code/).
+- [EPA Interim Guidance on Open Source Code](https://web.archive.org/web/20210319094757/https://developer.epa.gov/guide/open-source-code/) (archived copy; EPA's page is no longer online).
 
 - Effective August 8, 2016, the [OMB Mandate: M-16-21; Federal Source Code Policy: Achieving Efficiency, Transparency, and Innovation through Reusable and Open Source Software](https://obamawhitehouse.archives.gov/sites/default/files/omb/memoranda/2016/m_16_21.pdf){.uri target="_blank" rel="noreferrer noopener"} applies to new custom-developed code created or procured by EPA consistent with the scope and applicability requirements of Office of Management and Budget's (OMB's) Federal Source Code Policy. In general, it states that all new custom-developed code by Federal Agencies should be made available and reusable as open-source code.
 

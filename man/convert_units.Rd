@@ -34,7 +34,7 @@ NOTE: For some purposes, Census Bureau does this:
 
 "The ANSI standard for converting square kilometers into square miles was used
 ( 1 square mile = 2.58998811 square kilometers)."
-see \url{https://www.census.gov/geo/reference/state-area.html}
+see \url{https://web.archive.org/web/20190404003424/https://www.census.gov/geo/reference/state-area.html}
 but the conversions in this function use 2.5899881034 not 2.58998811 sqkm/sqmi.
 The difference is only 6.6 per billion (roughly 1 in 152 million), which is less than one tenth of a square kilometer out the entire USA.
 }
