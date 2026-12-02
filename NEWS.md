@@ -1,24 +1,24 @@
 # EJAM 4.2024.1 (December 2026)
 
-A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata v4.2024.0). It fixes results for some area analyses and makes analyses of many places faster.
+This release provides important fixes and speed improvements. v4.2024.1 uses the same datasets as v4.2024.0, but it fixes results for some area analyses and makes analyses of many places faster. The [release notes for v4.2024.0](https://github.com/Public-Environmental-Data-Partners/EJAM/releases/tag/v4.2024.0) provide more information about all the updates and enhancements in these releases.
 
 ### Fixes that can change results
 
+- **Places sent from another app**, such as from EJScreen's "Send to EJAM" feature, to the EJAM web app no longer get a buffer that wasn't asked for. They use the distance that was sent, or none (#763, #766).
 - **Polygon, city, ZIP code, and buffered-FIPS analyses** no longer miss some Census blocks, and so some residents, inside the area (#763).
-- **A FIPS code listed twice** is analyzed once. Later copies stay in the results as invalid rows, with a warning, instead of each copy reporting double the population (#793).
-- **Places sent from another app** (such as EJSCREEN) to the EJAM web app no longer get a buffer that wasn't asked for. They use the distance that was sent, or none (#763, #766).
-- **When some sites are invalid,** results stay in input order, so each site's report link is on its own row. Site counts and percentages (such as the percent of sites near schools) count only the sites analyzed, and the multisite report still names the type of place (#793, #801).
-- **An empty or invalid polygon** stays in the results as an invalid row, instead of being dropped or stopping the analysis (#801).
+- **A FIPS code listed twice** is now analyzed just once. Later copies stay in the results as invalid rows, with a warning, instead of each copy reporting double the population (#793).
+- **When some sites are invalid,** results now stay in input order, so each site's report link is on its own row. Site counts and percentages (such as the percent of sites near schools) count only the sites analyzed, and the multisite report still names the type of place (#793, #801).
+- **An empty or invalid polygon** now stays in the results as an invalid row, instead of being dropped or stopping the analysis (#801).
 
 ### Faster
 
 - **Analyses of many FIPS codes** are much faster. For example, finding the blockgroups in all of California's tracts takes under a second instead of about 85 seconds (#791).
-- **One-site report links open faster** after an analysis in the web app, because clicking Start also wakes the EJAM API (#772).
+- **One-site report links open faster** after an analysis in the web app, because clicking Start also wakes the EJAM API. When the API has been idle, the first report took 50 to 60 seconds; this saves about 20 to 25 seconds of that, and more once the API's own warm-up is deployed (#772).
 
 ### Web app and documentation
 
 - **A Roadmap button** in the web app links to the list of planned features (#722).
-- **New articles:** frequently asked questions about EJSCREEN, and descriptions of the EJ indexes and supplemental indexes, restored from EPA's archived pages.
+- **New articles:** frequently asked questions about EJScreen, and descriptions of the EJ indexes and supplemental indexes, restored from EPA's archived pages.
 - **Experimental:** try EJAM's R functions in a web browser through GitHub Codespaces, without installing R. See the article "Using EJAM R functions in a browser via GitHub Codespaces" (#806).
 
 ### R functions
@@ -35,7 +35,7 @@ A code-only update to 4.2024.0. The data are unchanged (ACS 2020-2024, ejamdata 
 
 ### For developers
 
-- A test deployment of the web app can link to a test EJSCREEN site, with the setting `EJAM_EJSCREEN_BASEURL` or `options(ejam.ejscreen.baseurl = ...)` (#784).
+- A test deployment of the web app can link to a test EJScreen site, with the setting `EJAM_EJSCREEN_BASEURL` or `options(ejam.ejscreen.baseurl = ...)` (#784).
 - The GitHub Actions that check whether EJAM installs now say what failed and test the minimum R version EJAM requires (#714, #723).
 - The open-issue ranking reports moved out of the package, into issue #715 (#716).
 
