@@ -19,10 +19,10 @@ library(EJAM)
 
 archive_notice <- shiny::HTML('
 <div id="archiveBanner" role="note" style="background:#e7f6f8; border-left:8px solid #00bde3; padding:10px 30px; font-size:14px; line-height:1.4;">
-  <b>Archived version (v3.2022.3).</b> Some results from this version are known to be wrong,
-  mainly for polygons, cities, counties and ZIP codes, and for places sent here from EJSCREEN.
+  <b>Archived version (v3.2022.3).</b> Some results from this version are known to be wrong
+  for certain polygons, cities, ZIP codes and buffered areas, and for areas sent here from EJScreen.
   They are fixed in the current version of EJAM but not in this archive. See
-  <a href="https://public-environmental-data-partners.github.io/EJAM/v3.2022.3/articles/known-problems.html"
+  <a href="https://docs-archive.ejanalysis.com/articles/known-problems.html"
      target="_blank" rel="noopener">Problems in v3.2022.3 data or results</a>.
 </div>')
 
