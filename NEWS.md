@@ -19,7 +19,6 @@ This release provides important fixes and speed improvements. v4.2024.1 uses the
 
 - **A Roadmap button** in the web app links to the list of planned features (#722).
 - **New articles:** frequently asked questions about EJScreen, and descriptions of the EJ indexes and supplemental indexes, restored from EPA's archived pages.
-- **Experimental:** try EJAM's R functions in a web browser through GitHub Codespaces, without installing R. See the article "Using EJAM R functions in a browser via GitHub Codespaces" (#806).
 
 ### R functions
 
@@ -29,12 +28,13 @@ This release provides important fixes and speed improvements. v4.2024.1 uses the
 - `mapfastej_counties()` keeps each county's own color and popup when a FIPS code is invalid, and works with a color column that is not a percentile (#801).
 - `ejam2map()` with `sitenumber` maps that row of the results even if an earlier site is invalid, instead of mapping all sites (#801).
 - `ejamit_compare_types_of_places()` no longer stops when every site of one type is invalid, and accepts `fips` or `shapefile` without `sitepoints` (#801).
-- `ejamapi()` no longer assumes `scale = "blockgroup"` for the data endpoint: with FIPS codes that are not blockgroups, `scale` must be specified, and can now also be "state", "city" or "tract" (#764).
-- `ejamapi_local()` runs the current EJAM-API code: it answers `GET /warmup`, and its data endpoint needs `scale` unless every FIPS code is a block group (#771, #764).
 - Excel files that EJAM saves no longer store the computer's user name as the author (#807).
 
 ### For developers
 
+- `ejamapi()` no longer assumes `scale = "blockgroup"` for the data endpoint: with FIPS codes that are not blockgroups, `scale` must be specified, and can now also be "state", "city" or "tract" (#764).
+- `ejamapi_local()` runs the current EJAM-API code: it answers `GET /warmup`, and its data endpoint needs `scale` unless every FIPS code is a block group (#771, #764).
+- **Experimental:** try EJAM's R functions in a web browser through GitHub Codespaces, without installing R. See the article "Using EJAM R functions in a browser via GitHub Codespaces" (#806).
 - A test deployment of the web app can link to a test EJScreen site, with the setting `EJAM_EJSCREEN_BASEURL` or `options(ejam.ejscreen.baseurl = ...)` (#784).
 - The GitHub Actions that check whether EJAM installs now say what failed and test the minimum R version EJAM requires (#714, #723).
 - The open-issue ranking reports moved out of the package, into issue #715 (#716).
