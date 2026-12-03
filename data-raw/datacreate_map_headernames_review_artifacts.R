@@ -388,7 +388,7 @@ write_map_headernames_redline_xlsx <- function(redline, path) {
   if (!requireNamespace("openxlsx", quietly = TRUE)) {
     stop("openxlsx is required to write the redline workbook", call. = FALSE)
   }
-  wb <- openxlsx::createWorkbook()
+  wb <- openxlsx::createWorkbook(creator = "EJAM")
   openxlsx::addWorksheet(wb, "redline")
   openxlsx::addWorksheet(wb, "cell_changes")
   openxlsx::writeData(wb, "redline", redline$redline)

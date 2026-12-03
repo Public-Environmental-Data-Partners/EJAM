@@ -51,7 +51,7 @@ duplicated_example <- data.frame(
 openxlsx::write.xlsx(
   duplicated_example,
   file.path(test_folder, "frs_testpoints_3_duplicated_id.xlsx"),
-  overwrite = TRUE
+  overwrite = TRUE, creator = "EJAM"
 )
 
 options(scipen = 0)

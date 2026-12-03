@@ -52,8 +52,8 @@
 #'   comma-separated string. These are aliases; provide only one. ZIPs cannot be
 #'   combined with coordinates, sites, shapefiles, or FIPS. The default ZIP buffer
 #'   is zero. Leading zeroes are restored and ZIP+4 is reduced to five digits.
-#' @param fips A FIPS code for a specific US Census geography, like "050014801001",
-#'   and must be consistent with the scale parameter
+#' @param fips One or more FIPS codes for US Census geographies, like "050014801001".
+#'   For the "data" endpoint, see the scale parameter.
 #'
 #' @param buffer,radius  Only one of these should be provided - they are synonymous.
 #'   The buffer radius in miles,
@@ -63,11 +63,14 @@
 #'   relevant only for the "data" endpoint
 #' @param scale Only used if fips is provided and the endpoint is "data".
 #'   Ignored for the endpoint "report". Assuming fips is provided:
-#'   If scale is not specified, the API tries to return results for each of the fips.
-#'   If scale is specified and is "county" or "blockgroup",
-#'    the API tries to return one result for each "county" or "blockgroup"
-#'   that is found within the specified fips. For example, all counties in specified State fips,
-#'   or all blockgroups in specified County fips.
+#'   - "blockgroup" returns one row for each blockgroup found within the fips
+#'     (for example, all blockgroups in a County fips, which can be very many rows).
+#'   - "county" returns one row for each county in a State fips, or one row for a County fips.
+#'   - "state", "city" (a Census place) or "tract" returns one row for each fips as given.
+#'     Every fips must be of that type: these never split or combine areas.
+#'   - If scale is not specified, every fips must be a blockgroup FIPS, and each
+#'     is returned as one row. For any other fips, scale must be specified:
+#'     no scale is assumed, and leaving it out is an error.
 #'
 #' @param baseurl base API URL without the endpoint path. Defaults to `url_package("api")`,
 #'   the single source of the API endpoint ([url_package()] reads the
@@ -127,6 +130,15 @@
 #' # all blockgroups in 1 county
 #' xcounty = ejamapi(fips="10001", scale="blockgroup", endpoint = "data", dry_run=eg)
 #' t(xcounty[1:4,3:100])
+#'
+#' # 1 county as one row
+#' xcounty1 = ejamapi(fips="10001", scale="county", endpoint = "data", dry_run=eg)
+#'
+#' # 2 states, one row each
+#' xstates = ejamapi(fips=c("10", "44"), scale="state", endpoint = "data", dry_run=eg)
+#'
+#' # blockgroup FIPS need no scale
+#' xbg2 = ejamapi(fips=c("100010401001", "100010402011"), endpoint = "data", dry_run=eg)
 #'
 #' # one point, report endpoint
 #' xpoint1 = ejamapi(lat = 45, lon = -118,
@@ -201,7 +213,7 @@ ejamapi <- function(
     fips = NULL,
     buffer = NULL, radius = NULL,
     geometries = FALSE,
-    scale = c("blockgroup", "county"),
+    scale = NULL,
     baseurl = paste0(url_package("api"), "/"),   # canonical API base from DESCRIPTION Config/EJAM/url_api
     endpoint = c("data", "report", "query"),
     browse = TRUE,
@@ -239,10 +251,12 @@ ejamapi <- function(
   if (!is.null(zipcode) && endpoint == "query") {
     stop("zip/zipcode is supported for data and report, not query.")
   }
-  if (is.null(scale) || (length(scale) == 1 && scale %in% "")) {
-    scale <- "blockgroup"
+  # scale is checked below, in the data endpoint: it is used only with fips there.
+  if (is.null(scale) || length(scale) == 0 || is.na(scale[1]) || !nzchar(trimws(scale[1]))) {
+    scale <- NULL
+  } else {
+    scale <- match.arg(tolower(trimws(as.character(scale[1]))), c("blockgroup", "county", "tract", "city", "state"))
   }
-  scale <- match.arg(scale)
 
   ## EJAM version tag passed to the API as version=<ver> so it can serve the matching
   ## data vintage, if/when the API implements multivintage selection.
@@ -337,6 +351,40 @@ ejamapi <- function(
     if ("" %in% shape) {shape <- NULL}
     if ("" %in% fips)  {fips  <- NULL}
     if ("" %in% sites) {sites <- NULL}
+
+    # scale is used only with fips. No scale is assumed: without one, every fips
+    # must be a blockgroup FIPS (returned as given, one row each), matching the
+    # API's own rule (EJAM-API#66). Sending "blockgroup" for those gives the same
+    # result and also works with an API version from before that rule.
+    # scale "state", "city" or "tract" is checked here too, for the same reason.
+    if (is.null(fips)) {
+      scale <- NULL
+    } else if (is.null(scale) || scale %in% c("state", "city", "tract")) {
+      # These cases depend on the type of each fips.
+      if (ejam_functions_available && exists("fipstype", mode = "function", inherits = TRUE)) {
+        fips_types <- fipstype(fips, quiet = TRUE)
+        # The API also accepts a name like "DE", so check what a name converts to.
+        isname <- is.na(fips_types)
+        if (any(isname) && exists("name2fips", mode = "function", inherits = TRUE)) {
+          converted <- tryCatch(suppressWarnings(name2fips(fips[isname])), error = function(e) NULL)
+          if (length(converted) == sum(isname)) {
+            fips_types[isname] <- fipstype(converted, quiet = TRUE)
+          }
+        }
+      } else {
+        fips_types <- unname(c(`2` = "state", `5` = "county", `7` = "city", `11` = "tract", `12` = "blockgroup")[
+          as.character(nchar(as.character(fips)))])
+      }
+      if (is.null(scale)) {
+        if (length(fips_types) == 0 || !all(fips_types %in% "blockgroup")) {
+          stop('scale must be specified unless every FIPS code is a blockgroup FIPS. Use scale = "blockgroup" for one row per blockgroup in the area, "county" for one row per county, or "state", "city" or "tract" for one row per FIPS code of that type.')
+        }
+        scale <- "blockgroup"
+      } else if (length(fips_types) == 0 || !all(fips_types %in% scale)) {
+        # "state", "city" and "tract" return each fips as given, so each must be that type
+        stop(sprintf('scale = "%s" returns each FIPS code as given, so every FIPS code must be a %s FIPS. Use scale = "blockgroup" or "county" to split an area into smaller units.', scale, scale))
+      }
+    }
 
     # API default is buffer = 0
     # BUT for latlon case, radius = 3 is default in other EJAM functions, so use that here in that case, or API fails if you provide sites i.e., point(s), with buffer=0

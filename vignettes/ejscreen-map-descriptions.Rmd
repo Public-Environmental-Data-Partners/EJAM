@@ -89,7 +89,7 @@ using percentile rank, ranging from 0 (lowest) to 100 (highest). Source: EPA’s
 
 For more details on the diesel PM indicator, including why it is important and
 what you can do moving forward, please visit the 
-[EJScreen Indicator Overview for Diesel PM](`r EJAM::url_github_preview(ver="main", fold="data-raw/EJSCREEN_archived_pages", file="ejscreen-indicators-overview-diesel-particulate-matter.html", launch_browser = FALSE)`) 
+[EJScreen Indicator Overview for Diesel PM](env-indicators/ejscreen-indicators-overview-diesel-particulate-matter.html) 
 or [as archived](https://web.archive.org/web/20250121194841/https://www.epa.gov/ejscreen/ejscreen-indicators-overview-diesel-particulate-matter).
 
 #### Toxic Releases to Air {#toxic}
@@ -112,7 +112,7 @@ The environmental burden indicator for traffic proximity measures the count of
 vehicles per day (average annual daily traffic- AADT) divided by distance.
 EJScreen presents traffic proximity using percentile rank, ranging from 0
 (lowest) to 100 (highest). 
-Source: [U.S. Department of Transportation National Transportation Atlas Database, Highway Performance Monitoring System.](https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-b7a2f)
+Source: [U.S. Department of Transportation National Transportation Atlas Database, Highway Performance Monitoring System.](https://web.archive.org/web/20250109011154/https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-b7a2f)
 
 For more details on the traffic proximity indicator, including why it is
 important and what you can do moving forward, please visit the 
@@ -296,7 +296,7 @@ formula for the index:
 
 **EJ Index = (Environmental Indicator Percentile for Block Group) X (Demographic Index for Block Group)**
 
-View descriptions of the [13 EJ Indexes here](https://web.archive.org/web/20250124011630/https://www.epa.gov/ejscreen/ej-index-descriptions).
+View descriptions of the [13 EJ Indexes here](ej-index-descriptions.html).
 
 ## Supplemental Indexes {#supp}
 
@@ -316,7 +316,7 @@ the supplemental demographic index). This is the formula for the index:
 
 **(Supplemental Demographic Index for Block Group)**
 
-[View descriptions of the 13 Supplemental Indexes here](https://web.archive.org/web/20250123161322/https://www.epa.gov/ejscreen/ej-index-descriptions).
+[View descriptions of the 13 Supplemental Indexes here](supplemental-index-descriptions.html).
 
 ## Climate Change {#clim}
 
@@ -1107,4 +1107,3 @@ at the national and state level.
 
 - _This page is a simplified version of the original saved by archive.org. It was adapted from [an archived copy](https://web.archive.org/web/20250123161322/https://www.epa.gov/ejscreen/ejscreen-map-descriptions) that captured the version that had been last updated on December 19, 2024._
 - _**[Fast-loading simplified versions of key webpages and reference documents](ejscreen.html){target="_blank"}** are available for EJSCREEN users (because [the complete archived EPA EJSCREEN website pages](https://web.archive.org/web/20250121194018/https://www.epa.gov/ejscreen){target="_blank"} load very slowly)._
-
