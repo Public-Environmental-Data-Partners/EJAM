@@ -26,6 +26,11 @@ The archive is built and deployed by hand, with its own image repository
 never the `prod/` or `dev/` key). The procedure is in the article
 [Deploying the Web App to AWS](https://public-environmental-data-partners.github.io/EJAM/dev/articles/dev-deployment.html),
 in the section "Two data vintages: the current and archive apps". Its source is
-`vignettes/dev-deployment.Rmd` on the `development` branch. The record of the
-first deploy, with the commands used, is
+`vignettes/dev-deployment.Rmd` on the `development` branch.
+
+That section is added by
+[pull request #687](https://github.com/Public-Environmental-Data-Partners/EJAM/pull/687).
+If the published article does not show it yet, the pull request is not merged
+and published yet. Until it is, use the record of the first deploy, which has
+the commands that were used:
 [a comment on issue #686](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/686#issuecomment-7385650646).
