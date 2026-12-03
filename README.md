@@ -8,7 +8,6 @@ installs EJAM from GitHub at the ref in `ARG EJAM_VERSION`, and downloads the
 | File | Purpose |
 |---|---|
 | `Dockerfile` | Builds the app image; pins `EJAM_VERSION` and `EJAMDATA_VERSION` |
-| `.github/workflows/deploy-dev.yaml` | Builds and deploys to **dev** (on push to `dev-deploy`, or run manually with an optional `ejam_version`) |
 | `.github/workflows/deploy.yaml` | Builds and deploys to **prod** (on push to `prod-deploy`, or run manually) |
 | `ejam-infra/` | Terraform for the AWS infrastructure |
 
@@ -18,3 +17,5 @@ The full procedure (changing the pins, running the dev deploy for another EJAM
 ref, rollback, logs) is in the article
 [Deploying the Web App to AWS](https://public-environmental-data-partners.github.io/EJAM/dev/articles/dev-deployment.html),
 whose source is `vignettes/dev-deployment.Rmd` on the `development` branch.
+
+The workflow that deploys to **dev** (`.github/workflows/deploy-dev.yaml`) is on the `dev-deploy` branch only.
