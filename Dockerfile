@@ -48,11 +48,11 @@ RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/aws
 
 ARG GITHUB_PAT
 
-# EJAM git ref to install: the released tag v4.2024.0 (prod-deploy stays on
+# EJAM git ref to install: the released tag v4.2024.1 (prod-deploy stays on
 # v3.2022.3 until the v4 cutover). A workflow dispatch can override EJAM_VERSION for one build with
 # a branch, tag, or commit SHA, e.g. to test a release candidate before it is
 # tagged; the next push to this branch goes back to this pin.
-ARG EJAM_VERSION=v4.2024.0
+ARG EJAM_VERSION=v4.2024.1
 ENV EJAM_VERSION=${EJAM_VERSION}
 
 # TEMPORARY (plan step 20 / C2 in #681): send the dev app's API-backed links
@@ -62,6 +62,12 @@ ENV EJAM_VERSION=${EJAM_VERSION}
 # v3.2022.3, and mix data vintages. REMOVE this line after the cutover swap
 # (plan step 31), when the archive service goes back to v3.2022.3.
 ENV EJAM_API_BASEURL=https://ejamapi-archive-84652557241.us-central1.run.app
+
+# TEMPORARY (plan step 20i in #681; remove at step 31): send the dev app's links
+# into EJScreen to the test EJScreen site, which runs the same v4 data, instead of
+# the live site, which still serves the 2018-2022 data until the January 2027 launch.
+# EJAM 4.2024.1 reads this setting (see url_package()).
+ENV EJAM_EJSCREEN_BASEURL=https://pedp-ejscreen-archive.azurewebsites.net/index.html
 
 # Send the dev app's documentation links (the "EJSCREEN/EJAM Help" link in the
 # header and "What is EJAM?" on the About page) to the /dev/ docs, which are
@@ -180,7 +186,8 @@ RUN R -e "remotes::install_github(paste0('Public-Environmental-Data-Partners/EJA
 # Download ejamdata arrow files from GitHub release
 # Must run AFTER the EJAM package install so the data/ folder is not overwritten by the installer
 # EJAMDATA_VERSION: pinned by default to v4.2024.0 -- the ejamdata release that
-#   EJAM v4.2024.0 requires (its DESCRIPTION `ejamdata_required_tag`). Keep this in
+#   EJAM v4.2024.1 requires (its DESCRIPTION `ejamdata_required_tag`; the data did
+#   not change from EJAM v4.2024.0). Keep this in
 #   sync with EJAM_VERSION when bumping releases; override with
 #   --build-arg EJAMDATA_VERSION=vX.Y.Z. (An explicit empty string falls back to the
 #   latest ejamdata release via the GitHub API below.)
