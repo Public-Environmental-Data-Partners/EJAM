@@ -164,6 +164,12 @@ variable "domain_name" {
   default     = ""
 }
 
+variable "container_image" {
+  description = "Repo and tag to run, e.g. \"ejam-archive:v3.2022.3-archive\". The registry is built from aws_account_id and aws_region. Leave empty to use <ecr_repository_url>:latest (prod/dev behavior)."
+  type        = string
+  default     = ""
+}
+
 locals {
   name_prefix  = "${var.app_name}-${var.environment}"
   azs          = ["${var.aws_region}a", "${var.aws_region}b"]
@@ -529,7 +535,7 @@ resource "aws_ecs_task_definition" "app" {
 
   container_definitions = jsonencode([{
     name      = var.app_name
-    image     = "${local.ecr_repository_url}:latest"
+    image     = var.container_image != "" ? "${var.aws_account_id}.dkr.ecr.${var.aws_region}.amazonaws.com/${var.container_image}" : "${local.ecr_repository_url}:latest"
     essential = true
 
     portMappings = [
