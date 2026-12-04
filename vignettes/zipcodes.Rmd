@@ -81,7 +81,7 @@ report link.
 
 ## Manual step-by-step approach
 
-The original (pre-2025) EJSCREEN API did not handle zip codes. It can show where the center of the zip code is but will not map its bounds or provide a report easily via the API.
+The original (pre-2025) EJScreen API did not handle zip codes. It can show where the center of the zip code is but will not map its bounds or provide a report easily via the API.
 
 ```{r, eval=FALSE, include=TRUE}
 # Just see where the zipcode is, not its boundaries
@@ -132,7 +132,7 @@ shp1 <- sf::st_read(text1)
 mapview::mapview(shp1)
 ```
 
-## see EJSCREEN map at a zip code
+## see EJScreen map at a zip code
 
 The EJScreen map app can be opened at zip code(s) via a deep link, using its `?zip=`
 launch-URL parameter -- the explicit way to pass a zip code. That matters because a bare

@@ -28,9 +28,9 @@ For EJAM v3, "Island Areas" means American Samoa (AS), Guam
 U.S. Virgin Islands (VI). Puerto Rico is not treated as an Island Area
 for this purpose because Puerto Rico is included in both Census 2020 and ACS
 data used by EJAM. The U.S. Minor Outlying Islands (UM) are not included in
-EJSCREEN/EJAM.
+EJScreen/EJAM.
 
-EJAM v3 includes AS/GU/MP/VI at the blockgroup dataset, EJSCREEN export,
+EJAM v3 includes AS/GU/MP/VI at the blockgroup dataset, EJScreen export,
 and map-data visibility level. Demographic fields are kept as missing where
 ACS data are not available, and partial EPA environmental fields may be present
 where EPA provided them.
@@ -40,7 +40,7 @@ reference file as the current source for AS/GU/MP/VI blockgroup row IDs, area
 fields, and available environmental fields. The expected Island Area
 blockgroup counts are 77 for AS, 58 for GU, 135 for MP, and 416 for VI
 (686 total). By default, 2020 Island Areas Census DHC demographic values are
-not used in `bg_acsdata` or downstream EJSCREEN-compatible outputs.
+not used in `bg_acsdata` or downstream EJScreen-compatible outputs.
 
 EJAM v3 does not add Island Area Census blocks to the block helper files
 used for point-buffer/radius analysis. A report or radius analysis in an Island
@@ -58,9 +58,9 @@ selection logic are updated and validated later.
 This is a coverage note only. It does not change the way `censusplaces$fips` is
 stored or used internally.
 
-# EJSCREEN Map Layers Observed in Island Areas
+# EJScreen Map Layers Observed in Island Areas
 
-The following notes summarize a manual check of the live EJSCREEN app in May
+The following notes summarize a manual check of the live EJScreen app in May
 2026, covering the 2024, 2025, and 2026 versions. Treat these as observed
 layer-availability notes, not as a guarantee that every mapped layer has a
 non-null score in every Island Area.

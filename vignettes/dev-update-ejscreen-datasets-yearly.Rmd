@@ -196,7 +196,7 @@ these update groups to decide what must be rebuilt, validated, or only checked.
    lookup tables. These can be refreshed when EPA facility data are updated,
    independently of the annual EJScreen-style pipeline.
 
-2. **EJSCREEN Annual Data Update** includes the main pipeline stages:
+2. **EJScreen Annual Data Update** includes the main pipeline stages:
    `bg_acs_raw`, `bg_acsdata`, `bg_envirodata`, `bg_extra_indicators`,
    `bg_geodata`, `blockgroupstats`, `bgej`, `usastats`, `statestats`, and
    `ejscreen_export`. It also includes supporting objects that may need review
@@ -223,7 +223,7 @@ these update groups to decide what must be rebuilt, validated, or only checked.
    Each year, when reviewing or updating datasets such as `blockwts`, also
    check the built-in `counties_shapefile` and `states_shapefile` and update
    them if necessary to match the release's ACS geographic vintage.
-   For the v3 Island Area decision and live EJSCREEN layer availability
+   For the v3 Island Area decision and live EJScreen layer availability
    notes, see [Island Areas](island-areas.html).
 
 4. **Block Geography Updates** include block-level geometry/index files such as
@@ -439,7 +439,7 @@ RStudio/source-based workflows and GitHub Actions. The main settings are:
 | `EJAM_STAGE_FORMAT` | Primary stage format used for loading/validation, usually `"csv"`. |
 | `EJAM_STAGE_FORMATS` | Comma-separated formats to save for major table stages, usually `"csv,rda"`. |
 | `EJAM_BLOCKGROUP_UNIVERSE_SOURCE` | `"acs"` uses the ACS tabulated blockgroup rows as the final universe. `"union"` also keeps rows found only in environmental or extra-indicator inputs. |
-| `EJAM_TRACT_WEIGHT_SOURCE` | `"decennial2020"` uses 2020 Decennial Census population weights to apportion tract-only ACS tables to blockgroups, matching legacy EJSCREEN. `"acs"` uses same-vintage ACS blockgroup population weights. |
+| `EJAM_TRACT_WEIGHT_SOURCE` | `"decennial2020"` uses 2020 Decennial Census population weights to apportion tract-only ACS tables to blockgroups, matching legacy EJScreen. `"acs"` uses same-vintage ACS blockgroup population weights. |
 | `EJAM_DECENNIAL_BGWTS_CACHE` | Optional local `.rds` cache path for 2020 Decennial blockgroup-to-tract weights. If unset, EJAM uses a user cache folder. |
 | `EJAM_REFRESH_DECENNIAL_BGWTS` | `"TRUE"` to ignore and overwrite the cached decennial blockgroup weights. |
 | `EJAM_TIGER_BG_CACHE_DIR` | Optional local folder for downloaded Census TIGER/Line block group zip files. If unset, EJAM uses a durable user cache folder. |
@@ -604,7 +604,7 @@ force flags, Island Areas settings, provisional-input flags, and prior
 validation target.
 
 For ACS 2024/v3 and later annual/release runs, AS/GU/MP/VI rows are added by
-default at the blockgroup dataset, EJSCREEN export, and map-data visibility
+default at the blockgroup dataset, EJScreen export, and map-data visibility
 level, in the same general style as the legacy EPA/EJScreen export. The default
 source for Island Areas row IDs, area fields, and available environmental
 fields is the archived EPA EJScreen ACS2022 reference named by
@@ -922,15 +922,15 @@ be current.
 
 ## Reviewing the EJScreen Export Schema
 
-> **EJSCREEN web-app layers (issue #395).** The two block-group export files here
+> **EJScreen web-app layers (issue #395).** The two block-group export files here
 > *are* the web app's main percentile layers: `ejscreen_export.csv` is the **US
 > percentiles** block-group layer and `ejscreen_export_statepct.csv` is the
-> **State percentiles** layer. Their columns match the **235-field** EJSCREEN
+> **State percentiles** layer. Their columns match the **235-field** EJScreen
 > FeatureServer schema exactly (verified via `ejscreen_feature_server_fields()`;
 > `OBJECTID`/`Shape__*` are added by ArcGIS on upload), and
 > `ejscreen_export_schema_report.csv` validates each run.
 
-### EJSCREEN web-app extra layers produced by the ejscreen_export stage
+### EJScreen web-app extra layers produced by the ejscreen_export stage
 
 When `EJAM_INCLUDE_EJSCREEN_EXPORT` is true, the `ejscreen_export` stage now also
 writes the remaining web-app outputs (issue #395), as CSV stage files:
@@ -951,7 +951,7 @@ writes the remaining web-app outputs (issue #395), as CSV stage files:
 
 This does **not** include the full EPA "extensive ACS" (~951 extra demographic
 breakdowns); only the indicators EJAM already computes are aggregated. A future
-enhancement can have this stage emit an EJSCREEN-formatted "extensive ACS" table
+enhancement can have this stage emit an EJScreen-formatted "extensive ACS" table
 built from extra indicators **supplied as an input in the S3 folder**, rather than
 newly calculated here.
 
@@ -1131,7 +1131,7 @@ EJAM:::metadata_add_and_use_this("avg.in.us")
 ```
 
 Confirm the exact metadata values before saving, especially ACS vintage,
-Census vintage, EJSCREEN/EJAM version, data source notes, and provisional reuse
+Census vintage, EJScreen/EJAM version, data source notes, and provisional reuse
 notes. `bgej` should be checked and saved through the pipeline stage files, then
 published as `bgej.arrow` in the `ejamdata` release tag recorded in
 DESCRIPTION as `ejamdata_required_tag`, such as `v3.2024.0` for the matching EJAM v3 release. A

@@ -10,14 +10,14 @@ We appreciate all friendly contributions.
 
 ## contact information
 
-If you have questions or comments on the non-EPA versions of EJAM and EJSCREEN, 
+If you have questions or comments on the non-EPA versions of EJAM and EJScreen, 
 please see [ejanalysis.org](https://www.ejanalysis.org) 
 
 ## code repositories and open source contributions
 
 We encourage you to read about this R package and project.
 Please see [ejanalysis.org/status](https://www.ejanalysis.org/status) for 
-information on the latest versions of EJAM and EJSCREEN, 
+information on the latest versions of EJAM and EJScreen, 
 and links to documentation and the code repository.
 
 This version of EJAM is not associated with the US EPA.

@@ -23,7 +23,7 @@ directory.
 
 - Read inline Markdown link destinations in `[label](URL)` and `[label](<URL>)`
   syntax.
-- Select Wayback links whose embedded original URL points to an EPA EJSCREEN indicator overview page: host `www.epa.gov`, with a path beginning `/ejscreen/ejscreen-indicators-overview-`.
+- Select Wayback links whose embedded original URL points to an EPA EJScreen indicator overview page: host `www.epa.gov`, with a path beginning `/ejscreen/ejscreen-indicators-overview-`.
 - Support Wayback URLs both with and without the `id_` modifier.
 - Extract the original EPA URL. **Ignore the timestamp in the supplied link** when selecting the capture to download.
 - Remove fragment identifiers such as `#references` before looking up captures.

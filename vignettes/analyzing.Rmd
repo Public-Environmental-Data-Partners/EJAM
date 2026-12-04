@@ -367,7 +367,7 @@ mapfast(frs_from_naics("smelt"))
 
 (but note that this FRS dataset lacks NAICS for most facilities!)
 
-Table of facilities in an industry, plus links to each facility in ECHO and EJSCREEN 
+Table of facilities in an industry, plus links to each facility in ECHO and EJScreen 
 
 ```{r frs_from_naics-chemicalmanuf, eval = FALSE}
 industryword <- "chemical manuf"
@@ -383,7 +383,7 @@ industryword <- "chemical manuf"
   # my_industry <- naics_from_any("chemical manuf",children = F)[,.(code,name)]
   # mysites <- frs_from_naics(my_industry$code)[,1:5]
   mysites <- cbind(`ECHO report` = link1, 
-                   `EJSCREEN Report` = link2, `EJSCREEN Map` = link3,
+                   `EJScreen Report` = link2, `EJScreen Map` = link3,
                    mysites)
   caption = paste0(nrow(mysites), ' sites have NAICS matching "', industryword, '"')
   if (nrow(mysites) > 1500) {mysites <- mysites[1:1500, ]} # >2k rows is too much for client-side DataTables
@@ -400,14 +400,14 @@ industryword <- "chemical manuf"
 # }
 ```
 
-Here `url_ejamapi()` builds links to EJSCREEN-style community reports from the
+Here `url_ejamapi()` builds links to EJScreen-style community reports from the
 hosted EJAM API, and `url_ejscreenmap()` builds deep links that open each place
-on the EJSCREEN map. See the [Using the EJAM API](dev-api.html) article and
+on the EJScreen map. See the [Using the EJAM API](dev-api.html) article and
 `?url_ejamapi` / `?url_ejscreenmap` for the full options (multisite reports,
-radius, combined links, and the EJSCREEN "Send to EJAM" hand-off).
+radius, combined links, and the EJScreen "Send to EJAM" hand-off).
 
 Map of facilities in an industry, plus popups with links to each facility in
-ECHO and EJSCREEN
+ECHO and EJScreen
 
 ```{r map2, eval = FALSE, fig.height=5, fig.width=5}
 mapfast(mysites)
@@ -479,9 +479,9 @@ shp1 <- shapefile_from_any(system.file("testdata/shapes/portland.gdb.zip", packa
 
 # FIPS CODES
 
-### Map of blockgroups like an EJSCREEN map
+### Map of blockgroups like an EJScreen map
 
-See `map_ejscreen_indicator()` for a quick EJSCREEN-style map of blockgroups in a County or State, color-coded by one indicator, without running an analysis.
+See `map_ejscreen_indicator()` for a quick EJScreen-style map of blockgroups in a County or State, color-coded by one indicator, without running an analysis.
 
 
 For blockgroups, `shapes_from_fips()` keeps its existing service default.
