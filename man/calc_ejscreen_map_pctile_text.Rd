@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_export.R
 \name{calc_ejscreen_map_pctile_text}
 \alias{calc_ejscreen_map_pctile_text}
-\title{Calculate EJSCREEN percentile popup text}
+\title{Calculate EJScreen percentile popup text}
 \usage{
 calc_ejscreen_map_pctile_text(x)
 }
@@ -13,11 +13,11 @@ calc_ejscreen_map_pctile_text(x)
 character vector.
 }
 \description{
-Calculate EJSCREEN percentile popup text
+Calculate EJScreen percentile popup text
 }
 \details{
-Percentiles are expected on EJSCREEN's 0-100 scale. The returned
-strings follow the current EJSCREEN app service style, such as \code{"95 \%ile"}.
+Percentiles are expected on EJScreen's 0-100 scale. The returned
+strings follow the current EJScreen app service style, such as \code{"95 \%ile"}.
 Missing or out-of-range percentiles return blank strings.
 }
 \keyword{internal}

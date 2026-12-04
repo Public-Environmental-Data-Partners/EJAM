@@ -28,14 +28,14 @@ The 2020 Census (Island Areas Census) did include information on AS,GU,MP,VI, bu
 See https://www.census.gov/programs-surveys/decennial-census/decade/2020/planning-management/release/2020-island-areas-data-products.html
 
 For EJAM v3, AS/GU/MP/VI may appear in blockgroup datasets,
-EJSCREEN export files, and map-facing blockgroup data with demographic
+EJScreen export files, and map-facing blockgroup data with demographic
 fields kept as \code{NA} and partial EPA environmental fields where available.
 Island Area blocks are not added to EJAM's block helper datasets, so
 radius/buffer analysis there should return no-data results rather than
 block-weighted estimates.
 
 See \code{vignette("island-areas", package = "EJAM")} for v3 Island Area
-coverage notes and live EJSCREEN layer availability observed in May 2026.
+coverage notes and live EJScreen layer availability observed in May 2026.
 
 See \href{https://www.census.gov/programs-surveys/geography.html}{Census documentation}
 

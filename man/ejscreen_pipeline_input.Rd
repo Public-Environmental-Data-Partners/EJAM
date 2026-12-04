@@ -10,7 +10,7 @@
 \alias{ejscreen_pipeline_stage_path}
 \alias{ejscreen_pipeline_stage_exists}
 \alias{ejscreen_pipeline_storage_backend}
-\title{Helpers for file-backed EJSCREEN/EJAM data update pipeline stages}
+\title{Helpers for file-backed EJScreen/EJAM data update pipeline stages}
 \usage{
 ejscreen_pipeline_input(
   x = NULL,
@@ -132,7 +132,7 @@ unchanged.}
 \code{EJAM:::ejscreen_pipeline_storage_backend()} checks if using AWS s3 or local folder storage, returns one of "auto", "local", "s3"
 }
 \description{
-Helpers for file-backed EJSCREEN/EJAM data update pipeline stages
+Helpers for file-backed EJScreen/EJAM data update pipeline stages
 }
 \details{
 These helpers are intended for annual update functions that should be

@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_export.R
 \name{calc_ejscreen_export_schema_report}
 \alias{calc_ejscreen_export_schema_report}
-\title{Report which EJSCREEN export fields are expected, missing, or extra}
+\title{Report which EJScreen export fields are expected, missing, or extra}
 \usage{
 calc_ejscreen_export_schema_report(
   ejscreen_export = NULL,
@@ -14,7 +14,7 @@ calc_ejscreen_export_schema_report(
 )
 }
 \arguments{
-\item{ejscreen_export}{optional data.frame containing an EJSCREEN export.}
+\item{ejscreen_export}{optional data.frame containing an EJScreen export.}
 
 \item{export_path}{optional path to a saved export CSV.}
 
@@ -31,10 +31,10 @@ and \code{T_...} helper fields associated with percentile fields.}
 data.frame describing present/missing/extra export fields.
 }
 \description{
-Report which EJSCREEN export fields are expected, missing, or extra
+Report which EJScreen export fields are expected, missing, or extra
 }
 \details{
-This helper compares a proposed EJSCREEN export table with the
+This helper compares a proposed EJScreen export table with the
 names implied by \link{map_headernames} or another mapping table. It is used by
 the annual data-update pipeline to write \code{ejscreen_export_schema_report.csv}.
 }

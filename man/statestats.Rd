@@ -18,7 +18,7 @@ for a set of indicators such as percent low income.
 Each column is one indicator (or specifies the percentile).
 
 For EJAM v3, \link{blockgroupstats} may include AS/GU/MP/VI at the
-blockgroup dataset, EJSCREEN export, and map-data visibility level.
+blockgroup dataset, EJScreen export, and map-data visibility level.
 Demographic values for those Island Areas are normally \code{NA} because ACS
 does not cover them. Environmental lookup values may be present where EPA
 environmental fields are available.
@@ -29,7 +29,7 @@ state percentiles. The demographic index columns are a special
 compatibility case: \code{Demog.Index} and \code{Demog.Index.Supp} contain
 state-specific cutoffs calculated from \code{Demog.Index.State} and
 \code{Demog.Index.Supp.State}, respectively, so code that uses \code{names_d} or
-older EJSCREEN-style lookup names gets the correct state lookup values.
+older EJScreen-style lookup names gets the correct state lookup values.
 The explicit \code{Demog.Index.State} and \code{Demog.Index.Supp.State} columns are
 also included and contain those same state-specific cutoff values for code
 that uses the clearer state-specific names.

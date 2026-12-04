@@ -21,25 +21,25 @@ mean,   and percentiles, for each zone}
 
 \item{zoneOverallName}{optional. Default is USA.}
 
-\item{wts}{leave as default since weighted percentiles of blockgroups are not used for EJSCREEN percentiles anymore}
+\item{wts}{leave as default since weighted percentiles of blockgroups are not used for EJScreen percentiles anymore}
 
 \item{usecollapse}{logical, whether to use collapse::fquantile()
 instead of Hmisc package wtd.quantile and stats pkg quantile,
 to test before fully removing dependency on Hmisc and also speed it up.}
 
-\item{type}{DO NOT CHANGE - moot for EJSCREEN or EJAM - SEE SOURCE CODE - Hmisc pkg wtd.quantile type "1/n" was used here in the past and possibly by EJSCREEN
-(EJSCREEN no longer uses weighted percentiles so this is moot for the weighted case)
+\item{type}{DO NOT CHANGE - moot for EJScreen or EJAM - SEE SOURCE CODE - Hmisc pkg wtd.quantile type "1/n" was used here in the past and possibly by EJScreen
+(EJScreen no longer uses weighted percentiles so this is moot for the weighted case)
 but collapse pkg fquantile is now used here to avoid Hmisc dependency
 and fquantile type 4 seems to be the same as Hmisc type "1/n" but that has not been confirmed,
 and this function by default uses fquantile type 1, the inverse of the ECDF however,
 which seems simpler than using type 4 which does linear interpolation between points of the ECDF!
-***  NEED TO CONFIRM IF THAT CREATES A TABLE DIFFERENT THAN WHAT EJSCREEN WOULD CREATE}
+***  NEED TO CONFIRM IF THAT CREATES A TABLE DIFFERENT THAN WHAT EJScreen WOULD CREATE}
 }
 \description{
 Utility to create lookup table of percentiles 0 to 100 and mean for each indicator by State or USA total
 }
 \details{
-EJSCREEN assigns each indicator in each blockgroup a percentile value via python script, using
+EJScreen assigns each indicator in each blockgroup a percentile value via python script, using
 \url{https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.percentileofscore.html}
 
 \preformatted{
@@ -47,9 +47,9 @@ EJSCREEN assigns each indicator in each blockgroup a percentile value via python
   80% of all indicator values (statewide or nationwide, depending on the type being calculated)
   are less than (NOT equal to) the indicator value
   in the specified blockgroup (since kind="strict").
-  The percentile recorded in the EJSCREEN dataset is the floor of that,
+  The percentile recorded in the EJScreen dataset is the floor of that,
   meaning if the 81.9% of values are less than x, the percentile is reported as 81.
-  The EJSCREEN python script used to create percentile lookup tables is in a file
+  The EJScreen python script used to create percentile lookup tables is in a file
   called cal_statepctile_0222.py and the key lines of code and functions it uses are
 
   pctile = math.floor(stats.percentileofscore(barray, indicatorscore, kind="strict"))

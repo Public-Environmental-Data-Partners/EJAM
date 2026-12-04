@@ -8,14 +8,14 @@ blockid2fips (DATA) Census FIPS codes of blocks
 }
 \details{
 This is a VERY large file, used only when essential.
-For documentation on EJSCREEN, see \href{https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen}{EJSCREEN documentation}
+For documentation on EJScreen, see \href{https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen}{EJScreen documentation}
 
 blockid2fips is a table of all census blocks, with the FIPS codes.
 
 It also has a column
 called \code{blockid} that can join it to other block datasets.
 
-For EJAM v3, AS/GU/MP/VI can appear in \link{blockgroupstats}, EJSCREEN
+For EJAM v3, AS/GU/MP/VI can appear in \link{blockgroupstats}, EJScreen
 export files, and map-facing blockgroup datasets, but this block helper
 file intentionally does not include Island Area blocks. Point-buffer/radius
 or block-weighted polygon analysis for AS/GU/MP/VI should return no-data

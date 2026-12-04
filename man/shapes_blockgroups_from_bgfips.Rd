@@ -24,7 +24,7 @@ just a vector of variables that particular service provides, like FIPS, SQMI, PO
 "https://services.arcgis.com/cJ9YHowT8TU7DUyn/ArcGIS/rest/services/
 EJScreen_2_21_US_Percentiles_Block_Groups/FeatureServer/0/query"
 
-for example provides EJSCREEN indicator values, NPL_CNT, TSDF_CNT, EXCEED_COUNT_90, etc.}
+for example provides EJScreen indicator values, NPL_CNT, TSDF_CNT, EXCEED_COUNT_90, etc.}
 
 \item{year}{Boundary year for the tigris options; NULL uses \code{\link[=acs_endyear]{acs_endyear()}}.
 Ignored for service URLs, whose vintage is controlled by the service.}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_bg_geodata.R
 \name{calc_bg_geodata}
 \alias{calc_bg_geodata}
-\title{Blockgroup geography fields used by the EJSCREEN/EJAM pipeline}
+\title{Blockgroup geography fields used by the EJScreen/EJAM pipeline}
 \usage{
 calc_bg_geodata(
   yr,
@@ -93,7 +93,7 @@ data.table with \code{bgfips}, \code{arealand}, \code{areawater}, optional
 \code{intptlat}, \code{intptlon}, and compatibility-only \code{area}.
 }
 \description{
-Blockgroup geography fields used by the EJSCREEN/EJAM pipeline
+Blockgroup geography fields used by the EJScreen/EJAM pipeline
 }
 \details{
 \code{bg_geodata} stores Census/TIGER blockgroup geography attributes

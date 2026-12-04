@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils_acs_endyear.R
 \name{acs_endyear}
 \alias{acs_endyear}
-\title{check which ACS 5-year survey is available from Census Bureau or in EJAM/EJSCREEN}
+\title{check which ACS 5-year survey is available from Census Bureau or in EJAM/EJScreen}
 \usage{
 acs_endyear(
   guess_as_of = Sys.Date(),
@@ -32,15 +32,15 @@ If this is set TRUE, then the guess_always parameter is ignored.}
 }
 \value{
 a single year like "2022", meaning ACS5 survey data covering 2018-2022,
-released by Census Bureau 12/2023, updated in EJSCREEN in mid/late 2024.
+released by Census Bureau 12/2023, updated in EJScreen in mid/late 2024.
 }
 \description{
-check which ACS 5-year survey is available from Census Bureau or in EJAM/EJSCREEN
+check which ACS 5-year survey is available from Census Bureau or in EJAM/EJScreen
 }
 \details{
 This function can report what the package metadata says is the version of ACS data in the package,
-or it can guess what version is published by Census Bureau or is incorporated into EJAM/EJSCREEN,
-based on actual recent release dates or typical lags from survey to release by Census or in EJSCREEN.
+or it can guess what version is published by Census Bureau or is incorporated into EJAM/EJScreen,
+based on actual recent release dates or typical lags from survey to release by Census or in EJScreen.
 
 Census Bureau provides yearly release schedules for ACS data:
 \itemize{
@@ -49,11 +49,11 @@ Census Bureau provides yearly release schedules for ACS data:
 \item The \href{https://www.census.gov/programs-surveys/acs/news/data-releases/2022/release-schedule.html}{2018-2022 ACS data} were published by Census Bureau 12/7/2023.
 }
 
-EJSCREEN has incorporated ACS data in new releases of EJSCREEN on a more complicated schedule since 2024.
+EJScreen has incorporated ACS data in new releases of EJScreen on a more complicated schedule since 2024.
 See \href{https://ejanalysis.com/status}{ejanalysis.com/status}
 \itemize{
-\item The 2020-2024 ACS data may be in non-EPA versions of EJAM / EJSCREEN starting around mid 2026.
-\item The 2019-2023 ACS data were never used in EJSCREEN / EJAM, because in 2025 EPA stopped updating the tool and data.
-\item The 2018-2022 ACS data were used in EJSCREEN / EJAM starting in mid/late 2024.
+\item The 2020-2024 ACS data may be in non-EPA versions of EJAM / EJScreen starting around mid 2026.
+\item The 2019-2023 ACS data were never used in EJScreen / EJAM, because in 2025 EPA stopped updating the tool and data.
+\item The 2018-2022 ACS data were used in EJScreen / EJAM starting in mid/late 2024.
 }
 }

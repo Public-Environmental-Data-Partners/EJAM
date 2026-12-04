@@ -46,7 +46,7 @@ calc_ejscreen_stats(
 pipeline stages.}
 
 \item{acs_vars}{variables to include in the ACS-only lookup stages. Defaults
-to current EJSCREEN/EJAM ACS indicators found in \code{bgstats}.}
+to current EJScreen/EJAM ACS indicators found in \code{bgstats}.}
 
 \item{enviro_vars}{variables to include in the environmental lookup stages.
 Defaults to current environmental, health, site, climate, and feature
@@ -82,7 +82,7 @@ calculations and lookup tables. The upstream envirodata stage can create it
 from the saved ACS stage before this function is called.
 
 \code{pctunemployed} stays missing in \code{blockgroupstats} when the civilian labor
-force denominator is zero. For EJSCREEN-compatible percentile lookups, this
+force denominator is zero. For EJScreen-compatible percentile lookups, this
 helper treats those values as zero only when the broader unemployment-base
 denominator is also zero.
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/ejscreen_pipeline_validate_replicates_prior.R
 \name{ejscreen_pipeline_version_dir}
 \alias{ejscreen_pipeline_version_dir}
-\title{Build the standard folder path for one EJSCREEN pipeline version}
+\title{Build the standard folder path for one EJScreen pipeline version}
 \usage{
 ejscreen_pipeline_version_dir(yr, root = NULL, prefix = "ejscreen_acs_")
 }
@@ -18,6 +18,6 @@ Character path, such as
 \verb{s3://.../pipeline/ejscreen_acs_2024}.
 }
 \description{
-Build the standard folder path for one EJSCREEN pipeline version
+Build the standard folder path for one EJScreen pipeline version
 }
 \keyword{internal}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_blockgroupstats_from_tract_data.R
 \name{calc_blockgroupstats_from_tract_data}
 \alias{calc_blockgroupstats_from_tract_data}
-\title{utility to calculate annually for EJSCREEN the updated ACS data available at only tract resolution (\% disability & language detail)}
+\title{utility to calculate annually for EJScreen the updated ACS data available at only tract resolution (\% disability & language detail)}
 \usage{
 calc_blockgroupstats_from_tract_data(
   yr,
@@ -31,14 +31,14 @@ is performed for tract-resolution tables.}
 
 \item{tract_weight_source}{source for blockgroup-to-tract apportionment
 weights. \code{"decennial2020"} uses 2020 Decennial Census population weights,
-matching the legacy EJSCREEN approach. \code{"acs"} uses same-vintage ACS
+matching the legacy EJScreen approach. \code{"acs"} uses same-vintage ACS
 blockgroup population from \code{acs_raw} or downloads it when needed.}
 }
 \value{
 data.table, one row per blockgroup (not tract)
 }
 \description{
-utility to calculate annually for EJSCREEN the updated ACS data available at only tract resolution (\% disability & language detail)
+utility to calculate annually for EJScreen the updated ACS data available at only tract resolution (\% disability & language detail)
 }
 \details{
 This is now typically orchestrated by \code{\link[=calc_ejscreen_dataset]{calc_ejscreen_dataset()}} and the

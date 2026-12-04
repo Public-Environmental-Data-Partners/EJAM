@@ -76,7 +76,7 @@ list with raw \code{blockgroup} and \code{tract} ACS table lists plus metadata.
 Download raw ACS tables for the blockgroup ACS pipeline
 }
 \details{
-This creates the raw ACS checkpoint for the annual EJSCREEN/EJAM
+This creates the raw ACS checkpoint for the annual EJScreen/EJAM
 data update pipeline. It downloads the Census Bureau ACS table-based summary
 file tables with \code{ACSdownload::get_acs_new()}. By default, the saved
 checkpoint uses a folder-plus-manifest layout: one file per ACS table in

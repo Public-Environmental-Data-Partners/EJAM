@@ -2,7 +2,7 @@
 % Please edit documentation in R/table_gt_.R
 \name{table_gt_format_step2}
 \alias{table_gt_format_step2}
-\title{Format a table of demog or envt scores, percentiles, etc. to look similar to EJSCREEN report tables}
+\title{Format a table of demog or envt scores, percentiles, etc. to look similar to EJScreen report tables}
 \usage{
 table_gt_format_step2(
   df,
@@ -25,7 +25,7 @@ varnames_r, varnames_shown, value, state_avg, state_pctile, usa_avg, usa_pctile
 and one row per indicator, where varnames_shown are longer indicator names for use in report.
 
 The sort order in this df is ignored!  Instead, the variables are shown in the same order as
-shown in EJSCREEN reports, as recorded in map_headernames and checked here via varinfo(varnames_r, "reportsort"), etc.
+shown in EJScreen reports, as recorded in map_headernames and checked here via varinfo(varnames_r, "reportsort"), etc.
 
 Uses gt R package for formatting.}
 
@@ -39,10 +39,10 @@ Uses gt R package for formatting.}
 (rounding info is drawn from map_headernames$decimals)}
 }
 \value{
-a gt-style table with formatting to closely match EJSCREEN standard report formatting
+a gt-style table with formatting to closely match EJScreen standard report formatting
 }
 \description{
-Format a table of demog or envt scores, percentiles, etc. to look similar to EJSCREEN report tables
+Format a table of demog or envt scores, percentiles, etc. to look similar to EJScreen report tables
 }
 \seealso{
 \code{\link[=table_gt_from_ejamit]{table_gt_from_ejamit()}}

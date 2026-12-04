@@ -3,7 +3,7 @@
 \docType{data}
 \name{ejscreen_arcgis_service_field}
 \alias{ejscreen_arcgis_service_field}
-\title{EJSCREEN ArcGIS service field names}
+\title{EJScreen ArcGIS service field names}
 \format{
 An object of class \code{character} of length 2.
 }
@@ -11,10 +11,10 @@ An object of class \code{character} of length 2.
 ejscreen_arcgis_service_field
 }
 \description{
-EJSCREEN ArcGIS service field names
+EJScreen ArcGIS service field names
 }
 \details{
 A character vector of ArcGIS service geometry field names used in
-EJSCREEN exports.
+EJScreen exports.
 }
 \keyword{internal}
