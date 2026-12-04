@@ -185,8 +185,8 @@ getpointsnearbyviaQuadTree <- function(frompoints, radius = 3, maxradius = 31.07
   # avoidorphans ? ####
 
   #### If avoidorphans TRUE, and no topoint within radius of site, look past radius to maxradius   ############## #
-  # But note looking past radius is NOT how EJSCREEN works, for buffer reports - it just fails to provide any result if no blockpoint is inside circle.
-  # For proximity scores, which are different than circular buffer reports, EJSCREEN does look beyond radius, but not for circular zone report).
+  # But note looking past radius is NOT how EJScreen works, for buffer reports - it just fails to provide any result if no blockpoint is inside circle.
+  # For proximity scores, which are different than circular buffer reports, EJScreen does look beyond radius, but not for circular zone report).
   # Also, you would rarely get here even if avoidorphans set TRUE.
   # cat('about to check avoidorphans\n')
 
@@ -233,10 +233,10 @@ getpointsnearbyviaQuadTree <- function(frompoints, radius = 3, maxradius = 31.07
   ### this would have to be adjusted to handle points as opposed to blocks, if it is even relevant
   ## nearby points could be e.g., CAFOs not blocks, in which case you would want size of CAFO footprint instead of size of block!
   ## but either from or topoints would likely be blocks, right? so maybe this is still relevant?
-  # distance can get adjusted to a minimum possible value,  0.9 * effective radius of block_radius_miles (see EJSCREEN Technical Documentation discussion of proximity analysis for rationale)
+  # distance can get adjusted to a minimum possible value,  0.9 * effective radius of block_radius_miles (see EJScreen Technical Documentation discussion of proximity analysis for rationale)
   # See notes in the file EJAM/data-raw/datacreate_blockwts.R
   # use block_radius_miles here, to correct the distances that are small relative to a block size.
-  # This adjusts distance the way EJSCREEN does for proximity scores - so distance reflects distance of sitepoint to avg resident in block
+  # This adjusts distance the way EJScreen does for proximity scores - so distance reflects distance of sitepoint to avg resident in block
   # (rather than sitepoint's distance to the block internal point),
   # including e.g., where distance to block internal point is so small the site is inside the block.
   # This also avoids infinitely small or zero distances.
@@ -266,7 +266,7 @@ getpointsnearbyviaQuadTree <- function(frompoints, radius = 3, maxradius = 31.07
         # 2 ways considered here for how exactly to make the adjustment:
         # one way:
         sites2points[distance < point_radius_miles, distance := 0.9 * point_radius_miles]  # assumes distance is in miles
-        # other way:  a more continuous but slower (and non EJSCREEN way?) adjustment for when dist is between 0.9 and 1.0 times point_radius_miles:
+        # other way:  a more continuous but slower (and non EJScreen way?) adjustment for when dist is between 0.9 and 1.0 times point_radius_miles:
         # sites2blocks_dt[ , distance  := pmax(point_radius_miles, distance, na.rm = TRUE)] # assumes distance is in miles
         # now drop that info about area or size of block to save memory. do not need it later in sites2points. dont have it?
         # sites2points[ , point_radius_miles := NULL]

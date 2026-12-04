@@ -32,7 +32,7 @@ This article highlights some key features or areas ripe for future enhancements.
 
 ## Possible future enhancements
 
-Although EPA stopped actively developing EJAM in 2025, it had already identified various options for future enhancements, including some of the ideas listed below. Subsequent non-EPA work on newer versions of EJAM has started to address some of these and is likely to continue to do so, in tandem with work on EJSCREEN itself. The open source EJAM R package is designed to be extensible, so that updated data, new kinds of indicators, new types of analyses, and new types of reports can be added over time by a community of contributors.
+Although EPA stopped actively developing EJAM in 2025, it had already identified various options for future enhancements, including some of the ideas listed below. Subsequent non-EPA work on newer versions of EJAM has started to address some of these and is likely to continue to do so, in tandem with work on EJScreen itself. The open source EJAM R package is designed to be extensible, so that updated data, new kinds of indicators, new types of analyses, and new types of reports can be added over time by a community of contributors.
 
 The next four topics (user-specified indicators, counts of nearby points of interest, facility density scores, and proximity scores) are now organized as one phased plan with small sub-issues: see the [CUSTOM INDICATORS PLAN](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/724).
 
@@ -47,11 +47,11 @@ Features were drafted that will be able to report on the number of user-specifie
 
 ### Facility Density Scores for all EPA-regulated Facilities
 
-A facility density indicator may be explored and pre-calculated, that would summarize the proximity of all types of EPA-regulated facilities, or certain subcategories, for every community in the US or within one State of interest. This would be similar to the existing "proximity score" indicators such as the RMP score in EJSCREEN, but cover a larger range of facilities. See early draft work in `EJAM/R/PROXIMITY_FUNCTIONS.R`. This could first be a dataset available for use in R and could subsequently be made available for reporting through the web app interface.
+A facility density indicator may be explored and pre-calculated, that would summarize the proximity of all types of EPA-regulated facilities, or certain subcategories, for every community in the US or within one State of interest. This would be similar to the existing "proximity score" indicators such as the RMP score in EJScreen, but cover a larger range of facilities. See early draft work in `EJAM/R/PROXIMITY_FUNCTIONS.R`. This could first be a dataset available for use in R and could subsequently be made available for reporting through the web app interface.
 
 ### Proximity Scores for User-Specified Sites
 
-A feature is planned that will be able to quickly calculate a new proximity indicator for every blockgroup in the US, to represent counts of and distances to user-specified points such as facilities. This would be in addition to or instead of a pre-calculated facility density score, and similar to the existing proximity indicators such as the RMP score in EJSCREEN, but it would be calculated on demand, when needed, for any user-specified set of points. See early draft work in `EJAM/R/PROXIMITY_FUNCTIONS.R`. This could first be a function available for use in R and could subsequently be made available for use through the web app interface.
+A feature is planned that will be able to quickly calculate a new proximity indicator for every blockgroup in the US, to represent counts of and distances to user-specified points such as facilities. This would be in addition to or instead of a pre-calculated facility density score, and similar to the existing proximity indicators such as the RMP score in EJScreen, but it would be calculated on demand, when needed, for any user-specified set of points. See early draft work in `EJAM/R/PROXIMITY_FUNCTIONS.R`. This could first be a function available for use in R and could subsequently be made available for use through the web app interface.
 
 
 ### Written Long Report

@@ -26,11 +26,11 @@
 #'
 #'   - "rname" (aka "r", the R variable names as used in the EJAM code)
 #'
-#'   - "ejscreen_apinames_old" (aka "api", as used by the old EJSCREEN API)
+#'   - "ejscreen_apinames_old" (aka "api", as used by the old EJScreen API)
 #'
-#'   - "csvname" (aka "csv", as used in archived EJSCREEN CSV/FTP downloads for key indicators)
+#'   - "csvname" (aka "csv", as used in archived EJScreen CSV/FTP downloads for key indicators)
 #'
-#'   - "acsname" (aka "acs", as used in ACS-derived fields for additional demographic indicators not included in archived EJSCREEN CSV/FTP downloads)
+#'   - "acsname" (aka "acs", as used in ACS-derived fields for additional demographic indicators not included in archived EJScreen CSV/FTP downloads)
 #'
 #'   - "DEJ" (whether the indicator is residential population, environmental, etc.)
 #'

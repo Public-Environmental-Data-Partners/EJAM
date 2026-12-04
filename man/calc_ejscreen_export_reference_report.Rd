@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_export.R
 \name{calc_ejscreen_export_reference_report}
 \alias{calc_ejscreen_export_reference_report}
-\title{Compare an EJSCREEN export table to a reference export CSV}
+\title{Compare an EJScreen export table to a reference export CSV}
 \usage{
 calc_ejscreen_export_reference_report(
   ejscreen_export = NULL,
@@ -22,9 +22,9 @@ calc_ejscreen_export_reference_report(
 )
 }
 \arguments{
-\item{ejscreen_export}{optional EJSCREEN export data.frame.}
+\item{ejscreen_export}{optional EJScreen export data.frame.}
 
-\item{export_path}{optional path to a saved EJSCREEN export stage.}
+\item{export_path}{optional path to a saved EJScreen export stage.}
 
 \item{reference}{optional reference data.frame.}
 
@@ -57,13 +57,13 @@ and \verb{*.csv} report files.}
 list with \code{summary}, \code{report}, and \code{text}.
 }
 \description{
-Compare an EJSCREEN export table to a reference export CSV
+Compare an EJScreen export table to a reference export CSV
 }
 \details{
 This internal validation helper is used by the annual pipeline to
 compare the 2022 pipeline \code{ejscreen_export} stage to the EPA-style
 \code{EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv} reference file, which is named for
-EJSCREEN 2024 but uses ACS 2018-2022 inputs. It preserves leading zeroes in
+EJScreen 2024 but uses ACS 2018-2022 inputs. It preserves leading zeroes in
 \code{ID} fields and reports both exact differences and substantive numeric
 differences above \code{numeric_tolerance} as a relative fraction.
 }

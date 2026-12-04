@@ -2,7 +2,7 @@
 % Please edit documentation in R/ejscreen_pipeline_validate_replicates_prior.R
 \name{ejscreen_pipeline_write_run_manifest}
 \alias{ejscreen_pipeline_write_run_manifest}
-\title{Write an EJSCREEN pipeline run manifest}
+\title{Write an EJScreen pipeline run manifest}
 \usage{
 ejscreen_pipeline_write_run_manifest(
   pipeline_dir,
@@ -45,7 +45,7 @@ provisional inputs were reused or created for this run.}
 Path or S3 URI to the written manifest.
 }
 \description{
-Write an EJSCREEN pipeline run manifest
+Write an EJScreen pipeline run manifest
 }
 \details{
 The annual pipeline runner writes this manifest after stage

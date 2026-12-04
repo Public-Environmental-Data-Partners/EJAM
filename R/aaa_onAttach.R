@@ -160,7 +160,7 @@
       dataload_from_package() # EJAM function works only AFTER shiny does load all/source .R files or package attached
     }
 
-    # load BLOCKGROUP (not block) data (EJSCREEN data), etc. from package
+    # load BLOCKGROUP (not block) data (EJScreen data), etc. from package
     # see ?dataload_from_package()
     # This loads some key data, while others get lazy loaded if/when needed.
     # data(list=c("blockgroupstats", "usastats", "statestats"), package="EJAM")

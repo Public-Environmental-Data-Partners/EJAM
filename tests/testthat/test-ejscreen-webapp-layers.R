@@ -1,4 +1,4 @@
-# Tests for the EJSCREEN web-app pipeline outputs added for issue #395:
+# Tests for the EJScreen web-app pipeline outputs added for issue #395:
 #   EJAM:::calc_acs_by_geography(), EJAM:::calc_ejscreen_threshold_layers(),
 #   EJAM:::calc_ejscreen_threshold_layers_from_exports(), and
 #   EJAM:::ejscreen_compare_geography_to_epa().

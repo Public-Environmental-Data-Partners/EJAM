@@ -2,7 +2,7 @@
 % Please edit documentation in R/URL_FUNCTIONS_part2.R
 \name{get_ejscreen_facilities_nearby}
 \alias{get_ejscreen_facilities_nearby}
-\title{find, count, map nearby facilities (NPL, TSDF, TRI, etc., as available in EJSCREEN) via API}
+\title{find, count, map nearby facilities (NPL, TSDF, TRI, etc., as available in EJScreen) via API}
 \usage{
 get_ejscreen_facilities_nearby(
   frompoints,
@@ -24,7 +24,7 @@ get_ejscreen_facilities_nearby(
 data.frame of info about the nearby facilities
 }
 \description{
-find, count, map nearby facilities (NPL, TSDF, TRI, etc., as available in EJSCREEN) via API
+find, count, map nearby facilities (NPL, TSDF, TRI, etc., as available in EJScreen) via API
 }
 \examples{
 \dontrun{

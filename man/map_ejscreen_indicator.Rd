@@ -2,7 +2,7 @@
 % Please edit documentation in R/map_ejscreen_indicator.R
 \name{map_ejscreen_indicator}
 \alias{map_ejscreen_indicator}
-\title{Map one EJSCREEN indicator at blockgroup resolution}
+\title{Map one EJScreen indicator at blockgroup resolution}
 \usage{
 map_ejscreen_indicator(
   indicator = "pctlowinc",

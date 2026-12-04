@@ -3,7 +3,7 @@
 #' @title blockgroupstats (DATA) residential population and environmental indicators for Census blockgroups
 #'
 #' @description
-#' This is the dataset of residential population data and environmental indicators used by EJSCREEN.
+#' This is the dataset of residential population data and environmental indicators used by EJScreen.
 #' It is a data.table with one row for every US Census blockgroup.
 #'
 #' @details
@@ -20,7 +20,7 @@
 #'
 #'     - The EJ Indexes (aka Summary Indexes) are calculated by EJAM based on blockgroupstats data, and are stored in a separate table, [bgej]
 #'
-#'     - The [definition of and source of data for every indicator was originally documented by EPA for EJSCREEN](`r paste0(EJAM::url_package(type = "docs", get_full_url = TRUE), "/articles/ejscreen.html")`). Originally, the environmental, demographic, and EJ indicators/indexes and extra indicators all were provided by EPA for EJAM versions through v2.32.8 (early 2026).
+#'     - The [definition of and source of data for every indicator was originally documented by EPA for EJScreen](`r paste0(EJAM::url_package(type = "docs", get_full_url = TRUE), "/articles/ejscreen.html")`). Originally, the environmental, demographic, and EJ indicators/indexes and extra indicators all were provided by EPA for EJAM versions through v2.32.8 (early 2026).
 #'
 #'     - Metadata on each indicator, such as its glossary definition or long name, are stored in the EJAM package, and can be accessed with the function [varinfo()] and the dataset [map_headernames].
 #'
@@ -59,20 +59,20 @@
 #'
 #'     - Data here includes States, DC, Puerto Rico (PR), and, for EJAM
 #'     v3, the Island Areas AS/GU/MP/VI at the blockgroup dataset,
-#'     EJSCREEN export, and map-data visibility level.
+#'     EJScreen export, and map-data visibility level.
 #'
 #'     - Puerto Rico is included in both Census 2020 and ACS survey data, so it
 #'     has ACS-derived demographics in the `blockgroupstats` dataset.
 #'
 #'     - The American Community Survey (ACS) does not include AS/GU/MP/VI. For
-#'     EJAM v3, the default EJSCREEN-compatible pipeline appends AS/GU/MP/VI
+#'     EJAM v3, the default EJScreen-compatible pipeline appends AS/GU/MP/VI
 #'     rows with demographic fields, population, and demographic indexes kept as
 #'     `NA`, while using the archived EPA EJScreen ACS2022 reference for row
 #'     IDs, area fields, and partial EPA environmental fields where available.
 #'     The annual pipeline can also save 2020 Island Areas Census DHC
 #'     demographics as a separate `bg_islandareas_demographics` checkpoint for
 #'     review. Those DHC demographics are not used in the default
-#'     EJSCREEN-compatible `blockgroupstats` output unless the maintainer
+#'     EJScreen-compatible `blockgroupstats` output unless the maintainer
 #'     explicitly opts into a mixed-source supplemental dataset. See
 #'     https://www.census.gov/programs-surveys/decennial-census/decade/2020/planning-management/release/2020-island-areas-data-products.html
 #'     and also see `stateinfo2[stateinfo2$is.island.areas, ]` and

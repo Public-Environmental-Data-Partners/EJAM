@@ -2,7 +2,7 @@
 % Please edit documentation in R/ejscreen_pipeline_validate_replicates_prior.R
 \name{ejscreen_pipeline_compare_versions}
 \alias{ejscreen_pipeline_compare_versions}
-\title{Compare saved EJSCREEN pipeline stages across two versions}
+\title{Compare saved EJScreen pipeline stages across two versions}
 \usage{
 ejscreen_pipeline_compare_versions(
   new_yr = NULL,
@@ -54,6 +54,6 @@ List with \code{summary}, \code{comparisons}, \code{new_pipeline_dir}, and
 \code{old_pipeline_dir}.
 }
 \description{
-Compare saved EJSCREEN pipeline stages across two versions
+Compare saved EJScreen pipeline stages across two versions
 }
 \keyword{internal}

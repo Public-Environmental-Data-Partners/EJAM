@@ -296,7 +296,7 @@ Two ACS vintages are supported at once: a **frozen** one and a **live** one (the
 ## Additional Resources
 
 **General context information about the EJAM package and EJAM web app and EJScreen, especially their uses, their ongoing development, and their key URLs:**
-- See https://ejanalysis.com and https://ejanalysis.com/status for an initial, short, broad overview explaining what are EJSCREEN and EJAM, and status of their recent and ongoing development.
+- See https://ejanalysis.com and https://ejanalysis.com/status for an initial, short, broad overview explaining what are EJScreen and EJAM, and status of their recent and ongoing development.
 - See https://screening-tools.com for the recent history and broad context of this work and related efforts to preserve tools and data, and organizations involved in continued development.
 - See https://public-environmental-data-partners.github.io/EJAM/articles/whatis.html for an article providing an overview of what the EJAM package and EJAM web app are.
 - See https://ejanalysis.com/ejam-code for key URLs for relevant repositories and documentation.

@@ -39,7 +39,7 @@ test_that("dynamic bgej validation rejects stale bgej", {
 })
 ########################################################## #
 
-test_that("bgej is classified as EJSCREEN annual update data", {
+test_that("bgej is classified as EJScreen annual update data", {
   expect_equal(
     EJAM:::dynamic_data_group(c("bgej", "frs", "bgid2fips", "blockpoints")),
     c(
@@ -389,7 +389,7 @@ test_that("ejamit() still returns results_overall identical to what it used to r
             checkthese <- intersect(names(testoutput_ejamit_10pts_1miles$results_overall), names_all_r)
             # # omits from testing no change in:
             # > setdiff(names(testoutput_ejamit_10pts_1miles$results_overall), names_all_r)
-            # [1] "EJAM Report"  "EJSCREEN Map"  "ejam_uniq_id"  "valid"  "invalid_msg"   "in_how_many_states"
+            # [1] "EJAM Report"  "EJScreen Map"  "ejam_uniq_id"  "valid"  "invalid_msg"   "in_how_many_states"
 
             suppressWarnings({
               suppressMessages({
@@ -415,20 +415,20 @@ test_that("ejamit() still returns results_bysite identical to numbers it used to
   # checkthese <- intersect(names(testoutput_ejamit_10pts_1miles$results_bysite), names_all_r)
   # # omits from testing no change in:
   # > setdiff(names(testoutput_ejamit_10pts_1miles$results_overall), names_all_r)
-  # [1] "EJAM Report"  "EJSCREEN Map"  "ejam_uniq_id"  "valid"  "invalid_msg"   "in_how_many_states"
+  # [1] "EJAM Report"  "EJScreen Map"  "ejam_uniq_id"  "valid"  "invalid_msg"   "in_how_many_states"
 
   suppressWarnings({
     suppressMessages({
       # if (!exists("ejamitoutnow")) {stop("ejamitoutnow is missing but should have been created by EJAM/tests/testthat/setup.R")}
       # ejamitoutnow <- ejamit(testpoints_10, radius = 1, quiet = T, silentinteractive = TRUE) # see setup.R - takes roughly 5-10 seconds
       ## Compare all columns except the two hyperlink columns ("EJAM Report" =
-      ## column 1, and "EJSCREEN Map"): link formats legitimately change (e.g.,
-      ## EJSCREEN links now use lat/lon/radius deep-link parameters instead of
+      ## column 1, and "EJScreen Map"): link formats legitimately change (e.g.,
+      ## EJScreen links now use lat/lon/radius deep-link parameters instead of
       ## wherestr=), the stored reference is deliberately NOT regenerated for
       ## URL-format-only changes, and link formats are covered by the dedicated
       ## URL tests (test-URL_FUNCTIONS_part2.R etc.). This check is about the
       ## data values.
-      linkcols <- c("EJAM Report", "EJSCREEN Map")
+      linkcols <- c("EJAM Report", "EJScreen Map")
       keptcols <- setdiff(names(testoutput_ejamit_10pts_1miles$results_bysite), linkcols)
       expect_equal(
         as.data.frame(ejamitoutnow$results_bysite)[, keptcols],
@@ -436,7 +436,7 @@ test_that("ejamit() still returns results_bysite identical to numbers it used to
       )
       ## sanity check the links column still holds links (format details are
       ## checked by the URL function tests, not against the stored copy)
-      expect_true(all(grepl('^<a href="https://', ejamitoutnow$results_bysite[["EJSCREEN Map"]])))
+      expect_true(all(grepl('^<a href="https://', ejamitoutnow$results_bysite[["EJScreen Map"]])))
       # all.equal(    ejamitoutnow$results_bysite,
       #               testoutput_ejamit_10pts_1miles$results_bysite)
     } )

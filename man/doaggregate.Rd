@@ -75,14 +75,14 @@ using min() of all blockgroup-level values.}
 
 \item{subgroups_type}{Optional (uses default). Set this to
 "nh" for non-hispanic race subgroups as in Non-Hispanic White Alone, nhwa and others in names_d_subgroups_nh;
-"alone" for EJSCREEN v2.2 style race subgroups as in    White Alone, wa and others in names_d_subgroups_alone;
+"alone" for EJScreen v2.2 style race subgroups as in    White Alone, wa and others in names_d_subgroups_alone;
 "both" for both versions. Possibly another option is "original" or "default" but work in progress.}
 
 \item{include_ejindexes}{whether to calculate Summary Indexes and return that information}
 
 \item{calculate_ratios}{whether to calculate and return ratio of each indicator to its US and State overall mean}
 
-\item{extra_demog}{if should include extra indicators from EJSCREEN report,
+\item{extra_demog}{if should include extra indicators from EJScreen report,
 on language, more age groups, sex, percent with disability, poverty, etc.}
 
 \item{need_proximityscore}{whether to calculate proximity scores (may not be implemented yet)}
@@ -164,27 +164,27 @@ This function requires the following datasets:
 \item \link{blockwts}: table in \href{https://r-datatable.com}{data.table} format with these columns: blockid , bgid, blockwt
 \item \link{quaddata} table in \href{https://r-datatable.com}{data.table} format used to create localtree, a quad tree index of block points
 (and localtree that is created when package is loaded)
-\item \link{blockgroupstats} - A table in \href{https://r-datatable.com}{data.table} format (such as EJSCREEN residential population and environmental data by blockgroup)
+\item \link{blockgroupstats} - A table in \href{https://r-datatable.com}{data.table} format (such as EJScreen residential population and environmental data by blockgroup)
 }
 }
 \section{\strong{Identification of nearby residents -- methodology:}}{
-EJAM uses the same approach as EJSCREEN does to identify the count and residential population of nearby residents,
-so EJSCREEN technical documentation should be consulted on the approach,
-at \Sexpr[stage=render,results=rd]{paste0("\\\\href{", EJAM::url_package("docs"), "/articles/technical-information-and-data-downloads.html}{EJSCREEN Technical Info}")}
+EJAM uses the same approach as EJScreen does to identify the count and residential population of nearby residents,
+so EJScreen technical documentation should be consulted on the approach,
+at \Sexpr[stage=render,results=rd]{paste0("\\\\href{", EJAM::url_package("docs"), "/articles/technical-information-and-data-downloads.html}{EJScreen Technical Info}")}
 or \href{https://web.archive.org/web/20250118072723/https://www.epa.gov/ejscreen/technical-information-and-data-downloads}{as archived}.
 EJAM implements that approach using faster code and data formats, but it
-still uses the same high-resolution approach as described in EJSCREEN documentation
+still uses the same high-resolution approach as described in EJScreen documentation
 and summarized below.
 
 The identification of nearby residents is currently done in a way that includes all 2020 Census blocks whose
 "internal point" (a lat/lon provided by the Census Bureau) is within the specified distance of the facility point.
-This is taken from the EJSCREEN block weights file, but can also be independently calculated.
+This is taken from the EJScreen block weights file, but can also be independently calculated.
 
 The summary or aggregation or "rollup" within the buffer is done by calculating the
 population-weighted average blockgroup score among all the people residing in the buffer.
 The weighting is by population count for variables that are fractions of population,
 but other denominators and weights (e.g., households count) are used as appropriate,
-as explained in EJSCREEN technical documentation on the formulas, and
+as explained in EJScreen technical documentation on the formulas, and
 replicated by formulas used in EJAM functions such as doaggregate().
 
 Since the blockgroup population counts are from American Community Survey (ACS) estimates,

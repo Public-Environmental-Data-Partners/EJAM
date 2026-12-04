@@ -145,7 +145,7 @@ metadata_add_and_use_this <- function(objectname, metadata = NULL,
 #'
 #' @param x dataset (or any object, unquoted, i.e., not its name but the object itself)
 #'  whose metadata (stored as attributes) you want to update or create
-#'  EJAM, EJSCREEN, and other dataset versions and release dates are tracked in DESCRIPTION
+#'  EJAM, EJScreen, and other dataset versions and release dates are tracked in DESCRIPTION
 #' @param metadata optional - when omitted, it checks metadata_mapping using get_metadata_mapping().
 #'   Can provide a list of key=value attributes to add
 #' @param update_date_saved_in_package can set to FALSE to avoid changing this attribute

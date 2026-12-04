@@ -65,7 +65,7 @@ before finding blocks; if not specified, no buffer is added (only blocks within 
 
 \item{avoidorphans}{logical If TRUE, then where not even 1 BLOCK internal point is within radius of a SITE,
 it keeps looking past radius, up to maxradius, to find nearest 1 BLOCK.
-EJSCREEN would just report NA in that situation.}
+EJScreen would just report NA in that situation.}
 
 \item{quadtree}{(a pointer to the large quadtree object) created using \code{\link[=indexblocks]{indexblocks()}} which uses the \href{https://github.com/gmbecker/SearchTrees}{SearchTree} package.
 Takes about 2-5 seconds to create this each time it is needed.

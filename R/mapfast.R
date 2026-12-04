@@ -50,7 +50,7 @@ mapfastej <- function(mydf, radius = 3, column_names = 'ej', labels = column_nam
 #'
 #' @param radius in miles, converted to meters and passed to [leaflet::addCircles()] if appropriate.
 #'   If not provided, function tries to find it in mydf (in case that is output of ejamit() for example)
-#' @param column_names If "ej" then nice popup made based on just key EJSCREEN
+#' @param column_names If "ej" then nice popup made based on just key EJScreen
 #'   indicators. If "all" then every column in the entire mydf table is shown
 #'   in the popup. If a vector of colnames, only those are shown in popups.
 #' @param labels The labels used before the column_names, for map popups,

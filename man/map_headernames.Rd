@@ -3,7 +3,7 @@
 \docType{data}
 \name{map_headernames}
 \alias{map_headernames}
-\title{map_headernames provides metadata about all indicators in EJSCREEN / EJAM}
+\title{map_headernames provides metadata about all indicators in EJScreen / EJAM}
 \format{
 An object of class \code{data.frame} with 952 rows and 48 columns.
 }
@@ -11,7 +11,7 @@ An object of class \code{data.frame} with 952 rows and 48 columns.
 map_headernames
 }
 \description{
-map_headernames provides metadata about all indicators in EJSCREEN / EJAM
+map_headernames provides metadata about all indicators in EJScreen / EJAM
 }
 \details{
 This is an IMPORTANT TABLE and many functions rely on it.
@@ -21,7 +21,7 @@ It provides metadata or information about each variable (indicator), such as the
 \item names as used in the R code ("rname"), which is the "canonical" name for each variable, and is used in the R code and in the EJAM API
 \item names as used in short labels of graphics
 \item names as used in table headers (long versions to provide full descriptions of the variables)
-\item names as used in EJSCREEN-specific files/code/app (\code{ejscreen_indicator})
+\item names as used in EJScreen-specific files/code/app (\code{ejscreen_indicator})
 \item row-type flags that indicate if a variable is in various categories or types
 \item main category of variable or "varlist" for purposes of grouping similar ones like those in names_e, names_d, or names_d_pctile
 \item info about rounding decimal places, significant digits, percentage format, etc.

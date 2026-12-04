@@ -18,7 +18,7 @@
 # data.frame(header = sapply(reportinfo, function(x) x$header), text = sapply(reportinfo, function(x) x$text))
 #                header         text
 # 1         EJAM Report       Report
-# 2        EJSCREEN Map     EJSCREEN
+# 2        EJScreen Map     EJScreen
 # 3         ECHO Report         ECHO
 # 4          FRS Report          FRS
 # 5 EnviroMapper Report EnviroMapper
@@ -204,10 +204,10 @@ url_frs_facility <- function(regid = NULL,
 ################################################### #################################################### #
 
 ## QUERY FOR FACILITIES BY DISTANCE FROM ONE POINT
-# point locations of facilities to map in EJSCREEN or to calculate proximity scores for annual data update
+# point locations of facilities to map in EJScreen or to calculate proximity scores for annual data update
 
 
-#' find, count, map nearby facilities (NPL, TSDF, TRI, etc., as available in EJSCREEN) via API
+#' find, count, map nearby facilities (NPL, TSDF, TRI, etc., as available in EJScreen) via API
 #'
 #' @param frompoints data.frame of lat,lon values of points of interest
 #' @param radius miles distance to search from each frompoint
@@ -417,7 +417,7 @@ url_facilities_nearby <- function(sitecategory = c("npl", "tri", "water", "air",
 
 }
 ################################################### #################################################### #
-# point locations of facilities to map in EJSCREEN or to calculate proximity scores for annual data update
+# point locations of facilities to map in EJScreen or to calculate proximity scores for annual data update
 
 url_efpoints <- function(sitecategory = c("npl", "tri", "water", "air", "tsdf", "brownfields"),
                          as_html = FALSE,
@@ -556,7 +556,7 @@ url_efpoints <- function(sitecategory = c("npl", "tri", "water", "air", "tsdf", 
 # functions using lat,lon (sometimes from regid) ####
 # . ####
 
-#' Get URL(s) for (new) EJSCREEN app with the given place(s) selected on the map
+#' Get URL(s) for (new) EJScreen app with the given place(s) selected on the map
 #'
 #' @details These are deep links into the EJScreen map app. For county, tract, or
 #'   blockgroup FIPS codes, for points (with a radius), and for small polygons,
@@ -667,7 +667,7 @@ url_ejscreenmap <- function(sitepoints = NULL, lat = NULL, lon = NULL,
                             shapefile = NULL,
                             fips = NULL, wherestr = NULL,
                             as_html = FALSE,
-                            linktext = "EJSCREEN",
+                            linktext = "EJScreen",
                             ifna    = NULL,
                             baseurl = NULL,
                             ...,
@@ -684,10 +684,10 @@ url_ejscreenmap <- function(sitepoints = NULL, lat = NULL, lon = NULL,
 
   if (is.null(baseurl)) {baseurl <- url_package("ejscreenapp")} # resolve the app URL from the loaded package DESCRIPTION
   if (is.null(ifna))    {ifna    <- url_package("ejscreenapp")}
-  if (is.null(linktext)) {linktext <- paste0("EJSCREEN")}
+  if (is.null(linktext)) {linktext <- paste0("EJScreen")}
 
   ##   linktext could also} be numbered:
-  # linktext = paste0("EJSCREEN Map ", 1:NROW(sitepoints))
+  # linktext = paste0("EJScreen Map ", 1:NROW(sitepoints))
 
   if (!is.null(radius)) {
     radius <- suppressWarnings(as.numeric(radius[1])) # one radius applies to all sites, as in the app
@@ -2049,7 +2049,7 @@ url_github_preview = function(ghurl = NULL,
 }
 ######################################################################### #
 
-#' utility to get URL of .pdf of EJSCREEN Technical Documentation
+#' utility to get URL of .pdf of EJScreen Technical Documentation
 #' As of v4.2024.0, we've moved away from pointing users to our
 #'   github version of this document and back to the one EPA has persisted
 #'   as an "historical reference". Given that EPA could remove that file

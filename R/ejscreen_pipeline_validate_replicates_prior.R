@@ -1,7 +1,7 @@
 #' Compare a new pipeline dataset to a prior version
 #'
 #' @details
-#' This diagnostic helper is intended for annual EJSCREEN/EJAM data updates. It
+#' This diagnostic helper is intended for annual EJScreen/EJAM data updates. It
 #' compares a newly created table, such as `bg_acsdata`, `blockgroupstats`,
 #' `usastats`, or `statestats`, with a prior or reference version of the same
 #' table. It reports row/column count differences, column-name differences,
@@ -990,7 +990,7 @@ ejscreen_pipeline_prior_validation_text <- function(result,
 }
 ###################################################### #
 
-#' Build the standard folder path for one EJSCREEN pipeline version
+#' Build the standard folder path for one EJScreen pipeline version
 #'
 #' @param yr ACS end year, such as 2024.
 #' @param root pipeline root folder or S3 prefix that contains version folders.
@@ -1227,7 +1227,7 @@ ejscreen_pipeline_write_text_or_csv <- function(x,
 }
 ###################################################### #
 
-#' Write an EJSCREEN pipeline run manifest
+#' Write an EJScreen pipeline run manifest
 #'
 #' @details The annual pipeline runner writes this manifest after stage
 #' validation. It records run provenance, including package version, Git branch
@@ -1631,7 +1631,7 @@ ejscreen_pipeline_compare_stage_to_git_ref <- function(stage,
 }
 ###################################################### #
 
-#' Compare saved EJSCREEN pipeline stages across two versions
+#' Compare saved EJScreen pipeline stages across two versions
 #'
 #' @param new_yr,old_yr version years used to build default pipeline folders.
 #' @param stages character vector of stage names to compare.

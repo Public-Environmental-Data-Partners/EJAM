@@ -16,11 +16,11 @@ in the USA overall, across all locations (e.g., blockgroups in \link{blockgroups
 for a set of indicators such as percent low income.
 Each column is one indicator (or specifies the percentile).
 
-This should be similar to the lookup tables in the gdb on the FTP site of EJSCREEN,
+This should be similar to the lookup tables in the gdb on the FTP site of EJScreen,
 except it also has data for additional population subgroups.
 
 For EJAM v3, \link{blockgroupstats} may include AS/GU/MP/VI at the
-blockgroup dataset, EJSCREEN export, and map-data visibility level. Those
+blockgroup dataset, EJScreen export, and map-data visibility level. Those
 Island Areas normally have \code{NA} demographic values because ACS does not
 cover them; available environmental values can still contribute to the
 relevant non-demographic lookup columns.

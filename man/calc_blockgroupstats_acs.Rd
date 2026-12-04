@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_blockgroupstats_acs.R
 \name{calc_blockgroupstats_acs}
 \alias{calc_blockgroupstats_acs}
-\title{Calculate the ACS-derived blockgroup stage for EJSCREEN annual updates}
+\title{Calculate the ACS-derived blockgroup stage for EJScreen annual updates}
 \usage{
 calc_blockgroupstats_acs(
   yr,
@@ -32,7 +32,7 @@ is performed for blockgroup-resolution tables.}
 data.table, one row per blockgroup, columns bgfips, etc.
 }
 \description{
-Calculate the ACS-derived blockgroup stage for EJSCREEN annual updates
+Calculate the ACS-derived blockgroup stage for EJScreen annual updates
 }
 \details{
 This lower-level helper calculates ACS-derived blockgroup indicators from

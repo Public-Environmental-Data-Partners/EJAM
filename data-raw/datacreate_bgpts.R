@@ -8,7 +8,7 @@
 # helper universe.
 #
 # Island Areas AS/GU/MP/VI are included only at the blockgroup dataset,
-# EJSCREEN export, and map-data visibility level for v2.5.0. The bgpts and
+# EJScreen export, and map-data visibility level for v2.5.0. The bgpts and
 # block helper files intentionally do not include those areas, so point-buffer,
 # radius, and block-weighted polygon analyses in AS/GU/MP/VI should return
 # no-data results rather than block-weighted estimates.
@@ -59,7 +59,7 @@ stopifnot( all.equal(bgpts$bgid, bgid2fips$bgid) )
 bgpts[ , bgfips := bgid2fips$bgfips]
 
 ############################################# #
-#  THE  v2.32 block table from EJSCREEN team with weights already had PR at least,
+#  THE  v2.32 block table from EJScreen team with weights already had PR at least,
 
 ## bgid2fips has only 50 states plus DC and PR, but not AS GU MP VI, which is
 ## intentional for v2.5.0 helper files:

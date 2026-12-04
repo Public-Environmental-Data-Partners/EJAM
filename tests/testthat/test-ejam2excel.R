@@ -66,7 +66,7 @@ test_that("ejam2excel saves key tables, tabs, saved numbers match original", {
   tab_bysite <- readxl::read_excel(fname, sheet = "Each Site") %>% as.data.frame()
   expect_equal(
     names(tab_bysite)[1:4],
-    c("EJAM Report", "EJSCREEN Map", "ejam_uniq_id", "valid")
+    c("EJAM Report", "EJScreen Map", "ejam_uniq_id", "valid")
   )
 
   bysite_sheet_xml <- paste(readLines(unz(fname, "xl/worksheets/sheet1.xml"), warn = FALSE), collapse = "")

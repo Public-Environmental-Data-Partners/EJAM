@@ -1,6 +1,6 @@
 ###################################################### #
 
-#' Run calculations for the staged EJSCREEN/EJAM dataset update pipeline
+#' Run calculations for the staged EJScreen/EJAM dataset update pipeline
 #'
 #' @details
 #'
@@ -46,7 +46,7 @@
 #' `bg_envirodata` must include `pctpre1960`. That column may be produced by an
 #' upstream environmental-data step that reads the saved `bg_acsdata` stage.
 #' For EJAM v3, Island Areas are supported at the blockgroup dataset,
-#' EJSCREEN export, and map-data visibility level when
+#' EJScreen export, and map-data visibility level when
 #' `include_islandareas_data = TRUE`. The default path keeps AS/GU/MP/VI
 #' demographic fields as `NA`, uses archived EPA EJScreen reference rows for
 #' row IDs and available environmental/area fields, and does not add AS/GU/MP/VI
@@ -72,7 +72,7 @@
 #'  - EJAM_STAGE_FORMATS: comma-separated formats saved by the runner, usually csv,rda.
 #'  - EJAM_BLOCKGROUP_UNIVERSE_SOURCE: acs or union. acs is recommended.
 #'  - EJAM_TRACT_WEIGHT_SOURCE: decennial2020 or acs. decennial2020 matches
-#'    legacy EJSCREEN tract-to-blockgroup apportionment.
+#'    legacy EJScreen tract-to-blockgroup apportionment.
 #'  - AWS_PROFILE and AWS_REGION: used when pipeline_storage is s3
 #'  - CENSUS_API_KEY: REQUIRED. Used by functions that download ACS data or ACS table
 #'    metadata (and that download boundaries/shapefiles for FIPS from some sources).
@@ -96,7 +96,7 @@
 #'  - EJAM_BG_ENVIRODATA_REFERENCE_PATH and
 #'    EJAM_BG_ENVIRODATA_REFERENCE_VARS: optional runner-only settings for
 #'    deliberately creating or repairing a `bg_envirodata` source stage from an
-#'    EJSCREEN-style reference CSV. Normal annual and replication runs should use
+#'    EJScreen-style reference CSV. Normal annual and replication runs should use
 #'    corrected `bg_envirodata` as-is. Missing reference values are preserved as
 #'    `NA`, not converted to zero. This matters for drinking water: EJAM versions
 #'    after v2.32.8.001 should not convert missing drinking-water scores to zero
@@ -193,7 +193,7 @@
 #' @param return_intermediate logical. If TRUE, return key interim stage objects
 #'   in addition to final datasets.
 #' @param include_ejscreen_export logical. If TRUE, also create the ordinary
-#'   EJSCREEN-ready national-percentile export using [calc_ejscreen_export()].
+#'   EJScreen-ready national-percentile export using [calc_ejscreen_export()].
 #' @param include_ejscreen_export_statepct logical or NULL. If TRUE, also
 #'   create an EPA `StatePct`-style export where state raw scores and state
 #'   percentiles are written into the generic EPA field names. When NULL, this
@@ -207,9 +207,9 @@
 #' @param include_ejscreen_dataset_creator_input logical. If TRUE, also create
 #'   the smaller pre-index input table expected by EPA's
 #'   `ejscreen-dataset-creator-2.3` Python tool.
-#' @param ejscreen_export_path optional file path for the EJSCREEN national
+#' @param ejscreen_export_path optional file path for the EJScreen national
 #'   percentile export.
-#' @param ejscreen_export_statepct_path optional file path for the EJSCREEN
+#' @param ejscreen_export_statepct_path optional file path for the EJScreen
 #'   state-percentile export.
 #' @param ejscreen_us_pctile_lookup_path,ejscreen_state_pctile_lookup_path
 #'   optional file paths for the EJScreen-style national and state percentile
@@ -217,14 +217,14 @@
 #' @param ejscreen_dataset_creator_input_path optional file path for the
 #'   EJScreen dataset-creator input table.
 #' @param ejscreen_export_vars optional EJAM `rname` columns to keep in the
-#'   EJSCREEN export before renaming.
-#' @param ejscreen_export_required_names optional final EJSCREEN field names
+#'   EJScreen export before renaming.
+#' @param ejscreen_export_required_names optional final EJScreen field names
 #'   that must be present.
 #' @param ejscreen_export_rename_newtype naming column in [map_headernames] to
-#'   use when renaming the EJSCREEN export.
-#' @param ejscreen_export_feature_server_fields optional final EJSCREEN
-#'   FeatureServer field list. Defaults to the current EJSCREEN v2.32 block
-#'   group FeatureServer schema when an EJSCREEN export is requested.
+#'   use when renaming the EJScreen export.
+#' @param ejscreen_export_feature_server_fields optional final EJScreen
+#'   FeatureServer field list. Defaults to the current EJScreen v2.32 block
+#'   group FeatureServer schema when an EJScreen export is requested.
 #' @param ejscreen_pctile_lookup_output_fields optional EJScreen lookup-table
 #'   field names. Defaults to the fields used by EPA's archived national/state
 #'   lookup CSVs.
@@ -666,7 +666,7 @@ calc_ejscreen_dataset <- function(yr,
     ), out)
   }
   # ~ ----------------------------------------- ####
-  # EJSCREEN PYTHON DATASET-CREATOR INPUT FILE ####
+  # EJScreen PYTHON DATASET-CREATOR INPUT FILE ####
   # * Smaller pre-index input for ejscreen-dataset-creator-2.3 ####
   # ~ ----------------------------------------- ####
   if (isTRUE(include_ejscreen_dataset_creator_input) ||
@@ -683,7 +683,7 @@ calc_ejscreen_dataset <- function(yr,
     }
   }
   # ~ ----------------------------------------- ####
-  # EJSCREEN FILE ####
+  # EJScreen FILE ####
   # * EJScreen dataset format for EJScreen app ####
   ## > calc_ejscreen_export ####
   # ~ ----------------------------------------- ####
@@ -737,7 +737,7 @@ calc_ejscreen_dataset <- function(yr,
     }
   }
   # ~ ----------------------------------------- ####
-  # EJSCREEN PERCENTILE LOOKUP FILES ####
+  # EJScreen PERCENTILE LOOKUP FILES ####
   # * EPA-shaped lookup files corresponding to usastats/statestats ####
   # ~ ----------------------------------------- ####
   if (isTRUE(include_ejscreen_pctile_lookup_exports) ||
@@ -779,8 +779,8 @@ calc_ejscreen_dataset <- function(yr,
     }
   }
   # ~ ----------------------------------------- ####
-  # EJSCREEN WEB-APP EXTRA LAYERS (issue #395) ####
-  # * Produced alongside the EJSCREEN export (gated by include_ejscreen_export):
+  # EJScreen WEB-APP EXTRA LAYERS (issue #395) ####
+  # * Produced alongside the EJScreen export (gated by include_ejscreen_export):
   #   (c) ACS demographics aggregated to block group / tract / county / state, and
   #   (b) US/State EJ-index percentile-rank "threshold" layers (the per-block-group
   #   EJ-index/supplemental percentile ranks plus the P1..P100 hit-count columns).

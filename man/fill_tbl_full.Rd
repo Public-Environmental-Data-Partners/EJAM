@@ -6,7 +6,7 @@
 \usage{
 fill_tbl_full(
   output_df,
-  title = "EJSCREEN environmental and socioeconomic indicators data",
+  title = "EJScreen environmental and socioeconomic indicators data",
   title_top_row = "",
   show_ratios_in_report = TRUE
 )

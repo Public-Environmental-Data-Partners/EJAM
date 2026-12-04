@@ -1,12 +1,12 @@
 ###################################################### #
 
-#' Validate EJSCREEN name columns in map_headernames
+#' Validate EJScreen name columns in map_headernames
 #'
 #' @details `map_headernames` has historically kept several naming systems:
 #' `rname` for EJAM, `acsname` for ACS-derived variables,
-#' `ejscreen_apinames_old` for the old offline EJSCREEN report/API names, and
-#' `csvname` for the older EJSCREEN staff CSV/FTP-style download fields. Current
-#' EJSCREEN map services use geodatabase/download field names for numeric
+#' `ejscreen_apinames_old` for the old offline EJScreen report/API names, and
+#' `csvname` for the older EJScreen staff CSV/FTP-style download fields. Current
+#' EJScreen map services use geodatabase/download field names for numeric
 #' fields, plus related `P_`, `B_`, and `T_` fields for percentiles, map bins,
 #' and popup text. Percentile, map-bin, and popup-text fields are represented as
 #' their own rows, with `rname` values such as `pctile.pm`, `bin.pm`, and
@@ -19,7 +19,7 @@
 #' it requires; it should not be used as a hidden augmentation step.
 #'
 #' The `ejscreen_ftp_names` values are intended to preserve the field names used
-#' in EPA's old EJSCREEN FTP/download CSV and geodatabase files, such as the
+#' in EPA's old EJScreen FTP/download CSV and geodatabase files, such as the
 #' archived 2024 v2.32 block-group files and the accompanying
 #' `EJScreen_2024_BG_Percentiles_Columns.xlsx` and
 #' `EJScreen_2024_BG_State_Percentiles_Columns.xlsx` column dictionaries. Those
@@ -236,7 +236,7 @@ ejscreen_code_from_field <- function(field) {
   code <- field
   code <- sub("^P_", "", code)
 
-  # The raw lead-paint field is PRE1960PCT, but the current EJSCREEN app uses
+  # The raw lead-paint field is PRE1960PCT, but the current EJScreen app uses
   # LDPNT for map-bin and popup-text fields.
   code[code == "PRE1960PCT"] <- "LDPNT"
 

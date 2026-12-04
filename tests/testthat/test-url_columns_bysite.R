@@ -16,7 +16,7 @@ test_that("url_columns_bysite default ok", {
       as_html = T,
       reports = list(
         list(header = "EJAM Report",     text = "EJAM Site Report",   FUN = url_ejamapi)   # EJAM summary report (HTML via API)
-        , list(header = "EJSCREEN Map",  text =  "EJSCREEN", FUN = url_ejscreenmap)        # EJSCREEN site, zoomed to the location
+        , list(header = "EJScreen Map",  text =  "EJScreen", FUN = url_ejscreenmap)        # EJScreen site, zoomed to the location
       )
     )
   })
@@ -32,7 +32,7 @@ test_that("url_columns_bysite all url types BASIC OK", {
 
     list(header = "EJAM Report",     text = "EJAM Site Report",   FUN = url_ejamapi)   # EJAM summary report (HTML via API)
 
-    , list(header = "EJSCREEN Map",  text =  "EJSCREEN", FUN = url_ejscreenmap)        # EJSCREEN site, zoomed to the location
+    , list(header = "EJScreen Map",  text =  "EJScreen", FUN = url_ejscreenmap)        # EJScreen site, zoomed to the location
 
     , list(header = "ECHO Report",          text = "ECHO",          FUN = url_echo_facility) # if regid provided # e.g., browseURL(url_echo_facility(110070874073))
     , list(header = "FRS Report",           text =  "FRS",          FUN = url_frs_facility)  # if regid provided # e.g., browseURL(url_frs_facility(testinput_registry_id[1]))
@@ -79,7 +79,7 @@ allreports = list(
 
   list(header = "EJAM Report",     text = "EJAM Site Report",   FUN = url_ejamapi)   # EJAM summary report (HTML via API)
 
-  , list(header = "EJSCREEN Map",  text =  "EJSCREEN", FUN = url_ejscreenmap)        # EJSCREEN site, zoomed to the location
+  , list(header = "EJScreen Map",  text =  "EJScreen", FUN = url_ejscreenmap)        # EJScreen site, zoomed to the location
 
   , list(header = "ECHO Report",          text = "ECHO",          FUN = url_echo_facility) # if regid provided # e.g., browseURL(url_echo_facility(110070874073))
   , list(header = "FRS Report",           text =  "FRS",          FUN = url_frs_facility)  # if regid provided # e.g., browseURL(url_frs_facility(testinput_registry_id[1]))

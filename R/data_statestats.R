@@ -12,7 +12,7 @@
 #'   Each column is one indicator (or specifies the percentile).
 #'
 #'   For EJAM v3, [blockgroupstats] may include AS/GU/MP/VI at the
-#'   blockgroup dataset, EJSCREEN export, and map-data visibility level.
+#'   blockgroup dataset, EJScreen export, and map-data visibility level.
 #'   Demographic values for those Island Areas are normally `NA` because ACS
 #'   does not cover them. Environmental lookup values may be present where EPA
 #'   environmental fields are available.
@@ -23,7 +23,7 @@
 #'   compatibility case: `Demog.Index` and `Demog.Index.Supp` contain
 #'   state-specific cutoffs calculated from `Demog.Index.State` and
 #'   `Demog.Index.Supp.State`, respectively, so code that uses `names_d` or
-#'   older EJSCREEN-style lookup names gets the correct state lookup values.
+#'   older EJScreen-style lookup names gets the correct state lookup values.
 #'   The explicit `Demog.Index.State` and `Demog.Index.Supp.State` columns are
 #'   also included and contain those same state-specific cutoff values for code
 #'   that uses the clearer state-specific names.
