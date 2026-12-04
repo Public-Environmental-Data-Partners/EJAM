@@ -67,14 +67,14 @@ EJAM:::dataset_documenter("tables_ejscreen_acs", seealso = "[formulas_ejscreen_a
 #'  - B27010  no health insurance. EJAM calculates `pctnohealthinsurance`
 #'    from the Census-defined B27010 civilian noninstitutionalized population
 #'    universe. Any EJSCREEN-specific compatibility value should be handled in
-#'    the EJSCREEN export stage, not by changing the EJAM ACS indicator.
+#'    the EJScreen export stage, not by changing the EJAM ACS indicator.
 #'  - C16002  household language by household limited English speaking status;
 #'    used for `lingiso` and limited-English household language breakdowns
 #'    <https://data.census.gov/table/ACSDT5Y",yr,".C16002>
 #'  - B16004  (language category and) % of residents (not hhlds) speak no English at all <https://data.census.gov/table/ACSDT5Y",yr,".B16004>
 #'
 #'  TRACT ONLY, but also used by EJSCREEN:
-#'  - C16001   languages detailed list: % of residents (not hhlds) IN TRACT speak Chinese, etc.; EJSCREEN repeats these tract-level values on each blockgroup in the tract <https://data.census.gov/table/ACSDT5Y",yr,".C16001>
+#'  - C16001   languages detailed list: % of residents (not hhlds) IN TRACT speak Chinese, etc.; EJScreen repeats these tract-level values on each blockgroup in the tract <https://data.census.gov/table/ACSDT5Y",yr,".C16001>
 #'  - B18101   disability")
 )
 

@@ -111,7 +111,7 @@ if (y) {
 #   metadata_mapping() uses DESCRIPTION info and gets done via devtools::load_all() or library(EJAM)
 # see also EJAM:::metadata_update_attr()
 
-## use simple metadata for data not related to EJSCREEN or Census, like just frs-related, naics-related, etc.
+## use simple metadata for data not related to EJScreen or Census, like just frs-related, naics-related, etc.
 # attr(x, "date_downloaded")       <- as.character(Sys.Date()) # if relevant
 # attr(x, "date_saved_in_package") <- as.character(Sys.Date())
 
@@ -188,7 +188,7 @@ if (0 == 1) {  # collapsable list
     # documentOpen('./data-raw/datacreate_0_UPDATE_ALL_DATASETS.R') # this file
 
 
-    # with annual census fips codes or boundaries changes (when EJSCREEN incorporates those)
+    # with annual census fips codes or boundaries changes (when EJScreen incorporates those)
     #
     # To create and save the datasets from within the EJAM source package root folder,
     #
@@ -343,7 +343,7 @@ loadall()
 # ~------------------------------------------- ####
 # ~------------------------------------------- ####
 # ~------------------------------------------- ####
-# ** FIPS CODES/ Census Boundaries - ANNUAL UPDATES (if EJSCREEN incorporates those) ####
+# ** FIPS CODES/ Census Boundaries - ANNUAL UPDATES (if EJScreen incorporates those) ####
 # . ####
 ######################################### #
 ## * BLOCKS  ####
@@ -478,7 +478,7 @@ loadall()
 
 
 # ~------------------------------------------- ####
-# ** EJSCREEN BLOCKGROUP DATA - ANNUAL UPDATES ####
+# ** EJScreen BLOCKGROUP DATA - ANNUAL UPDATES ####
 
 ## Demog + Envt data on blockgroups ####
 ## + pctile & avg lookup tables (usastats, statestats) ####

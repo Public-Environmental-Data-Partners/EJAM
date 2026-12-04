@@ -13,7 +13,7 @@
 # to blockgroupstats and the EPA/EJScreen adjusted helper files.
 #
 # Island Areas AS/GU/MP/VI are included only at the blockgroup dataset,
-# EJSCREEN export, and map-data visibility level for v2.5.0. This helper file
+# EJScreen export, and map-data visibility level for v2.5.0. This helper file
 # intentionally does not enable Island Area radius/buffer use.
 ################################################################################
 
