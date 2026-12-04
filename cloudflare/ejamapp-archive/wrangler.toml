@@ -1,6 +1,5 @@
 # Cloudflare Worker "ejamapp-archive". Read ../README.md before deploying.
-# Deploy only after ejam-archive.publicenvirodata.org answers; until then this
-# name would redirect to an address that does not exist.
+# Deployed 2026-12-03, once ejam-archive.publicenvirodata.org answered.
 name = "ejamapp-archive"
 main = "src/index.mjs"
 compatibility_date = "2026-06-29"

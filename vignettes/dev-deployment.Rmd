@@ -37,6 +37,8 @@ on `main`/`development`**. This keeps the branch-triggered deploy workflows and
 AWS/Terraform config out of the package source (so they cannot misfire on a
 `main` push and do not clutter the R package). This article is the human-readable
 guide to those files; edit the files themselves on the deploy branches.
+A third deploy branch, `archive-deploy`, holds the `Dockerfile` and Terraform
+settings of the archive app, which is deployed by hand; see [Two data vintages](#two-data-vintages-the-current-and-archive-apps).
 
 | File (on the deploy branches) | Purpose |
 |---|---|
@@ -62,7 +64,7 @@ copy of the package source; it was removed in
 | App | R Shiny (rocker/rstudio base image) |
 | PDF generation | Google Chrome stable + chromote/pagedown |
 | Containerization | Docker |
-| Container registry | AWS ECR (shared repo `ejam`; the prod stack owns it, dev shares it) |
+| Container registry | AWS ECR (shared repo `ejam`; the prod stack owns it, dev shares it; the archive app has its own repo, `ejam-archive`) |
 | Hosting | AWS ECS Fargate (region `us-east-1`) |
 | Load balancing | AWS Application Load Balancer (ALB) |
 | HTTPS / TLS | AWS ACM (DNS-validated) |
@@ -71,14 +73,20 @@ copy of the package source; it was removed in
 | DNS | Squarespace (CNAME → ALB) |
 
 ```
-  Each deploy branch triggers its own GitHub Actions workflow, which builds the
-  image, pushes it to ECR, and updates that environment's ECS Fargate service:
+  The dev and prod deploy branches each trigger their own GitHub Actions workflow,
+  which builds the image, pushes it to ECR, and updates that environment's ECS
+  Fargate service:
 
     dev-deploy   ──push──► deploy-dev.yaml ──► ECR (ejam) ──► ECS Fargate: ejam-dev   ──► dev ALB
     prod-deploy  ──push──► deploy.yaml     ──► ECR (ejam) ──► ECS Fargate: ejam-prod  ──► prod ALB
                                                image tags:                                 │
                                                dev = dev-<sha>, prod = <sha>               ▼
                                                                           Squarespace CNAME ──► ejam.publicenvirodata.org
+
+  The archive app has no workflow. It is built and deployed by hand:
+
+    archive-deploy ──by hand──► ECR (ejam-archive) ──► ECS Fargate: ejam-archive ──► archive ALB
+                                          Squarespace CNAME ──► ejam-archive.publicenvirodata.org
 
   Each image installs EJAM from GitHub at the ref pinned by ARG EJAM_VERSION in
   that branch's Dockerfile -- see "Branching and deploy model" below.
@@ -89,6 +97,7 @@ copy of the package source; it was removed in
 | Environment | URL |
 |---|---|
 | Production | <`r EJAM::url_package("ejam")`> (Squarespace CNAME → prod ALB, ACM TLS) |
+| Archive (the frozen previous data vintage) | <https://ejam-archive.publicenvirodata.org> (Squarespace CNAME → archive ALB, ACM TLS), a separate service, live since 2026-12-03; see [Two data vintages](#two-data-vintages-the-current-and-archive-apps) |
 | Dev | the dev ALB DNS name printed by `terraform output` (an `…elb.amazonaws.com` address) |
 
 **Task sizing** (set in the `.tfvars` files)
@@ -97,13 +106,14 @@ copy of the package source; it was removed in
 |---|---|---|---|
 | Prod | 2 vCPU / 7 GB | 2 | CloudWatch `/ecs/ejam-prod`, 30-day retention |
 | Dev | 1 vCPU / 6 GB | 1 | CloudWatch `/ecs/ejam-dev`, 7-day retention |
+| Archive | 2 vCPU / 7 GB | 1 | CloudWatch `/ecs/ejam-archive`, 30-day retention |
 
 The container serves the app on **port 2000** and a health-check endpoint on
 **port 2001** (`app_port` / `health_check_port` in `ejam-infra/main.tf`, which
 default to 2000/2001; the `Dockerfile` `EXPOSE`s `2000 2001`, and its `CMD` starts
 a small health server on 2001 and then `EJAM::ejamapp(options = list(port = 2000))`).
 The `CMD` also sets the app mode: dev runs `isPublic = FALSE` (the full app, so
-testing exercises every feature) and prod runs `isPublic = TRUE` (the public app).
+testing exercises every feature) and prod and the archive run `isPublic = TRUE` (the public app).
 
 ## Branching and deploy model
 
@@ -246,6 +256,300 @@ and broke the builds; it is no longer used.)
   [#623](https://github.com/Public-Environmental-Data-Partners/EJAM/pull/623); the
   matching `prod-deploy` change is
   [#624](https://github.com/Public-Environmental-Data-Partners/EJAM/pull/624).)
+
+## Two data vintages: the current and archive apps
+
+Two versions of the EJAM/EJScreen stack are meant to run side by side: the
+**current** one, with the newest data, and an **archive** of the previous data
+vintage, frozen. This section describes how the two are set up. The plan for
+the first switch (v3.2022.3 to the v4.2024 line) is in
+[#681](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/681):
+its steps, who does each, what is done so far, and the full list of names and
+aliases.
+
+| | Current (newest data) | Archive (frozen previous vintage) |
+|---|---|---|
+| Version | the v4.2024 line (ACS 2020-2024) | v3.2022.3 (ACS 2018-2022) |
+| EJAM web app | `ejam.ejanalysis.com` → `ejam.publicenvirodata.org` (AWS ECS, `ejam-prod`) | `ejam-archive.ejanalysis.com` → `ejam-archive.publicenvirodata.org` (AWS ECS, `ejam-archive`) |
+| EJAM-API | `api.ejanalysis.com` → the Cloud Run service `ejamapi` | `api-archive.ejanalysis.com` → the Cloud Run service `ejamapi-archive` |
+| EJScreen | `ejscreen.ejanalysis.com` → the Azure app `pedp-ejscreen` | `ejscreen-archive.ejanalysis.com` → the Azure app `pedp-ejscreen-archive` |
+| Documentation | `docs.ejanalysis.com` (the docs root, which shows the Latest release) | `docs-archive.ejanalysis.com` → `…/EJAM/v3.2022.3/` (also `apidocs-archive.` and `ejscreendocs-archive.`) |
+
+The `*.ejanalysis.com` names are Cloudflare Workers. Their code and the list of
+names are in the
+[`cloudflare/` folder](https://github.com/Public-Environmental-Data-Partners/EJAM/tree/development/cloudflare)
+of this repository; merging a change there deploys nothing.
+
+### A name shows its vintage only after the cutover
+
+Each name points at a fixed service, and the cutover **redeploys** the services
+instead of renaming them. Until the cutover:
+
+- the current names (`ejam.`, `api.`, `ejscreen.`) and the docs root still serve
+  v3.2022.3;
+- `api-archive.` and `ejscreen-archive.` serve **test builds of the new
+  vintage**, so the live services are not disturbed. The new vintage's EJAM app
+  is tested on the dev app (`ejamdev.ejanalysis.com`);
+- `ejam-archive.` (live since 2026-12-03) and the archive documentation only
+  ever serve v3.2022.3.
+
+At the cutover, the new vintage goes onto the current services and v3.2022.3
+onto the archive services. The names and Workers stay as they are. Until then,
+do not point users at the `-archive` names: the archive EJAM app's API and
+EJScreen links reach services that still serve test builds.
+
+### Which source each stack is built from
+
+Both versions stay in this repository **as releases**. The published
+`v3.2022.3` tag and GitHub Release are never moved or replaced.
+
+The archive deployments are built from a dedicated annotated tag,
+**`v3.2022.3-archive`**, which points to commit
+`3d20f78f6a4774ece9146e838f2268b8d9f15fb5` (the merge of
+[#691](https://github.com/Public-Environmental-Data-Partners/EJAM/pull/691)
+into `docs-fixes-v3.2022.3`). The tag is never moved and has **no GitHub
+Release**. That source is v3.2022.3 with one difference: its `DESCRIPTION`
+names the archive app, API, EJScreen and documentation addresses, so its links
+stay inside the archive stack. The package's `Version` remains `3.2022.3`, and
+its data and analysis remain ACS 2018-2022.
+
+Build from that tag, not from a branch or from the plain `v3.2022.3` tag (which
+has the current-site links), and verify that it resolves to the commit above.
+Record the resolved commit and the image digest for each archive deployment,
+because the version label alone cannot tell the two builds apart.
+
+### The archive web app
+
+The archive app is a third environment beside prod and dev. It has run since
+2026-12-03 at <https://ejam-archive.publicenvirodata.org>. Its build files are on
+the **`archive-deploy`** branch, and the record of the first deploy is
+[a comment on #686](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/686#issuecomment-7385650646).
+
+- **Terraform names:** `ejam-infra/archive.tfvars` sets `environment = "archive"`
+  and `task_family = "ejam-archive"`. From those, `main.tf` names the cluster
+  `ejam-archive-cluster`, the service `ejam-archive-service`, the load balancer
+  `ejam-archive-alb` and the log group `/ecs/ejam-archive`. The archive has its
+  own network and load balancer, and shares none with production. The task
+  family must not be `ejam`: the production deploy workflow updates the latest
+  task definition in that family.
+- **Its own image repository,** `ejam-archive` in ECR, created by hand. It does
+  not use the `ejam` repository that prod and dev share; `manage_ecr = false`
+  only tells Terraform not to create a repository. `container_image` in
+  `archive.tfvars` names the image and tag that the task definition runs
+  (`ejam-archive:v3.2022.3-archive-2` since the first deploy; the `-2` marks the
+  second image build and is not a git tag). Prod and dev leave that setting
+  empty.
+- **Its own Terraform state,** under the key `archive/terraform.tfstate`, beside
+  the `prod/` and `dev/` keys. Before any `terraform apply`, read the plan and
+  confirm that every resource in it is named `ejam-archive`.
+- **Size:** 1 task of 2 vCPU and 7 GB (production runs 2 tasks of that size).
+  v3.2022.3 has none of the memory improvements made in the v4.2024 line, so do
+  not make the task smaller. Logs are kept 30 days, Container Insights is on,
+  and `deletion_protection = true`.
+- **Address and HTTPS:** `domain_name = "ejam-archive.publicenvirodata.org"`.
+  With it set, Terraform creates the certificate and an HTTPS listener, and
+  plain HTTP redirects to HTTPS. Two records at that domain's DNS provider
+  (Squarespace) make it work: the certificate-validation CNAME, which has to
+  stay there so that the certificate keeps renewing, and the `ejam-archive`
+  CNAME, which points to the archive load balancer.
+  `ejam-archive.ejanalysis.com` is the `ejamapp-archive` Worker, a redirect to
+  that address.
+- **`Dockerfile`:** production's, with these lines:
+
+  ```
+  # Never move or recreate this tag.
+  ARG EJAM_VERSION=v3.2022.3-archive
+  ARG EJAMDATA_VERSION=v3.2022.3
+  ENV EJAM_API_BASEURL=https://api-archive.ejanalysis.com
+  ENV EJAM_DOCS_BASE_URL=https://public-environmental-data-partners.github.io/EJAM/v3.2022.3
+  ```
+
+  The two `ENV` settings repeat what the archive tag's `DESCRIPTION` already
+  says; they are a safety net (see
+  [Settings that redirect links](#settings-that-redirect-links)).
+- **Start-up script:** the image's start command runs `launch_archive.R`, a
+  script on the branch that the build copies into the image. Like production's
+  start command, it rebuilds the font cache (`fc-cache -r`), starts the
+  health-check responder, and starts the app with `isPublic = TRUE`. It also
+  adds a notice above the app's header that links to the article on known
+  problems in v3.2022.3
+  ([#820](https://github.com/Public-Environmental-Data-Partners/EJAM/pull/820)).
+  The notice is passed to `ejamapp()` as a setting, so the package and the
+  archive tag are unchanged. To change its wording, edit the script and
+  redeploy.
+- **No deploy workflow, on purpose.** The archive is not expected to change, so
+  it is built and deployed by hand, and a push to `archive-deploy` deploys
+  nothing. The branch's copies of the prod and dev deploy workflows were
+  removed, so that an archive image cannot be sent to production or dev by
+  mistake. The `Verify deployed PDF generation` check does not cover the
+  archive: after an archive deploy, check a report's PDF download by hand.
+- **Rollback and logs:** as in [Rollback](#rollback) and
+  [Logs and debugging](#logs-and-debugging), with the archive names
+  (`--family-prefix ejam-archive`, `--cluster ejam-archive-cluster`,
+  `--service ejam-archive-service`, `--log-group-name /ecs/ejam-archive`).
+  Only one task-definition revision exists so far (`ejam-archive:1`), so there
+  is nothing to roll back to until a second deploy.
+
+**Redeploying the archive by hand.** Only the first deploy has been done, when
+Terraform created the service. A later deploy would go like this; steps 2 and 3
+have not been tried as a redeploy yet.
+
+```bash
+# 1. From a checkout of archive-deploy, build the image under a tag not used before
+docker buildx build --platform linux/amd64 --provenance=false \
+  -t ejam-archive:<NEW_TAG> .
+#    then log in to ECR, tag the image and push it, as in "Manual Docker build & push"
+#    below, but to the ejam-archive repository:
+#    <ACCOUNT_ID>.dkr.ecr.us-east-1.amazonaws.com/ejam-archive:<NEW_TAG>
+
+# 2. In ejam-infra/, set container_image = "ejam-archive:<NEW_TAG>" in archive.tfvars, then
+terraform init -backend-config="key=archive/terraform.tfstate" -reconfigure
+terraform plan  -var-file=archive.tfvars -var="aws_account_id=<ACCOUNT_ID>" -out=archive.plan
+terraform apply archive.plan
+
+# 3. Point the service at the new task-definition revision
+aws ecs update-service --cluster ejam-archive-cluster \
+  --service ejam-archive-service --task-definition ejam-archive:<REVISION>
+```
+
+- Step 3 is needed because `main.tf` tells Terraform to ignore the service's
+  task definition, so that the prod and dev workflows can change it. `apply`
+  registers a new revision and leaves the running service on the old one.
+- Use a new image tag each time, so that the previous image stays available
+  for a rollback.
+- On an Apple Silicon Mac, add `--build-arg TAR=internal --build-arg
+  R_INSTALL_TAR=internal --build-arg R_BUILD_TAR=internal` to the build: the
+  system `tar` fails under Intel emulation, and these make R use its own.
+- The first deploy passed a temporary GitHub token as `--build-arg GITHUB_PAT`,
+  which was revoked afterwards. See the warning about tokens under
+  [Manual Docker build & push](#manual-docker-build-push-fallback).
+- Afterwards, commit the changed `archive.tfvars` to `archive-deploy`, and note
+  the image tag, the EJAM commit the tag resolved to and the task-definition
+  revision on
+  [#686](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/686).
+
+### Settings that redirect links
+
+The app and package build their links to the API, the documentation and
+EJScreen from `DESCRIPTION`, through `url_package()`. Three environment
+variables override that for one deployment, without changing the package:
+
+| Setting | Redirects | Available in |
+|---|---|---|
+| `EJAM_API_BASEURL` | links to the API: report links in tables and map popups, `url_ejamapi()`, `ejamapi()` | v3.2022.3 and later |
+| `EJAM_DOCS_BASE_URL` | the app's documentation and Help links | v3.2022.3 and later |
+| `EJAM_EJSCREEN_BASEURL` | links to the EJScreen site | v4.2024.1 and later |
+
+Each applies only to the standard lookup of that address, not to the alias or
+redirect forms. They are used in two places:
+
+- **The archive app** sets the first two as a safety net. They are not a
+  substitute for building from the archive tag: v3.2022.3 has no setting for its
+  EJScreen links, and some of its other links don't go through the standard
+  lookup.
+- **The dev app, while a new vintage is being tested**, sets them in the
+  `dev-deploy` `Dockerfile` so that its links stay inside the test stack:
+  `EJAM_API_BASEURL` points at the service running the test API,
+  `EJAM_DOCS_BASE_URL` at the `/dev/` documentation, and
+  `EJAM_EJSCREEN_BASEURL` at the EJScreen test site. **Remove the API and
+  EJScreen settings after the cutover**, when those services go back to
+  v3.2022.3 (step 31 of
+  [#681](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/681)).
+  The documentation setting can stay.
+
+See also [Testing against a local or draft API](#testing-against-a-local-or-draft-api).
+
+### Check the archive links
+
+After an archive deploy, check the links the app actually generates, not just
+the version it displays. Every link must stay inside the archive stack, except
+the accepted ones listed in section 0 of
+[#681](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/681)
+(two documentation links in the API code, `rest_controller.r`). That list also
+says where in the code each kind of link comes from. Links that go through the
+API can be checked only after the cutover, when `api-archive.` serves
+v3.2022.3. Links to the code and data repositories are shared by both vintages
+on purpose
+([#676](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/676)).
+
+### The frozen documentation
+
+The docs site's root always shows the Latest release. Marking an
+already-published release Latest does not rebuild the root, though; that needs
+a manual run of the docs workflow. The frozen version's docs
+live in their own folder on the `gh-pages` branch: `…/EJAM/v3.2022.3/`, also
+reachable as `docs.ejanalysis.com/v3.2022.3/` and `docs-archive.ejanalysis.com`.
+That folder is built by a manual run of the docs workflow:
+
+```bash
+gh workflow run pkgdown.yaml --repo Public-Environmental-Data-Partners/EJAM \
+  --ref development -f ref=<COMMIT> -f target_folder=v3.2022.3 -f pkgdown_dev_mode=release
+```
+
+Built pages keep the links they were built with. The folder was first built
+from the release tag, so it linked to the current services. Since 2026-12-01 it
+is built from the **`docs-fixes-v3.2022.3`** branch (last from commit
+`51ef6dee`). That branch is the source of the archive tag plus two docs-only
+commits: the article on known problems in v3.2022.3, which the archive app's
+notice and the archive API's report note link to, and one corrected link. So
+the frozen docs already link to the archive addresses, and they hold a page
+that neither tag has.
+
+**Keep building the folder from that branch.** A rebuild from the
+`v3.2022.3-archive` tag or from the `v3.2022.3` tag would remove the
+known-problems article and break the links to it. The branch's metadata
+already includes `/v3.2022.3`; after a rebuild, check that no link in the
+result has `/v3.2022.3/v3.2022.3`, and that
+`docs-archive.ejanalysis.com/articles/known-problems.html` still opens.
+
+To fix a page there later without touching the release or the archive tag:
+
+1. Prepare the change on `docs-fixes-v3.2022.3`. That branch was made from the
+   release tag, holds the archive-link changes and the known-problems article,
+   and is never merged into
+   `development` or `main`. It is not a place to develop v3 analysis code.
+2. Generate the Rd files and README from that checkout (use
+   `devtools::build_readme()` for README), with `EJAM_API_BASEURL` and
+   `EJAM_DOCS_BASE_URL` unset.
+3. Run the command above with `-f ref=` set to the exact reviewed commit.
+
+A rebuild touches nothing but the `v3.2022.3/` folder, and changes no running
+service.
+
+### EJAM-API and EJScreen
+
+The archive API (Cloud Run) and the archive EJScreen (Azure) are built and
+deployed from their own repositories; their steps, settings and sizes are A5
+and A6 in
+[#681](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/681).
+The archive API installs EJAM from the same archive tag as the archive app,
+with the `v3.2022.3` data release. Since 2026-12-03 that tag is the default on
+the API's `version3-2022-3` branch
+([EJAM-API#73](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/73));
+a build that still serves the regular addresses passes
+`--build-arg EJAM_VERSION=v3.2022.3`. Its reports for polygons, FIPS codes and
+ZIP codes carry a note that links to the known-problems article
+([EJAM-API#69](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/69)).
+
+In Cloudflare, `api-archive.` is the `ejam-api-archive` Worker: the main API
+Worker's code, pointed at the archive service, with its own cache tag.
+`ejscreen-archive.` has its own Worker too, `ejscreen-archive-redirect`, which
+redirects instead of proxying, because the main EJScreen proxy's cache ignores
+the hostname. Each Worker's README in the
+[`cloudflare/` folder](https://github.com/Public-Environmental-Data-Partners/EJAM/tree/development/cloudflare)
+says how to deploy it and clear its cache.
+
+### At the cutover
+
+The cutover is steps 27–31 of
+[#681](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/681):
+one gated window, with a rollback rule. For the EJAM app it is a pull request
+into `prod-deploy` that sets `ARG EJAM_VERSION` and `ARG EJAMDATA_VERSION` to
+the new vintage's tags. The deploy takes about 25 minutes: about 20 to build
+the image, then about 6 to replace the running copies one by one, while old
+and new copies run side by side. The same window marks the new releases Latest
+and rebuilds the docs root. The frozen folder needs no rebuild then (see
+[The frozen documentation](#the-frozen-documentation)).
 
 ## First-time setup (manual / infrastructure)
 
@@ -429,7 +733,9 @@ terraform destroy -var-file=prod.tfvars -var="aws_account_id=<ACCOUNT_ID>"
 
 The prod ALB has **deletion protection** enabled; disable it in the AWS Console
 first (EC2 → Load Balancers → `ejam-prod-alb` → Edit attributes → Deletion
-protection: off) before `terraform destroy` will succeed on prod.
+protection: off) before `terraform destroy` will succeed on prod. The archive
+load balancer (`ejam-archive-alb`) has it too, set by `deletion_protection = true`
+in `archive.tfvars`.
 
 ## Future direction
 

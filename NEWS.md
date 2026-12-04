@@ -42,11 +42,11 @@ This release provides important fixes and speed improvements. v4.2024.1 uses the
 # EJAM 4.2024.0 (November 2026)
 
 
-### New in EJSCREEN and EJAM
+### New in EJScreen and EJAM
 
 _since October 2026_
 
-#### EJSCREEN and EJAM now have updated data, for the first time since EPA's last update (2024)!
+#### EJScreen and EJAM now have updated data, for the first time since EPA's last update (2024)!
 
   - **Demographics** now are from the 2020-2024 American Community Survey (ACS), not the 2018-2022 data from EPA's last update.
   - **Environmental** indicators for ozone and PM2.5 are updated as well.
@@ -54,7 +54,7 @@ _since October 2026_
   - **The previous version**, 3.2022.3 (ACS 2018-2022 data), will remain available.
   - **Some minor data issues** are now documented. For example:
     - **Brentwood and Wyandanch, NY have no data:** The Census Bureau withheld 2020-2024 ACS data for these places in Suffolk County ([Census errata note 148](https://www.census.gov/programs-surveys/acs/technical-documentation/errata/148.html)). EJScreen/EJAM therefore cannot show demographic data for those 39 block groups, so analyses there would undercount residents. See notes on "Known Data Issues" in [EJAM/EJScreen documentation](https://public-environmental-data-partners.github.io/EJAM/articles).
-    - **% speaking each language** (e.g. % speaking Spanish) -- Reports show these as a % of limited-English-speaking households (as the report labels them), not as a % of all households (as was in EPA's EJSCREEN data files) (#615).
+    - **% speaking each language** (e.g. % speaking Spanish) -- Reports show these as a % of limited-English-speaking households (as the report labels them), not as a % of all households (as was in EPA's EJScreen data files) (#615).
 
 #### Towns and townships added
 
@@ -66,12 +66,12 @@ _since October 2026_
   - **Larger analyses work better:** Analyzing thousands of sites on the web app used to be slow or would crash. Unbuffered county, state, tract, or blockgroup analyses now run about twice as fast and use about 1–1.7 GB less peak memory, with the same results (#649, #652).
   - **Extremely large requests stop with an explanation** instead of stopping the app for everyone using it (#650).
 
-#### New EJSCREEN documentation
+#### New EJScreen documentation
 
-  - New EJSCREEN documentation has been added, on what each indicator means and where data come from.
+  - New EJScreen documentation has been added, on what each indicator means and where data come from.
 
 
-_since 2024 (EPA's last updates, EJAM 2.32.2 and EJSCREEN 2.3)_
+_since 2024 (EPA's last updates, EJAM 2.32.2 and EJScreen 2.3)_
 
 #### Reports have more information
 - Counts of schools, Superfund sites, and other features, flood risk, health insurance, and the share of residents in Tribal or other flagged areas, compared with US and State averages.
@@ -79,8 +79,8 @@ _since 2024 (EPA's last updates, EJAM 2.32.2 and EJSCREEN 2.3)_
 #### Reports in PDF format
 - PDF reports are available for the Community Report, with page breaks that print well. This was missing from the first post-EPA release.
 
-#### Choose places in EJSCREEN more easily
-- EJSCREEN now lets you pick several places to get reports on directly from the EJSCREEN map. You can select multiple locations by clicking points, choosing areas, or drawing shapes, then get one combined report (via the EJAM-API) or send them all to EJAM for further analysis and detailed results.
+#### Choose places in EJScreen more easily
+- EJScreen now lets you pick several places to get reports on directly from the EJScreen map. You can select multiple locations by clicking points, choosing areas, or drawing shapes, then get one combined report (via the EJAM-API) or send them all to EJAM for further analysis and detailed results.
 
 #### Choose places in EJAM more easily 
 - EJAM now lets you click on the map to add points, or pick cities, counties, or states by name.
@@ -92,13 +92,13 @@ _since 2024 (EPA's last updates, EJAM 2.32.2 and EJSCREEN 2.3)_
 - Up to 10,000 sites (was 5,000), and areas as GeoJSON, KML, or zipped shapefiles.
 
 #### Links to 1-site reports
-- Each site in EJAM's multisite results now links to its own one-site report, and links to EJSCREEN's view of that location.
+- Each site in EJAM's multisite results now links to its own one-site report, and links to EJScreen's view of that location.
 
 #### Link to places by URL
-- Use the EJSCREEN or EJAM weblink to specify locations and open EJSCREEN or EJAM with places already selected. You can share or bookmark these URLs.
+- Use the EJScreen or EJAM weblink to specify locations and open EJScreen or EJAM with places already selected. You can share or bookmark these URLs.
 - [About custom EJAM links](https://public-environmental-data-partners.github.io/EJAM/articles/dev-app-settings.html#launch-an-already-running-ejam-app)
   - e.g., https://ejam.publicenvirodata.org/?lat=41.71059,41.65741&lon=-87.59676,-87.8136&radius=1.5
-- [About custom EJSCREEN links](https://public-environmental-data-partners.github.io/EJAM/articles/dev-app-settings.html#links-from-ejam-to-ejscreen)
+- [About custom EJScreen links](https://public-environmental-data-partners.github.io/EJAM/articles/dev-app-settings.html#links-from-ejam-to-ejscreen)
   - e.g., https://pedp-ejscreen.azurewebsites.net/index.html?lat=41.71059,41.65741&lon=-87.59676,-87.8136&radius=1.5
 
 
@@ -130,7 +130,7 @@ _since October 2026_
 
 - **Color-coded maps** to see where an indicator is highest:
 
-  - `map_ejscreen_indicator()` now lets you draw a color-coded map of all _blockgroups_ in a county or state, like an EJSCREEN map, as an interactive or static (`maptype = "ggplot"`) map,
+  - `map_ejscreen_indicator()` now lets you draw a color-coded map of all _blockgroups_ in a county or state, like an EJScreen map, as an interactive or static (`maptype = "ggplot"`) map,
     by specifying the indicator name, e.g.,
     `map_ejscreen_indicator("pctlowinc", countyfips = "10001")`
   - `mapfastej_counties()` now lets you draw a color-coded map of all _counties_ in a state, more easily,
@@ -148,7 +148,7 @@ _since 2024/2025_
 
 - **Datasets**
   - Each release downloads its own matching version of the large datasets, and county and state boundaries are built in, so they work offline.
-  - `calc_ejscreen_dataset()` and `calc_ejscreen_export()` are a documented annual pipeline that rebuilds the EJAM and EJSCREEN datasets from each new ACS release.
+  - `calc_ejscreen_dataset()` and `calc_ejscreen_export()` are a documented annual pipeline that rebuilds the EJAM and EJScreen datasets from each new ACS release.
 
 - **API**
   - `ejamapi()` gets reports or results from the new EJAM API, and `url_ejamapi()` builds a report link for any site.
@@ -159,9 +159,9 @@ _since 2024/2025_
   - `ejamit(zipcode = 10605)` analyzes zip code areas, using the new `shapes_from_zip()`.
   - `ejamit()` accepts `lat` and `lon` vectors and a `buffer` around FIPS places, and `buffer` and `shape` work as synonyms for `radius` and `shapefile` across functions.
 
-- **Launching EJAM or EJSCREEN webapps**
+- **Launching EJAM or EJScreen webapps**
   - `ejamapp()` (formerly `run_app()`) launches the app with your own settings and places pre-loaded, and `url_ejamapp()` makes a link that opens the hosted app the same way.
-  - `url_ejscreenmap()` and related `url_*()` functions link each site to EJSCREEN (with the place selected), EnviroMapper, ECHO, FRS, and county or state health pages.
+  - `url_ejscreenmap()` and related `url_*()` functions link each site to EJScreen (with the place selected), EnviroMapper, ECHO, FRS, and county or state health pages.
 
 
 # EJAM 3.2022.3 (October 2026)
@@ -701,7 +701,7 @@ Highlights:
   runs for different ACS end years record the appropriate ACS version.
 - Moved to a system where each release obtains externally stored datasets tagged to
   that release, so an older dataset will be usable if one installs the older release of EJAM.
-- Added Island Areas AS/GU/MP/VI at the blockgroup dataset, EJSCREEN export,
+- Added Island Areas AS/GU/MP/VI at the blockgroup dataset, EJScreen export,
   and map-data visibility level for v3.2022.0, with demographic fields kept as
   `NA` by default and partial EPA environmental fields retained where available.
   The annual/release pipeline uses the archived EPA EJScreen ACS2022 reference
@@ -850,7 +850,7 @@ Highlights:
 
 ## Updated Demographic Data from ACS
 
-- A release tagged as v2.4.0 was a placeholder for a way to provide 2019-2023 ACS for the EJSCREEN demographics indicators (and lead paint indicator), in case those are useful.
+- A release tagged as v2.4.0 was a placeholder for a way to provide 2019-2023 ACS for the EJScreen demographics indicators (and lead paint indicator), in case those are useful.
 
 
 ## Additional Fixes Merged from the development Branch
@@ -967,14 +967,14 @@ Updated the v2.32.8 release to include some additional fixes and cleanup, on 4/2
 
 - Other changes:
 
-  - Changed links in header at top right of the webpages, to link to "Share data feedback" and "Help improve the tool" forms just like CEJST has and EJSCREEN is adding. The "Contact Us" link to an email address was removed.
-  - Updated text in the "About" tab, to refer to and link to EJSCREEN, and to refer to EJAM in terms of EJSCREEN.
+  - Changed links in header at top right of the webpages, to link to "Share data feedback" and "Help improve the tool" forms just like CEJST has and EJScreen is adding. The "Contact Us" link to an email address was removed.
+  - Updated text in the "About" tab, to refer to and link to EJScreen, and to refer to EJAM in terms of EJScreen.
   - Updated text in README
   - Updated text in the [Future Plans](https://Public-Environmental-Data-Partners.github.io/EJAM/articles/dev-future-plans.html) and other vignettes/articles.
   - Renamed `ejam2excel()` parameters (in.analysis_title changed to analysis_title) to be consistent with `ejam2report()` parameter, or to simplify (react.v1_summary_plot changed to report_plot).
   - `ejamapp()` now lets you specify the city/cities to analyze (to show as preselected upon launch), via default_cities_picked parameter
   - `ejamapp()` has new parameter aliases: "pts" is short for "sitepoints", "shp" is short for "shapefile", "analysis_title" or "default_analysis_title" will set analysis title in report header, and "report_title" or "default_report_title" will set overall title in topmost part of report header.
-  - `url_ejscreentechdoc()` was added to easily get URL of EJSCREEN documentation pages and docs
+  - `url_ejscreentechdoc()` was added to easily get URL of EJScreen documentation pages and docs
 
 # EJAM 2.32.6.003 (November 2025)
 
@@ -993,7 +993,7 @@ Updated the v2.32.8 release to include some additional fixes and cleanup, on 4/2
 - Added (strong) recommendation that you obtain a Census API key, in the [guide to installing the package](https://Public-Environmental-Data-Partners.github.io/EJAM/articles/installing.html). Also added warnings when envt var CENSUS_API_KEY not found before trying to use [tidycensus package](https://walker-data.com/tidycensus/) / [tidycensus on CRAN](https://cran.r-project.org/web/packages/tidycensus/index.html) or [tigris package](https://cran.r-project.org/web/packages/tigris/index.html) downloads of ACS Info or Census unit boundaries, e.g., in `shapes_from_fips()` and elsewhere.
 - Specified R version 4.3 as the minimum required per the DESCRIPTION file. Although older versions like 4.1 may work for most of what EJAM does, installation can be complicated depending on the platform (windows, macos, ubuntu) since building from source and installing some of the dependencies that require compilation can create varying requirements. A future release might use something like the renv package to simplify installation. Deployment to Posit Connect Cloud handles dependencies well, but individual users may find installation tricky because of dependencies. Putting the package on the [R universe platform](https://ropensci.org/r-universe/) and maybe eventually [CRAN](https://cran.r-project.org) are other options.
 - Removed dependency on a few packages rarely needed.
-- Removed all files, functions, datasets related to old ejscreenapi app that relied on EPA API for EJSCREEN pre-2025, like ejscreenit__, ejscreenapi__, ejscreen_vs__, ejscreenREST__, testoutput___, etc.
+- Removed all files, functions, datasets related to old ejscreenapi app that relied on EPA API for EJScreen pre-2025, like ejscreenit__, ejscreenapi__, ejscreen_vs__, ejscreenREST__, testoutput___, etc.
 - Stopped exporting several shapefile_from_XYZ helper functions since shapefile_from_any() can be used.
 
 - Hosting:
@@ -1035,7 +1035,7 @@ It mainly does the following:
 
 - Fixes a couple of key issues related to installing and/or hosting
 - Provides a new article about US Counties
-- Provides a list of URLs of archived EPA webpages with EJSCREEN documentation
+- Provides a list of URLs of archived EPA webpages with EJScreen documentation
 - Improves or adds code related to updating and maintaining this package
 - Drafts code in progress that will support new features:
   - API
@@ -1049,7 +1049,7 @@ It mainly does the following:
 
 ## Changed or Added
 
-- Added a list of URLs of archived EPA webpages documenting various aspects of EJSCREEN, in data-raw/EJSCREEN_archived_pages/EJSCREEN_archived_pages_and_docs.md (This may get moved later 
+- Added a list of URLs of archived EPA webpages documenting various aspects of EJScreen, in data-raw/EJSCREEN_archived_pages/EJSCREEN_archived_pages_and_docs.md (This may get moved later 
 or could even be converted to a subset of a website)
 - Added text to improve the articles on installing the package and updating datasets and others
 - Added an article about US Counties
@@ -1059,7 +1059,7 @@ or could even be converted to a subset of a website)
 - Drafted changes to draft API code to provide more endpoints, start work on POST vs just GET, added api_run() (later renamed as `ejamapi_local()`) to run API in background locally while testing/in dev, etc.
 - Drafted sites_from_input() helper function called sites_only(), added as prelude to allowing lat,lon or sitepoints or fips or shapefile as inputs to more ejam2__ functions
 - Fixed code that can update the NAICS codes table.
-- Removed obsolete article about EPA EJSCREEN API that was taken down in early 2025.
+- Removed obsolete article about EPA EJScreen API that was taken down in early 2025.
 - Cleaned up, reformatted, or improved/ fixed code via lintr and in general, such as && or || instead of & or | within if().
 - Improved documentation of `?blockgroupstats` dataset
 - Added utilities supporting package development, like map_add_pts() in MAP_FUNCTIONS.R, `pause()`, bgid_from_blockid(), pkg_functions_preceding_lines(), pkg_sizes(), find_transitive_minR(), functions in getblocks_helpers.R, etc.
@@ -1083,20 +1083,20 @@ or could even be converted to a subset of a website)
 -   Report footer now shows exact version number ("2.32.6" not just "2.32"). Same in web app home page header. Fixed missing footer in some reports.
 -   Tables of sites (web and downloaded excel) and Map popups (web and downloaded html) now have web links to various kinds of 1-site reports, for each site. These were gone, but now are restored and expanded. Links to 2 report types are included by default:
 
-    - link to the EJSCREEN app (zoomed to that 1 site)
+    - link to the EJScreen app (zoomed to that 1 site)
     - summary report on 1 site, as a *downloaded* html file (API-generated)
     - summary report on 1 site, as a *live* webpage (shiny-generated) (Not yet implemented)
     - Others reports can be shown via settings -- see table below.
 
 ### Website now at [ejanalysis.org](https://www.ejanalysis.org) (or [ejanalysis.com](https://www.ejanalysis.com))
 
--   [ejanalysis.org](https://www.ejanalysis.org) is an easy URL to remember, with info about -- and links to -- EJAM and EJSCREEN.
+-   [ejanalysis.org](https://www.ejanalysis.org) is an easy URL to remember, with info about -- and links to -- EJAM and EJScreen.
 -   [ejanalysis.org/about](https://www.ejanalysis.org/about) has [a new emailing list you can join](https://www.ejanalysis.org/about)
 -   [ejanalysis.org/ejamapp](https://www.ejanalysis.org/ejamapp) will go to a live version of the EJAM web app
--   [ejanalysis.org/ejscreenapp](https://www.ejanalysis.org/ejscreenapp) will go to a live version of the EJSCREEN web app
--   [ejanalysis.org/ejscreen](https://ejanalysis.org/ejscreen) has info on EJSCREEN
+-   [ejanalysis.org/ejscreenapp](https://www.ejanalysis.org/ejscreenapp) will go to a live version of the EJScreen web app
+-   [ejanalysis.org/ejscreen](https://ejanalysis.org/ejscreen) has info on EJScreen
 -   [ejanalysis.org/ejam](https://ejanalysis.org/ejam) has info on EJAM
--   [ejanalysis.org/status](https://ejanalysis.org/status) has info about the 2025 status and history of transition from EPA to non-EPA versions of EJSCREEN and EJAM
+-   [ejanalysis.org/status](https://ejanalysis.org/status) has info about the 2025 status and history of transition from EPA to non-EPA versions of EJScreen and EJAM
 -   [ejanalysis.org/ejamdocs](https://www.ejanalysis.org/ejamdocs) directs you to the documentation:
     -   [What is EJAM?](https://Public-Environmental-Data-Partners.github.io/EJAM/articles/whatis.html) is an overview of what EJAM can do.
     -   [Accessing the Web App](https://Public-Environmental-Data-Partners.github.io/EJAM/articles/webapp.html) is about the web app.
@@ -1132,7 +1132,7 @@ or could even be converted to a subset of a website)
 | header (column title) | text (of link) | function name | key parameters |
 |---------------|--------------|-----------------|----------------------|
 | EJAM Report | Report | `url_ejamapi()` | sitepoints (or lat,lon) or shapefile or fips |
-| EJSCREEN Map | EJSCREEN | `url_ejscreenmap()` | sitepoints (or lat,lon) or shapefile or fips |
+| EJScreen Map | EJScreen | `url_ejscreenmap()` | sitepoints (or lat,lon) or shapefile or fips |
 | EnviroMapper Report | EnviroMapper | `url_enviromapper()` | sitepoints (or lat,lon) or shapefile or fips |
 | ECHO Report | ECHO | `url_echo_facility()` | regid |
 | FRS Report | FRS | `url_frs_facility()` | regid |
@@ -1143,7 +1143,7 @@ or could even be converted to a subset of a website)
 
 -   `url_ejamapi()` provides URLs to use with EJAM-API to get an html summary report on 1 site at a time. Inputs to this function are like inputs to `ejamit()` but so far mostly limited to radius, sitepoints, fips, shapefile. This will enable the map popups and excel tables of sites to include links to single-site reports, for example. It is limited to blockgroup fips only, right now, and only single-site reports right now.
 -   `url_ejscreenmap()` and other functions in table above were revised, cleaned up, and moved among .R files.
--   `url_enviromapper()` and `url_ejscreenmap()` can now accept a fips code and get the approx centroid of each block, blockgroup, tract, city, county, or state - that lets it craft a link to send you to EJSCREEN or EnviroMapper zoomed to one fips unit
+-   `url_enviromapper()` and `url_ejscreenmap()` can now accept a fips code and get the approx centroid of each block, blockgroup, tract, city, county, or state - that lets it craft a link to send you to EJScreen or EnviroMapper zoomed to one fips unit
 -    `url_frs_facility()` and `url_echo_facility()` are the new names of functions giving links to EPA FRS and ECHO reports on regulated facilities.
 -   `url_county_health()` and `url_state_health()` are new or renamed and provide links to reports that used to be called county health rankings
 -   `url_county_equityatlas()` & `url_state_equityatlas()` make links to Equity Atlas reports
@@ -1224,7 +1224,7 @@ or could even be converted to a subset of a website)
 -   [Installation instructions in vignette/article](../articles/installing.html) were redone.
 -   Articles (aka vignettes) were renamed (titles and file names).
 -   [README](https://github.com/Public-Environmental-Data-Partners/EJAM/#readme) mentions <https://www.ejanalysis.com> now. `?blockgroupstats` documentation was improved.
--   `acs_bybg()` documentation now has notes on the key ACS demographic data tables most relevant to EJSCREEN.
+-   `acs_bybg()` documentation now has notes on the key ACS demographic data tables most relevant to EJScreen.
 -   Edited files `DESCRIPTION`, `CITATION.cff` (new), `CITATION`, `LICENSE` (new), `LICENSE.md`, etc.
 
 ### Functions added or improved
@@ -1303,7 +1303,7 @@ released on USEPA/EJAM-open.
 -   changed `.onAttach()` to do source(global_defaults_package) with local = FALSE not TRUE, but this might need to be revisited -- note both local = F and local = T are used in `.onAttach()` versus `get_global_defaults_or_user_options()`
 -   in server, `ejam2excel()` now figures out value of radius_or_buffer_description, `ejam2excel()` gets new parameters table_xls_from_ejam() uses improved buffer_desc_from_sitetype() and now uses `ejam2report()` to add a report in one tab.
 -   reorganized server code by moving v1_demog_table() and v1_envt_table to long report section of server file
--   cleaned up server code (eg, remove obsolete input\$disconnect, remove obsolete community_download() and report_community_download(), and remove repetitive `ejam2repor()`, remove old EJSCREEN Batch Tool tab, used session = session as param in server calls to updateXYZINPUT, etc.)
+-   cleaned up server code (eg, remove obsolete input\$disconnect, remove obsolete community_download() and report_community_download(), and remove repetitive `ejam2repor()`, remove old EJScreen Batch Tool tab, used session = session as param in server calls to updateXYZINPUT, etc.)
 -   allow shiny.testmode to be TRUE even if not set in options
 -   used silent=TRUE in more cases of `try()`
 -   added validate("problem with `map_shapes_leaflet()` function")
@@ -1356,8 +1356,8 @@ released on USEPA/EJAM-open.
 
 # EJAM v2.32.2 (February 2025)
 
--   Revised all language based on executive orders, to refer to environmental and residential population data analysis, rather than EJ / EJSCREEN / etc.
--   Revised web links based on EJSCREEN website being offline
+-   Revised all language based on executive orders, to refer to environmental and residential population data analysis, rather than EJ / EJScreen / etc.
+-   Revised web links based on EJScreen website being offline
 -   Some edits made considering github repositories and gh pages may change location or go offline
 -   Updated FRS datasets, pulled on 2/12/25
 -   Remove screenshots from user guide document
