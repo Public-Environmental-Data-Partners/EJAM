@@ -1,7 +1,7 @@
 ############################################################### #
 ## older Script providing an outline of some steps in how to update / create newer versions of datasets
 
-# - For ANNUAL blockgroup data from ACS and EJSCREEN,
+# - For ANNUAL blockgroup data from ACS and EJScreen,
 # see the newer data updates pipeline as noted in NEWS.md and the vignette on annual updates,
 # for a process that is more automated and less manual than this older script.
 

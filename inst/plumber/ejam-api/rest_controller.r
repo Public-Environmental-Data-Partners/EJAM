@@ -9,11 +9,11 @@ library(sf)
 source("query_pagination.R", local = TRUE)
 
 ############################# #
-#* @apiTitle API for EJAM / EJSCREEN Reports, Data, and Analysis
+#* @apiTitle API for EJAM / EJScreen Reports, Data, and Analysis
 #*
-#* @apiDescription EJSCREEN provides environmental justice screening and mapping.
-#* EJSCREEN's Multisite Tool is called EJAM (Environmental Justice Analysis Multisite).
-#* For information about EJSCREEN, see <https://public-environmental-data-partners.github.io/EJAM/articles/ejscreen.html>.
+#* @apiDescription EJScreen provides environmental justice screening and mapping.
+#* EJScreen's Multisite Tool is called EJAM (Environmental Justice Analysis Multisite).
+#* For information about EJScreen, see <https://public-environmental-data-partners.github.io/EJAM/articles/ejscreen.html>.
 #* For technical documentation on EJAM (software powering the API) see
 #* <https://ejanalysis.org/ejamdocs>.
 #* For information on the API itself, see
@@ -236,7 +236,7 @@ normalize_sitenumber <- function(sitenumber, default) {
 # response as HTML or PDF. Shared by GET /report (one value per param) and
 # POST /report (JSON body; supports many/large polygons and mixed/large sets).
 # report_title is intentionally left unset so ejam2report() picks the correct
-# header by sitenumber ("EJSCREEN Community Report" vs "EJSCREEN Multisite Summary").
+# header by sitenumber ("EJScreen Community Report" vs "EJScreen Multisite Summary").
 report_response <- function(result, method, to_map, sitenum, ext, res, cache_header = NULL) {
   ext <- tolower(ext)
   if (!ext %in% c("html", "pdf")) {
@@ -585,7 +585,7 @@ function(sites = NULL, shape = NULL, fips = NULL, buffer = 0, radius = NULL, geo
 
 #* Return EJAM analysis data as JSON based on attribute query - Query responses are paginated. Use page and limit to request subsequent pages.
 #* @tag Data
-#* @param attribute An EJSCREEN attribute, in EJAM syntax (e.g. pctunemployed)
+#* @param attribute An EJScreen attribute, in EJAM syntax (e.g. pctunemployed)
 #* @param value A decimal, 0-1, representing a cutoff/threshold; returns blockgroups whose percentile rank for the attribute is larger (e.g. pctunemployed > .9)
 #* @param page Positive whole-number page to return. Defaults to 1.
 #* @param limit Positive whole-number rows per page. Defaults to 100 and cannot exceed 500.
@@ -738,7 +738,7 @@ function(token, res) {
 # ~ ####
 # / Docs GET ####
 
-#* Wake the API. Answers at once and does no work. Apps (the EJAM app on Start, EJSCREEN when a Reports tool is picked) call it so a stopped API starts before a report is requested. On a new container the answer comes after the start-up warm-up.
+#* Wake the API. Answers at once and does no work. Apps (the EJAM app on Start, EJScreen when a Reports tool is picked) call it so a stopped API starts before a report is requested. On a new container the answer comes after the start-up warm-up.
 #* @tag Docs
 #* @serializer unboxedJSON
 #* @get /warmup

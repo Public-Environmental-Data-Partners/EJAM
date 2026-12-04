@@ -231,7 +231,7 @@ if (FALSE) {
         })
 
       }
-      cat(paste0("As of ", as.character(asof), " latest published by Census is ACS ", endyr_PUBLISHED, ". EJSCREEN probably has ACS ", endyr_in_ejscreen, "."),  "\n")
+      cat(paste0("As of ", as.character(asof), " latest published by Census is ACS ", endyr_PUBLISHED, ". EJScreen probably has ACS ", endyr_in_ejscreen, "."),  "\n")
       if (!quiet) {
         cat("------------------------- ", captured, "\n")
         # cat(" ", captured2, "\n")

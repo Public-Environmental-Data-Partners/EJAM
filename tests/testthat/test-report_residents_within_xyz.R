@@ -564,7 +564,7 @@ test_that("a 1-site FIPS header names the site and FIPS, as the app now relies o
   # Contract behind the in-app 1-site report fix in app_server.R: when only one
   # site is valid, the app passes that row as sitenumber instead of NULL, so the
   # header matches what ejam2report() and the EJAM API produce for a single site
-  # ("EJSCREEN Community Report" plus "(Site 1, FIPS ...)"), rather than reading
+  # ("EJScreen Community Report" plus "(Site 1, FIPS ...)"), rather than reading
   # like a multisite summary.
   out <- testoutput_ejamit_fips_counties
 
