@@ -259,7 +259,7 @@ ejam2report_site_is_reportable <- function(site_result) {
 #' @param analysis_title optional title of analysis, default is global_or_param("default_standard_analysis_title")
 #'
 #' @param report_title optional generic name of this type of report, to be shown at top,
-#'   like "EJSCREEN Multisite Report" or "EJSCREEN Community Report".
+#'   like "EJScreen Multisite Report" or "EJScreen Community Report".
 #'   Default is global_or_param("report_title") or global_or_param("report_title_multisite")
 #'   depending on number of sites analyzed and the sitenumber parameter.
 #'

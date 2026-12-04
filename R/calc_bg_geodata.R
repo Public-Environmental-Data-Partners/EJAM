@@ -1,6 +1,6 @@
 ###################################################### #
 
-#' Blockgroup geography fields used by the EJSCREEN/EJAM pipeline
+#' Blockgroup geography fields used by the EJScreen/EJAM pipeline
 #'
 #' @details `bg_geodata` stores Census/TIGER blockgroup geography attributes
 #' needed by later pipeline stages. By default the function downloads Census

@@ -26,8 +26,8 @@
 #'   every per-site report as Site 1
 #'   (Public-Environmental-Data-Partners/EJAM#348) -- the per-site URLs this
 #'   function returns carry that. The API leaves the
-#'   report title to [ejam2report()], which uses "EJSCREEN Community Report" for a
-#'   single site and "EJSCREEN Multisite Summary" for the aggregate. Many or large
+#'   report title to [ejam2report()], which uses "EJScreen Community Report" for a
+#'   single site and "EJScreen Multisite Summary" for the aggregate. Many or large
 #'   polygons can exceed URL length for this GET-based path; the API also provides
 #'   a POST `/report` endpoint for those. The API does not yet accept every
 #'   [ejam2report()] option (e.g. logo_path, thresholds & threshnames,

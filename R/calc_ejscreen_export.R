@@ -1,29 +1,29 @@
 # . ####
 ###################################################### #
 
-#' Combine EJAM blockgroup datasets and rename fields for EJSCREEN
+#' Combine EJAM blockgroup datasets and rename fields for EJScreen
 #'
 #' @details This helper prepares a tabular export by merging a
 #' `blockgroupstats`-like table with a `bgej`-like table and renaming available
 #' columns through [map_headernames]. By default it uses `ejscreen_indicator`, which
-#' is the column intended to represent the current EJSCREEN app/export numeric
-#' field name. It also creates EJSCREEN app map helper fields from exported
+#' is the column intended to represent the current EJScreen app/export numeric
+#' field name. It also creates EJScreen app map helper fields from exported
 #' percentile fields: `B_...` map color-bin columns and `T_...` popup-text
-#' columns. The `B_...` bins use the historical EJSCREEN/ejanalysis cutpoints:
+#' columns. The `B_...` bins use the historical EJScreen/ejanalysis cutpoints:
 #' 0-9th percentile is bin 1, 10-19 is bin 2, ..., 80-89 is bin 9,
 #' 90-94 is bin 10, and 95-100 is bin 11. Missing or out-of-range percentiles
 #' are left missing in `B_...` fields and blank in `T_...` fields. The `T_...`
-#' fields use the current EJSCREEN service text style, such as `"95 %ile"`.
+#' fields use the current EJScreen service text style, such as `"95 %ile"`.
 #'
 #' `blockgroupstats` keeps `pctunemployed` as `NA` where the civilian labor
-#' force denominator is zero. For EJSCREEN app/export compatibility, this helper
+#' force denominator is zero. For EJScreen app/export compatibility, this helper
 #' reports those zero-denominator cases as `0` only when the broader
 #' unemployment-base denominator is also zero, then builds matching percentile
 #' values from those export-compatible values. Rows where unemployment is
 #' missing for other reasons remain `NA`.
 #'
 #' `blockgroupstats` keeps `pctnohealthinsurance` on the Census-defined B27010
-#' civilian noninstitutionalized population universe. If EJSCREEN requires a
+#' civilian noninstitutionalized population universe. If EJScreen requires a
 #' legacy-compatible health-insurance field for a specific export target, that
 #' compatibility adjustment belongs in this export stage rather than in the
 #' EJAM ACS indicator formula.
@@ -43,7 +43,7 @@
 #' @param blockgroupstats_stage,bgej_stage stage names to read when objects are
 #'   not supplied.
 #' @param usastats_ej,statestats_ej EJ-index percentile lookup tables. These
-#'   are used to add `P_D2_...`/`P_D5_...` fields before creating EJSCREEN map
+#'   are used to add `P_D2_...`/`P_D5_...` fields before creating EJScreen map
 #'   helper fields. EPA-style state-percentile exports use `statestats_ej`.
 #' @param usastats_acs_stage,statestats_acs_stage,usastats_envirodata_stage,statestats_envirodata_stage,usastats_ej_stage,statestats_ej_stage
 #'   stage names to read for percentile lookup tables when objects are not
@@ -61,7 +61,7 @@
 #'   percentile export, or `"state"` for the EPA `StatePct` convention where
 #'   state raw scores and state percentiles are written into the same generic
 #'   output field names used by the national export.
-#' @param required_output_names optional final EJSCREEN field names that must be
+#' @param required_output_names optional final EJScreen field names that must be
 #'   present after renaming.
 #' @param include_ej_percentiles logical. If TRUE, add missing national EJ-index
 #'   percentile columns from `usastats_ej`.
@@ -71,21 +71,21 @@
 #'   variables and corresponding percentile variables to add.
 #' @param ej_state_percentile_vars,ej_state_percentile_output_vars raw state
 #'   EJ-index variables and corresponding percentile variables to add.
-#' @param include_ejscreen_map_fields logical. If TRUE, create EJSCREEN app
+#' @param include_ejscreen_map_fields logical. If TRUE, create EJScreen app
 #'   `B_...` map color-bin columns and `T_...` popup-text columns from exported
 #'   `P_...` percentile columns.
-#' @param map_field_pctile_names optional final EJSCREEN percentile field names
+#' @param map_field_pctile_names optional final EJScreen percentile field names
 #'   to use when creating map helper fields. Defaults to all exported `P_...`
 #'   fields known to `mapping_for_names`, plus any other exported fields whose
 #'   names start with `P_`.
 #' @param overwrite_ejscreen_map_fields logical. If TRUE, recalculate existing
 #'   `B_...` and `T_...` fields from the matching percentile fields.
-#' @param feature_server_fields optional final EJSCREEN FeatureServer field
+#' @param feature_server_fields optional final EJScreen FeatureServer field
 #'   names. When supplied, missing schema fields are added when possible and the
 #'   export is returned in exactly this field order.
 #' @param ejscreen_reference_pctile_signif_digits optional named integer vector
 #'   that gives raw EJAM indicator names and significant digits to use when
-#'   looking up EJSCREEN export percentiles. The default applies 12 significant
+#'   looking up EJScreen export percentiles. The default applies 12 significant
 #'   digits to `pctdisability`, which avoids tiny floating-point boundary
 #'   differences seen when replicating EPA's archived ACS22 `P_DISABILITYPCT`
 #'   fields. Set to NULL to use ordinary lookup precision for all fields.
@@ -94,7 +94,7 @@
 #'   Supported values are `"csv"`, `"rds"`, `"rda"`, and `"arrow"`.
 #' @param overwrite logical. If FALSE, refuse to overwrite `save_path`.
 #'
-#' @return data.frame with EJSCREEN-ready column names.
+#' @return data.frame with EJScreen-ready column names.
 #'
 #' @keywords internal
 #' @export
@@ -189,7 +189,7 @@ calc_ejscreen_export <- function(blockgroupstats = NULL,
 
   if (identical(export_percentile_scope, "state")) {
     if (!"ST" %in% names(bg)) {
-      stop("State-percentile EJSCREEN export requires an ST column")
+      stop("State-percentile EJScreen export requires an ST column")
     }
     bg <- ejscreen_statepct_values_into_epa_fields(bg)
     if (is.null(feature_server_fields) && is.null(output_vars)) {
@@ -502,7 +502,7 @@ calc_ejscreen_export <- function(blockgroupstats = NULL,
   }
   non_output_vars <- output_vars[is_non_output_name(new_names)]
   if (length(non_output_vars) > 0) {
-    stop("Output variables do not have usable EJSCREEN output names: ",
+    stop("Output variables do not have usable EJScreen output names: ",
          paste(non_output_vars, collapse = ", "))
   }
   names(out) <- new_names
@@ -523,7 +523,7 @@ calc_ejscreen_export <- function(blockgroupstats = NULL,
   if (!is.null(required_output_names)) {
     missing_required <- setdiff(required_output_names, names(out))
     if (length(missing_required) > 0) {
-      stop("Export is missing required EJSCREEN output fields: ",
+      stop("Export is missing required EJScreen output fields: ",
            paste(missing_required, collapse = ", "))
     }
   }
@@ -1144,13 +1144,13 @@ calc_ejscreen_feature_server_fields_added <- function(x, feature_server_fields =
 ###################################################### #
 # . ####
 
-#' Report which EJSCREEN export fields are expected, missing, or extra
+#' Report which EJScreen export fields are expected, missing, or extra
 #'
-#' @details This helper compares a proposed EJSCREEN export table with the
+#' @details This helper compares a proposed EJScreen export table with the
 #' names implied by [map_headernames] or another mapping table. It is used by
 #' the annual data-update pipeline to write `ejscreen_export_schema_report.csv`.
 #'
-#' @param ejscreen_export optional data.frame containing an EJSCREEN export.
+#' @param ejscreen_export optional data.frame containing an EJScreen export.
 #' @param export_path optional path to a saved export CSV.
 #' @param mapping_for_names map_headernames-like crosswalk.
 #' @param rename_newtype naming column in `mapping_for_names` to check.
@@ -1272,17 +1272,17 @@ calc_ejscreen_export_schema_report <- function(ejscreen_export = NULL,
 ###################################################### #
 # . ####
 
-#' Compare an EJSCREEN export table to a reference export CSV
+#' Compare an EJScreen export table to a reference export CSV
 #'
 #' @details This internal validation helper is used by the annual pipeline to
 #' compare the 2022 pipeline `ejscreen_export` stage to the EPA-style
 #' `EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv` reference file, which is named for
-#' EJSCREEN 2024 but uses ACS 2018-2022 inputs. It preserves leading zeroes in
+#' EJScreen 2024 but uses ACS 2018-2022 inputs. It preserves leading zeroes in
 #' `ID` fields and reports both exact differences and substantive numeric
 #' differences above `numeric_tolerance` as a relative fraction.
 #'
-#' @param ejscreen_export optional EJSCREEN export data.frame.
-#' @param export_path optional path to a saved EJSCREEN export stage.
+#' @param ejscreen_export optional EJScreen export data.frame.
+#' @param export_path optional path to a saved EJScreen export stage.
 #' @param reference optional reference data.frame.
 #' @param reference_path optional path to a saved reference CSV/R data file.
 #' @param export_format file format for `export_path`.
@@ -1562,7 +1562,7 @@ calc_ejscreen_export_reference_report <- function(ejscreen_export = NULL,
     c(label, ejscreen_pipeline_capture_output_wide(print(as.data.frame(x), row.names = FALSE)))
   }
   text <- c(
-    paste0("EJSCREEN export validation against ", reference_label),
+    paste0("EJScreen export validation against ", reference_label),
     paste0("Created: ", Sys.time()),
     note,
     "",
@@ -1640,10 +1640,10 @@ calc_ejscreen_export_reference_report <- function(ejscreen_export = NULL,
 ###################################################### #
 # . ####
 
-#' Calculate EJSCREEN percentile popup text
+#' Calculate EJScreen percentile popup text
 #'
-#' @details Percentiles are expected on EJSCREEN's 0-100 scale. The returned
-#' strings follow the current EJSCREEN app service style, such as `"95 %ile"`.
+#' @details Percentiles are expected on EJScreen's 0-100 scale. The returned
+#' strings follow the current EJScreen app service style, such as `"95 %ile"`.
 #' Missing or out-of-range percentiles return blank strings.
 #'
 #' @param x numeric vector of percentiles on a 0-100 scale.
@@ -1662,22 +1662,22 @@ calc_ejscreen_map_pctile_text <- function(x) {
 }
 ###################################################### #
 
-#' Add EJSCREEN map bin and pctile text fields
+#' Add EJScreen map bin and pctile text fields
 #'
-#' @details EJSCREEN app datasets include map helper fields that EJAM does not
+#' @details EJScreen app datasets include map helper fields that EJAM does not
 #' otherwise need: `B_...` small-integer color-bin fields and `T_...` popup-text
 #' fields. This helper creates those fields from exported `P_...` percentile
 #' columns.
 #'
 #' The bin logic is adapted from the obsolete `ejanalysis::assign.map.bins()`
-#' helper, but implemented directly in EJAM. Percentiles must be on EJSCREEN's
-#' 0-100 scale, not 0-1. Current EJSCREEN services use popup text like
+#' helper, but implemented directly in EJAM. Percentiles must be on EJScreen's
+#' 0-100 scale, not 0-1. Current EJScreen services use popup text like
 #' `"95 %ile"`, so that is the text format used here.
 #'
-#' @param x data.frame with EJSCREEN-named percentile fields such as
+#' @param x data.frame with EJScreen-named percentile fields such as
 #'   `P_D2_NO2`.
 #' @param mapping_for_names map_headernames-like crosswalk.
-#' @param pctile_names optional vector of EJSCREEN percentile field names to
+#' @param pctile_names optional vector of EJScreen percentile field names to
 #'   use. Defaults to all exported `P_...` fields known to `mapping_for_names`,
 #'   plus any other exported fields whose names start with `P_`.
 #' @param overwrite logical. If TRUE, recalculate existing `B_...` and `T_...`
@@ -1806,7 +1806,7 @@ map_color_from_column <- function(mydf, color, data_name = "mydf", na.color = "#
 #' Default colors and cutoffs for percentile and ratio displays
 #'
 #' @param type `"pctile"` for four color bins, `"ratio"` for ratios to an
-#'   average, or `"ejscreen"` for the historical eleven EJSCREEN map bins.
+#'   average, or `"ejscreen"` for the historical eleven EJScreen map bins.
 #' @return A list with `colorbins` (interior cutoffs), `colorfills`, and
 #'   `colorlabels`. Percentile map endpoints 0 and 100 are not included.
 #' @details The settings are defined in `inst/global_defaults_package.R`, in
@@ -1816,7 +1816,7 @@ map_color_from_column <- function(mydf, color, data_name = "mydf", na.color = "#
 #'   These defaults are shared by the color helpers, barplots, Excel
 #'   heatmaps, and county maps. The four percentile colors cover `[0, 80)`,
 #'   `[80, 90)`, `[90, 95)`, and `[95, 100]`. Ratio cutoffs are 1.05, 2, and 3.
-#'   The historical EJSCREEN scheme splits the range below 80 into eight
+#'   The historical EJScreen scheme splits the range below 80 into eight
 #'   gray bins. Labels summarize whole percentiles; fractional values use
 #'   the same cutoffs. Changing the returned list does not change package defaults.
 #' @examples
@@ -1855,9 +1855,9 @@ validate_colorbins <- function(colorbins, colorfills = NULL) {
   invisible(NULL)
 }
 
-#' Calculate EJSCREEN map color bins
+#' Calculate EJScreen map color bins
 #'
-#' @details Percentiles use a 0-100 scale. The default historical EJSCREEN bins
+#' @details Percentiles use a 0-100 scale. The default historical EJScreen bins
 #'   are 0-9 (bin 1), 10-19 (bin 2), through 80-89 (bin 9), 90-94 (bin 10),
 #'   and 95-100 (bin 11). A cutoff belongs to the higher bin, including
 #'   fractional percentiles. Missing or out-of-range values return `NA_integer_`.

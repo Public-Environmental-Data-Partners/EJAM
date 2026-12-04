@@ -141,7 +141,7 @@ table_xls_format <- function(overall,
                              ...) {
 
   if (is.null(ejscreen_ejam_caveat)) {
-    ejscreen_ejam_caveat <- "Numbers shown in EJSCREEN reports are estimates, and there is uncertainty inherent in the data sources and methods, such as the American Community Survey data as used in EJSCREEN to estimate statistics for residents in a certain area."
+    ejscreen_ejam_caveat <- "Numbers shown in EJScreen reports are estimates, and there is uncertainty inherent in the data sources and methods, such as the American Community Survey data as used in EJScreen to estimate statistics for residents in a certain area."
   }
 
   shp_ejam_report_fallback_url <- url_package("ejam", desc_or_alias = "alias")
@@ -691,7 +691,7 @@ table_xls_format <- function(overall,
 
       # add "hyperlink" class and names as text  # not NROW + 1 here !
       # url_xl_style() ALSO CONVERTS HTML TAG URLS BACK TO JUST PLAIN URLS FIRST:
-      namedvector <- url_xl_style(namedvector, urltext = rep(this_hyperlink_text, length(namedvector)))  # , 1:(NROW(eachsite)))) # to number them to use e.g., "EJSCREEN Report 1"
+      namedvector <- url_xl_style(namedvector, urltext = rep(this_hyperlink_text, length(namedvector)))  # , 1:(NROW(eachsite)))) # to number them to use e.g., "EJScreen Report 1"
       namedvector_overall <- url_xl_style(namedvector_overall, urltext = this_hyperlink_text_overall) ## use hyperlink_colnames not text here since it is the overall summary not just 1 site
       ## write to the worksheet the revised URL
       openxlsx::writeData(wb, sheet = 'Each Site',

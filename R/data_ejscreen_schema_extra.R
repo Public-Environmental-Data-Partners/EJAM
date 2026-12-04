@@ -4,8 +4,8 @@
 
 #' @name ejscreen_schema_extra
 #' @docType data
-#' @title EJSCREEN schema-only extra field names
-#' @details A character vector of EJSCREEN export field names that are schema
+#' @title EJScreen schema-only extra field names
+#' @details A character vector of EJScreen export field names that are schema
 #'   extras rather than standard EJAM indicator rnames.
 #' @keywords internal
 'ejscreen_schema_extra'

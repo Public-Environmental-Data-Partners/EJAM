@@ -494,7 +494,7 @@ collapse_keylist <- function(klist, encode=TRUE) {
 # ########################################################## #
 
 ##   linktext could also} be numbered:
-# linktext = paste0("EJSCREEN Map ", 1:NROW(sitepoints))
+# linktext = paste0("EJScreen Map ", 1:NROW(sitepoints))
 
 ########################################################### #
 

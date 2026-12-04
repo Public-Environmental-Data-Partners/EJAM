@@ -1,6 +1,6 @@
 #' @name map_headernames
 #' @docType data
-#' @title map_headernames provides metadata about all indicators in EJSCREEN / EJAM
+#' @title map_headernames provides metadata about all indicators in EJScreen / EJAM
 #'
 #' @details
 #'   This is an IMPORTANT TABLE and many functions rely on it.
@@ -10,7 +10,7 @@
 #'   - names as used in the R code ("rname"), which is the "canonical" name for each variable, and is used in the R code and in the EJAM API
 #'   - names as used in short labels of graphics
 #'   - names as used in table headers (long versions to provide full descriptions of the variables)
-#'   - names as used in EJSCREEN-specific files/code/app (`ejscreen_indicator`)
+#'   - names as used in EJScreen-specific files/code/app (`ejscreen_indicator`)
 #'   - row-type flags that indicate if a variable is in various categories or types
 #'   - main category of variable or "varlist" for purposes of grouping similar ones like those in names_e, names_d, or names_d_pctile
 #'   - info about rounding decimal places, significant digits, percentage format, etc.

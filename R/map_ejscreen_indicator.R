@@ -1,4 +1,4 @@
-#' Map one EJSCREEN indicator at blockgroup resolution
+#' Map one EJScreen indicator at blockgroup resolution
 #'
 #' @md
 #' @description Draw a Leaflet or ggplot choropleth for one county or state using raw
@@ -298,7 +298,7 @@ map_ejscreen_indicator <- function(indicator = "pctlowinc", countyfips = NULL,
   }
 }
 
-# Use ggplot instead of leaflet to map an EJSCREEN indicator
+# Use ggplot instead of leaflet to map an EJScreen indicator
 # color-coded by percentiles.
 # Both renderers use the same percentile bins, including exact cutoffs and
 # missing values. Retain the raw indicators in the ggplot object's sf data.

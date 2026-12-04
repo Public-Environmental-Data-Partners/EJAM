@@ -1,6 +1,6 @@
 # calc_bgej
 
-#' recalculate EJSCREEN EJ Indexes for all US blockgroups, as for an annual data update
+#' recalculate EJScreen EJ Indexes for all US blockgroups, as for an annual data update
 #'
 #' @param bgstats like [blockgroupstats], a new data.table with one row per blockgroup,
 #'  and columns that include c('bgid', 'bgfips', 'ST', 'pop'),

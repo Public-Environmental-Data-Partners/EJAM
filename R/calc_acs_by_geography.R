@@ -3,7 +3,7 @@
 #' Aggregate block-group ACS indicators up to tract, county, and state
 #'
 #' Part (c) of issue #395: roll block-group ACS demographic values up to tract,
-#' county, and state for the EJSCREEN web app's "additional demographics" (and
+#' county, and state for the EJScreen web app's "additional demographics" (and
 #' side-by-side) layers, using the same per-indicator aggregation rules as
 #' [doaggregate()].
 #'

@@ -2,7 +2,7 @@
 
 #' Download raw ACS tables for the blockgroup ACS pipeline
 #'
-#' @details This creates the raw ACS checkpoint for the annual EJSCREEN/EJAM
+#' @details This creates the raw ACS checkpoint for the annual EJScreen/EJAM
 #' data update pipeline. It downloads the Census Bureau ACS table-based summary
 #' file tables with `ACSdownload::get_acs_new()`. By default, the saved
 #' checkpoint uses a folder-plus-manifest layout: one file per ACS table in

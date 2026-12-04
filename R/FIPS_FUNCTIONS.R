@@ -1642,7 +1642,7 @@ fips_counties_from_countynamefull <- function(fullname, exact = TRUE) {
 ## fips2 MISC ####
 ################################################## #
 
-#' Get population counts (ACS EJSCREEN) by FIPS
+#' Get population counts (ACS EJScreen) by FIPS
 #' Utility to aggregate just population count for each FIPS Census unit
 #'
 #' @param fips vector of fips (can be state, county, tract, blockgroup, block).
@@ -1670,7 +1670,7 @@ fips2pop <- function(fips) {
 ################################################## #
 
 
-# helper function to get population counts (ACS EJSCREEN) by FIPS, for just 1 type of fips at a time
+# helper function to get population counts (ACS EJScreen) by FIPS, for just 1 type of fips at a time
 
 f2p = function(fips, onetype) {
 

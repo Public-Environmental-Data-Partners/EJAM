@@ -661,7 +661,7 @@ app_ui <- function(request) {
                                             tabPanel(id = "plot_average",
                                                      title = 'Plot Average Scores',
                                                      h4('About this Chart'),
-                                                     helpText('These charts show how each residential population group and environmental stressor, in the analyzed locations, compares to its US average. A Summary/ EJ Index combines an environmental indicator with the Demog. Index (The Summary Index is what EJSCREEN called an EJ Index).'),
+                                                     helpText('These charts show how each residential population group and environmental stressor, in the analyzed locations, compares to its US average. A Summary/ EJ Index combines an environmental indicator with the Demog. Index (The Summary Index is what EJScreen called an EJ Index).'),
 
                                                      wellPanel(
                                                        style = 'width: 100%;',
@@ -953,7 +953,7 @@ app_ui <- function(request) {
                                                       placeholder =  as.vector(metadata_mapping$blockgroupstats[['acs_version']])),
                                             ## input:
                                             textInput(inputId = 'ejscreen_version',
-                                                      label = 'Version of EJSCREEN',
+                                                      label = 'Version of EJScreen',
                                                       placeholder =  as.vector(metadata_mapping$blockgroupstats[['ejam_package_version']]))
                                           ),
                                           ############################ #
@@ -1255,7 +1255,7 @@ app_ui <- function(request) {
 
                  shiny::selectInput(inputId = 'subgroups_type',
                                     #    "nh" for non-hispanic race subgroups as in Non-Hispanic White Alone, nhwa and others in names_d_subgroups_nh;
-                                    #    "alone" for EJSCREEN v2.2 style race subgroups as in    White Alone, wa and others in names_d_subgroups_alone;
+                                    #    "alone" for EJScreen v2.2 style race subgroups as in    White Alone, wa and others in names_d_subgroups_alone;
                                     #    "both" for both versions.
                                     label = "Which definition of Residential Populations subgroups to include?",
                                     choices = list(NonHispanicAlone = 'nh', Alone = 'alone', Both = 'both'),
