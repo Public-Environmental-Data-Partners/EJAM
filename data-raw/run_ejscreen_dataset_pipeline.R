@@ -84,7 +84,7 @@
 #   EJAM_INCLUDE_EJSCREEN_EXPORT_STATEPCT: TRUE to create
 #      ejscreen_export_statepct.csv, an EPA StatePct-style export where state
 #      raw scores and state percentiles are written into the ordinary EPA field
-#      names, matching files like EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv.
+#      names, matching files like "EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv".
 #   EJAM_INCLUDE_EJSCREEN_PCTILE_LOOKUP_EXPORTS: TRUE to create
 #      ejscreen_us_pctile_lookup.csv and ejscreen_state_pctile_lookup.csv,
 #      EJScreen-style lookup tables corresponding to usastats/statestats and
@@ -102,10 +102,10 @@
 #   EJAM_PRIOR_PIPELINE_DIR: optional explicit prior version folder/S3 prefix. If unset, constructed from EJAM_PIPELINE_ROOT and EJAM_PRIOR_PIPELINE_YR.
 #   EJAM_PRIOR_PACKAGE_REF: optional explicit Git ref/tag/SHA holding a prior package blockgroupstats.rda, such as development or v2.32.8.001.
 #   EJAM_PRIOR_PACKAGE_PATH: optional path within EJAM_PRIOR_PACKAGE_REF. Defaults to data/blockgroupstats.rda.
-#   EJAM_EJSCREEN_EXPORT_REFERENCE_PATH: optional EPA-style EJScreen export CSV to compare with the ejscreen_export stage. For yr 2022, the default is the S3 copy of EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv, which is based on ACS 2018-2022.
+#   EJAM_EJSCREEN_EXPORT_REFERENCE_PATH: optional EPA-style EJScreen export CSV to compare with the ejscreen_export stage. For yr 2022, the default is the S3 copy of "EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv", which is based on ACS 2018-2022.
 #   EJAM_EJSCREEN_EXPORT_STATEPCT_REFERENCE_PATH: optional EPA-style StatePct
 #      export CSV to compare with ejscreen_export_statepct. For yr 2022, the
-#      default is the S3 copy of EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv.
+#      default is the S3 copy of "EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv".
 #   EJAM_VALIDATE_EJSCREEN_EXPORT_REFERENCE: TRUE to create prior_validation_ejscreen_export_vs_epa_2024_acs2022* reports when a reference path is available.
 #   EJAM_VALIDATE_VS_PRIOR_WALDO: TRUE to include optional waldo::compare() output in prior validation detail files.
 
