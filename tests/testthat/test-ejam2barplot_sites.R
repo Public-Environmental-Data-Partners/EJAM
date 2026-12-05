@@ -77,6 +77,12 @@ test_that("site ggplots use the indicator's reference, units, and original row l
   expect_equal(p$labels$x, "Station")
   expect_equal(p$labels$y, "Score")
   expect_null(p$scales$get_scales("fill"))
+
+  # A separate ranking vector selects the bars and their matching labels.
+  p <- ejam2barplot_sites(out, "custom", sortby = c(20, 60, 40, 50, 30, 10),
+                         names.arg = labels, topn = 3)
+  expect_equal(p$data$value, sites$custom[c(2, 4, 3)])
+  expect_equal(unname(p$scales$get_scales("x")$labels), labels[c(2, 4, 3)])
   expect_error(plot_barplot_sites(sites[5:6, ], "state.pctile.traffic.score", style = "ggplot"),
                "No plottable sites")
 })
