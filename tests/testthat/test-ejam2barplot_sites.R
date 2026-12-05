@@ -12,57 +12,30 @@ test_that("both site plotting functions default to ggplot and support base graph
   expect_error(ejam2barplot_sites(out, "pop", cex.names = 0.5), "style = 'base'")
 })
 
-test_that("plot_barplot_sitegroups works", {
-  
-  suppressWarnings({
-    suppressMessages({
-      junk <- capture_output({
-        
-        out <- ejamit_compare_types_of_places(
-          testpoints_10[1:4, ],
-          typeofsite = c("A", "B", "B", "C")
-        )
-        
-      })
-    })
-  })
-  
-  expect_no_error({
-    x = plot_barplot_sitegroups(out$results_bytype, names_d[1], topn = 3)
-    x
-    # ejam2barplot_sitegroups(out, "sitecount_unique", topn = 3, sortby = F)
-    # ejam2barplot_sitegroups(out, "pop", topn = 3, sortby = F)
-  })
-  expect_true('matrix' %in% class(x))
-})
+test_that("grouped plots default to ggplot and support base graphics", {
+  suppressMessages(capture_output({
+    out <- ejamit_compare_types_of_places(testpoints_10[1:4, ],
+                                          typeofsite = c("A", "B", "B", "C"))
+  }))
+  groups <- out$results_bytype
+  p <- plot_barplot_sitegroups(groups, "sitecount_unique", names.arg = out$types)
+  q <- ejam2barplot_sitegroups(out, "sitecount_unique")
+  for (plot in list(p, q)) {
+    expect_s3_class(plot, "ggplot")
+    expect_equal(ggplot2::ggplot_build(plot)$data[[1]]$y, c(2, 1, 1))
+    expect_identical(as.character(plot$data$name), c("B", "A", "C"))
+  }
 
-########################################################### #
+  ratio <- ejam2barplot_sitegroups(out, names_these_ratio_to_avg[1])
+  expect_equal(ggplot2::ggplot_build(ratio)$data[[2]]$yintercept, 1)
 
-test_that("ejam2barplot_sitegroups works", {
-  
-  suppressWarnings({
-    suppressMessages({
-      junk <- capture_output({
-        
-        out <- ejamit_compare_types_of_places(
-          testpoints_10[1:4, ],
-          typeofsite = c("A", "B", "B", "C")
-        )
-        
-      })
-    })
-  })
-  
-  expect_no_error( {
-    ejam2barplot_sitegroups(out, names_these_ratio_to_avg[1], topn = 3)
-    ejam2barplot_sitegroups(out, "sitecount_unique", topn = 3, sortby = F)
-    x = ejam2barplot_sitegroups(out, "pop", topn = 3, sortby = F)
-    x
-  })
-  expect_true('matrix' %in% class(x))
-  
+  expect_true(is.matrix(plot_barplot_sitegroups(groups, "pop", style = "base")))
+  midpoints <- ejam2barplot_sitegroups(out, "sitecount_unique", style = "base",
+                                      cex.names = 0.5, ylim = c(0, 3))
+  expect_true(is.matrix(midpoints))
+  expect_length(midpoints, 3)
+  expect_no_error(graphics::abline(h = 1))
 })
-########################################################### #
 
 test_that("the sites ggplot keeps ranked values and site labels together", {
   out <- testoutput_ejamit_100pts_1miles

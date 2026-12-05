@@ -1,6 +1,6 @@
 # EJAM (development version)
 
-- `ejam2barplot_sites()` and `plot_barplot_sites()` now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
+- `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
 
 # EJAM 4.2024.1 (December 2026)
 

@@ -14,7 +14,7 @@ plot_barplot_sitegroups(
   sortby = NULL,
   topn = 10,
   ...,
-  style = "base"
+  style = c("ggplot", "base")
 )
 }
 \arguments{
@@ -40,10 +40,16 @@ by default -- only shows top n groups.}
 
 \item{...}{Arguments passed to \code{\link[=plot_barplot_sites]{plot_barplot_sites()}}.}
 
-\item{style}{Plot style passed to \code{\link[=plot_barplot_sites]{plot_barplot_sites()}}. Groups default to base graphics.}
+\item{style}{\code{"ggplot"} (default) returns a
+ggplot with the styling used by \code{\link[=ejam2barplot]{ejam2barplot()}}. US and state ratios
+use the configured ratio colors and a reference line at one. Percentiles
+use the configured percentile colors. Other numeric columns use one fill.
+The ggplot ranks finite values (percentiles must also be in 0 to 100).
+Use \code{style = "base"} for base graphics arguments or bar midpoints.}
 }
 \value{
-Bar midpoints by default, or a ggplot with \code{style = "ggplot"}.
+A ggplot object by default. With \code{style = "base"}, the bar midpoints
+from \code{\link[graphics:barplot]{graphics::barplot()}}.
 }
 \description{
 barplot comparing groups of sites on 1 indicator, based on table of grouped site data

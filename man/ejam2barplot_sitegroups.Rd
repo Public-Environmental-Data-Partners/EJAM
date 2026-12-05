@@ -14,7 +14,8 @@ ejam2barplot_sitegroups(
   ylab = NULL,
   sortby = NULL,
   topn = 10,
-  ...
+  ...,
+  style = c("ggplot", "base")
 )
 }
 \arguments{
@@ -38,9 +39,17 @@ that provides the sort order}
 by default -- only shows top n groups.}
 
 \item{...}{Arguments passed to \code{\link[=plot_barplot_sitegroups]{plot_barplot_sitegroups()}}.}
+
+\item{style}{\code{"ggplot"} (default) returns a
+ggplot with the styling used by \code{\link[=ejam2barplot]{ejam2barplot()}}. US and state ratios
+use the configured ratio colors and a reference line at one. Percentiles
+use the configured percentile colors. Other numeric columns use one fill.
+The ggplot ranks finite values (percentiles must also be in 0 to 100).
+Use \code{style = "base"} for base graphics arguments or bar midpoints.}
 }
 \value{
-Bar midpoints by default, or a ggplot with \code{style = "ggplot"}.
+A ggplot object by default. With \code{style = "base"}, the bar midpoints
+from \code{\link[graphics:barplot]{graphics::barplot()}}.
 }
 \description{
 Barplot comparing groups of sites on 1 indicator, for output of ejamit_compare_types_of_places()

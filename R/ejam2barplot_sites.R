@@ -85,30 +85,29 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
 #' @param topn optional, show only the top n groups (site types) -- Does not show all
 #'   by default -- only shows top n groups.
 #' @param ... Arguments passed to [plot_barplot_sites()].
-#' @param style Plot style passed to [plot_barplot_sites()]. Groups default to base graphics.
+#' @inheritParams ejam2barplot_sites
 #' @seealso [ejam2barplot_sitegroups()]
 #'
 #' @inherit ejam2barplot_sitegroups examples
 #'
-#' @return Bar midpoints by default, or a ggplot with `style = "ggplot"`.
+#' @inherit ejam2barplot_sites return
 #'
 #' @export
 #'
 plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", names.arg = NULL,
                                    main = "Sites by Type", xlab = "Groups or Types of Sites", ylab = NULL,
-                                   sortby = NULL, topn = 10, ..., style = "base") {
+                                   sortby = NULL, topn = 10, ..., style = c("ggplot", "base")) {
   if (missing(results_bytype) || !is.data.frame(results_bytype)) {
     stop("results_bytype table required, such as from ejamit_compare_types_of_places()$results_bytype")
   }
   if (!(varname %in% colnames(results_bytype))) {
     stop("varname must be in colnames(results_bytype)")
   }
-  if (is.null(ylab) || missing(ylab)) {ylab <- fixcolnames(varname, "r", "shortlabel")}
   if (is.null(names.arg) || missing(names.arg)) {names.arg <- results_bytype$types}
 
   plot_barplot_sites(results_bysite = results_bytype, varname = varname, names.arg = names.arg,
                      main = main, xlab = xlab, ylab = ylab,
-                     sortby = sortby, topn = topn, ..., style = style)
+                     sortby = sortby, topn = topn, ..., style = match.arg(style))
 }
 ################################################################# #
 
@@ -213,6 +212,7 @@ ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NUL
 #'   that provides the sort order
 #' @param topn optional, show only the top n groups (site types) -- Does not show all
 #'   by default -- only shows top n groups.
+#' @inheritParams plot_barplot_sitegroups
 #' @param ... Arguments passed to [plot_barplot_sitegroups()].
 #' @seealso [plot_barplot_sitegroups()]
 #' @details see [ejamit_compare_types_of_places()] for more examples
@@ -223,13 +223,13 @@ ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NUL
 #'
 #'  ejam2barplot_sitegroups(out, "sitecount_unique", topn = 3, sortby = FALSE)
 #'
-#' @return Bar midpoints by default, or a ggplot with `style = "ggplot"`.
+#' @inherit ejam2barplot_sites return
 #'
 #' @export
 #'
 ejam2barplot_sitegroups <- function(ejamitout, varname = "pctlowinc", names.arg = NULL,
                                     main = "Sites by Type", xlab = "Groups or Types of Sites", ylab = NULL,
-                                    sortby = NULL, topn = 10, ...) {
+                                    sortby = NULL, topn = 10, ..., style = c("ggplot", "base")) {
 
   if (!("results_bytype" %in% names(ejamitout))) {
     stop("ejamitout must be a list such as from ejamit_compare_types_of_places(), with one element of the list being a table named results_bytype")
@@ -241,7 +241,7 @@ ejam2barplot_sitegroups <- function(ejamitout, varname = "pctlowinc", names.arg 
     names.arg = names.arg,
     main = main, xlab = xlab, ylab = ylab,
     sortby = sortby, topn = topn,
-    ...
+    ..., style = match.arg(style)
   )
 }
 ################################################################# #
