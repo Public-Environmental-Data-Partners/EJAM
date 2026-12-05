@@ -1,40 +1,16 @@
+test_that("both site plotting functions default to ggplot and support base graphics", {
+  out <- testoutput_ejamit_10pts_1miles
+  sites <- out$results_bysite
+  expect_s3_class(ejam2barplot_sites(out, "pop"), "ggplot")
+  expect_s3_class(plot_barplot_sites(sites, "pop"), "ggplot")
 
-test_that("ejam2barplot_sites works", {
-  
-  out <- copy(testoutput_ejamit_10pts_1miles)
-  sites <- copy(out$results_bysite)
-  topsites <- tail(sites[order(sites$pop), ], 3)
-
-  expect_no_error({
-    ejam2barplot_sites(out, "pop")
-  })
-  expect_no_error({
-    ejam2barplot_sites(out, "pop", main = "TEST", xlab = "OTHER", ylab = "YLAB", topn = 17, sortby = FALSE, 
-                       col = "red", cex.names = 0.5)
-  })
-  expect_no_error({
-    x = ejam2barplot_sites(out, "pcthisp", sortby = -1 * out$results_bysite$ejam_uniq_id)
-    x
-  })
-  expect_true('matrix' %in% class(x))
+  midpoints <- ejam2barplot_sites(out, "pop", topn = 17, sortby = FALSE,
+                                  col = "red", cex.names = 0.5, style = "base")
+  expect_true(is.matrix(midpoints))
+  expect_equal(length(midpoints), nrow(sites))
+  expect_true(is.matrix(plot_barplot_sites(sites, "pop", style = "base")))
+  expect_error(ejam2barplot_sites(out, "pop", cex.names = 0.5), "style = 'base'")
 })
-########################################################### #
-
-test_that("plot_barplot_sites works", {
-  
-  out <- copy(testoutput_ejamit_10pts_1miles)
-  sites <- copy(out$results_bysite)
-  topsites <- tail(sites[order(sites$pop), ], 3)
-  
-  expect_no_error({
-    x = plot_barplot_sites(topsites, "pop")
-    x
-  })
-  expect_true('matrix' %in% class(x))
-}) 
-########################################################### #
-########################################################### # 
-
 
 test_that("plot_barplot_sitegroups works", {
   
@@ -92,7 +68,7 @@ test_that("the sites ggplot keeps ranked values and site labels together", {
   out <- testoutput_ejamit_100pts_1miles
   values <- out$results_bysite$ratio.to.avg.traffic.score
   rows <- head(order(values, decreasing = TRUE, na.last = NA), 30)
-  p <- ejam2barplot_sites(out, "ratio.to.avg.traffic.score", topn = 30, style = "ggplot")
+  p <- ejam2barplot_sites(out, "ratio.to.avg.traffic.score", topn = 30)
   built <- ggplot2::ggplot_build(p)
   expect_equal(p$data$value, values[rows])
   expect_identical(as.character(p$data$name), as.character(out$results_bysite$ejam_uniq_id[rows]))
@@ -109,14 +85,14 @@ test_that("site ggplots use the indicator's reference, units, and original row l
   out <- list(results_bysite = sites)
   labels <- c("Same", "B", "Same", "D", "E", "F")
   p <- ejam2barplot_sites(out, "ratio.to.state.avg.traffic.score", names.arg = labels,
-                         main = "Traffic", sortby = FALSE, topn = 10, style = "ggplot")
+                         main = "Traffic", sortby = FALSE, topn = 10)
   expect_equal(p$data$value, c(1, 1.05, 2, 3))
   expect_equal(nlevels(p$data$name), 4L)
   expect_equal(unname(p$scales$get_scales("x")$labels), labels[1:4])
   expect_identical(p$scales$get_scales("fill")$name, "Ratio vs State Average")
   expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("gray", "yellow", "orange", "red"))
 
-  p <- ejam2barplot_sites(out, "state.pctile.traffic.score", style = "ggplot")
+  p <- ejam2barplot_sites(out, "state.pctile.traffic.score")
   expect_equal(p$data$value, c(100, 90, 80, 79.9))
   expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("red", "orange", "yellow", "gray"))
   expect_identical(p$scales$get_scales("fill")$name, "State percentile")

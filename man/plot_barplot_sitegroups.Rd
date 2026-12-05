@@ -13,7 +13,8 @@ plot_barplot_sitegroups(
   ylab = NULL,
   sortby = NULL,
   topn = 10,
-  ...
+  ...,
+  style = "base"
 )
 }
 \arguments{
@@ -37,10 +38,12 @@ that provides the sort order}
 \item{topn}{optional, show only the top n groups (site types) -- Does not show all
 by default -- only shows top n groups.}
 
-\item{...}{passed to graphics::barplot()}
+\item{...}{Arguments passed to \code{\link[=plot_barplot_sites]{plot_barplot_sites()}}.}
+
+\item{style}{Plot style passed to \code{\link[=plot_barplot_sites]{plot_barplot_sites()}}. Groups default to base graphics.}
 }
 \value{
-same as \code{\link[graphics:barplot]{graphics::barplot()}}
+Bar midpoints by default, or a ggplot with \code{style = "ggplot"}.
 }
 \description{
 barplot comparing groups of sites on 1 indicator, based on table of grouped site data

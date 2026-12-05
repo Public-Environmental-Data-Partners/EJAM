@@ -241,7 +241,6 @@ add_barplot_bins <- function(p, vartype, colorfills) {
     limits <- c(0, 100)
   }
 
-  p$data$color <- factor(unname(fills), levels = rev(unique(colorfills)))
   p$data$bin <- factor(names(fills), levels = rev(bin_ids))
   p <- p + ggplot2::geom_col(ggplot2::aes(fill = .data$bin), show.legend = TRUE) +
     ggplot2::scale_fill_manual(values = palette, labels = stats::setNames(legend_labels, bin_ids),

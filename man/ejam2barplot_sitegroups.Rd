@@ -37,10 +37,10 @@ that provides the sort order}
 \item{topn}{optional, show only the top n groups (site types) -- Does not show all
 by default -- only shows top n groups.}
 
-\item{...}{passed to graphics::barplot()}
+\item{...}{Arguments passed to \code{\link[=plot_barplot_sitegroups]{plot_barplot_sitegroups()}}.}
 }
 \value{
-same as \code{\link[graphics:barplot]{graphics::barplot()}}
+Bar midpoints by default, or a ggplot with \code{style = "ggplot"}.
 }
 \description{
 Barplot comparing groups of sites on 1 indicator, for output of ejamit_compare_types_of_places()

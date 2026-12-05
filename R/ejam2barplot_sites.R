@@ -24,7 +24,7 @@
 #'
 plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg = NULL,
                                main = "Comparison of Sites", xlab = "Sites", ylab = NULL,
-                               sortby = NULL, topn = 5, ..., style = c("base", "ggplot")) {
+                               sortby = NULL, topn = 5, ..., style = c("ggplot", "base")) {
 
   if (missing(results_bysite) || !is.data.frame(results_bysite)) {
     stop("results_bysite table required, such as from ejamit()$results_bysite")
@@ -34,7 +34,7 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
     stop("varname must name one column in results_bysite")
   }
   value <- results_bysite[[varname]]
-  metadata <- if (exists("map_headernames")) map_headernames else EJAM::map_headernames
+  metadata <- EJAM::map_headernames
   if (is.null(ylab)) ylab <- fixcolnames(varname, "r", "shortlabel", metadata)
   if (is.null(names.arg)) names.arg <- results_bysite$ejam_uniq_id
   if (is.null(sortby)) sortby <- value
@@ -50,7 +50,7 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
     if (!is.numeric(value)) stop("ggplot bar heights must be numeric")
     if (is.null(names.arg)) names.arg <- seq_along(value)
     if (length(names.arg) != length(value)) stop("names.arg must have one label per site")
-    vartype <- metadata$vartype[match(varname, metadata$rname)]
+    vartype <- fixcolnames(varname, "r", "vartype", metadata)
     eligible <- is.finite(value)
     if (vartype %in% c("uspctile", "statepctile")) {
       eligible <- eligible & value >= 0 & value <= 100
@@ -84,18 +84,19 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
 #'   that provides the sort order
 #' @param topn optional, show only the top n groups (site types) -- Does not show all
 #'   by default -- only shows top n groups.
-#' @param ... passed to graphics::barplot()
+#' @param ... Arguments passed to [plot_barplot_sites()].
+#' @param style Plot style passed to [plot_barplot_sites()]. Groups default to base graphics.
 #' @seealso [ejam2barplot_sitegroups()]
 #'
 #' @inherit ejam2barplot_sitegroups examples
 #'
-#' @return same as [graphics::barplot()]
+#' @return Bar midpoints by default, or a ggplot with `style = "ggplot"`.
 #'
 #' @export
 #'
 plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", names.arg = NULL,
                                    main = "Sites by Type", xlab = "Groups or Types of Sites", ylab = NULL,
-                                   sortby = NULL, topn = 10, ...) {
+                                   sortby = NULL, topn = 10, ..., style = "base") {
   if (missing(results_bytype) || !is.data.frame(results_bytype)) {
     stop("results_bytype table required, such as from ejamit_compare_types_of_places()$results_bytype")
   }
@@ -107,7 +108,7 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 
   plot_barplot_sites(results_bysite = results_bytype, varname = varname, names.arg = names.arg,
                      main = main, xlab = xlab, ylab = ylab,
-                     sortby = sortby, topn = topn, ...)
+                     sortby = sortby, topn = topn, ..., style = style)
 }
 ################################################################# #
 
@@ -127,42 +128,43 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 #'   that provides the sort order
 #' @param topn optional, show only the top n sites -- Does not show all sites
 #'   by default -- only shows top n sites.
-#' @param style `"base"` (default) draws a base R barplot. `"ggplot"` returns a
+#' @param style `"ggplot"` (default) returns a
 #'   ggplot with the styling used by [ejam2barplot()]. US and state ratios
 #'   use the configured ratio colors and a reference line at one. Percentiles
 #'   use the configured percentile colors. Other numeric columns use one fill.
 #'   The ggplot ranks finite values (percentiles must also be in 0 to 100).
+#'   Use `style = "base"` for base graphics arguments or bar midpoints.
 #' @param ... Arguments passed to [graphics::barplot()] with `style = "base"`.
 #'   Customize the ggplot by adding ggplot2 layers to the returned object.
 #'
-#' @return With `style = "base"`, the bar midpoints from [graphics::barplot()].
-#'   With `style = "ggplot"`, a ggplot object.
+#' @return A ggplot object by default. With `style = "base"`, the bar midpoints
+#'   from [graphics::barplot()].
 #' @seealso [plot_barplot_sites()]
 #' @examples
 #' out <- testoutput_ejamit_100pts_1miles
 #'
 #' # Rank by ratio to average. A traffic ratio of 2 means twice the US average.
-#' ejam2barplot_sites(out, "ratio.to.avg.traffic.score", topn = 30, style = "ggplot")
+#' ejam2barplot_sites(out, "ratio.to.avg.traffic.score", topn = 30)
 #'
 #' # Rank by percentile, using the US or the state as the reference.
-#' ejam2barplot_sites(out, "pctile.traffic.score", topn = 30, style = "ggplot")
-#' ejam2barplot_sites(out, "state.pctile.traffic.score", topn = 30, style = "ggplot")
+#' ejam2barplot_sites(out, "pctile.traffic.score", topn = 30)
+#' ejam2barplot_sites(out, "state.pctile.traffic.score", topn = 30)
 #'
 #' # Rank by the percentage of nearby residents with low income.
 #' # pctlowinc is stored as a fraction. Format the axis so 0.35 reads as 35%.
-#' ejam2barplot_sites(out, "pctlowinc", topn = 30, style = "ggplot",
+#' ejam2barplot_sites(out, "pctlowinc", topn = 30,
 #'                    ylab = "Residents with low income (%)") +
 #'   ggplot2::scale_y_continuous(labels = scales::label_percent())
 #'
 #' # Rank by the traffic score in its original units.
-#' ejam2barplot_sites(out, "traffic.score", topn = 30, style = "ggplot")
+#' ejam2barplot_sites(out, "traffic.score", topn = 30)
 #'
 #' # Quickly compare top few sites by population count nearby
 #' out <- data.table::copy(testoutput_ejamit_10pts_1miles)
 #' ejam2barplot_sites(out, "pop")
 #'
-#' # Show all 10,
-#' ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8)
+#' # Use base graphics to set the site label size.
+#' ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8, style = "base")
 #'
 #' # Sort by site id
 #' ejam2barplot_sites(out, "blockcount_near_site", topn = 10,
@@ -174,14 +176,14 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 #' plot_barplot_sites(sites, "log_traffic", ylab = "Traffic Score (log10 scale)", topn = 10)
 #'
 #' # On a large monitor, 100 sites with legible labels if the window is wide enough
-#' ejam2barplot_sites(testoutput_ejamit_100pts_1miles, topn = 100, cex.names = 0.4)
+#' ejam2barplot_sites(testoutput_ejamit_100pts_1miles, topn = 100, cex.names = 0.4, style = "base")
 #'
 #' @export
 #'
 ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NULL,
                                main = "Comparison of Sites", xlab = "Sites", ylab = NULL,
                                sortby = NULL, topn = 5,
-                               ..., style = c("base", "ggplot")) {
+                               ..., style = c("ggplot", "base")) {
 
   if (!("results_bysite" %in% names(ejamitout))) {
     stop("ejamitout must be a list such as from ejamit(), with one element of the list being a table named results_bysite")
@@ -211,7 +213,7 @@ ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NUL
 #'   that provides the sort order
 #' @param topn optional, show only the top n groups (site types) -- Does not show all
 #'   by default -- only shows top n groups.
-#' @param ... passed to graphics::barplot()
+#' @param ... Arguments passed to [plot_barplot_sitegroups()].
 #' @seealso [plot_barplot_sitegroups()]
 #' @details see [ejamit_compare_types_of_places()] for more examples
 #' @examples
@@ -221,7 +223,7 @@ ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NUL
 #'
 #'  ejam2barplot_sitegroups(out, "sitecount_unique", topn = 3, sortby = FALSE)
 #'
-#' @return same as [graphics::barplot()]
+#' @return Bar midpoints by default, or a ggplot with `style = "ggplot"`.
 #'
 #' @export
 #'
