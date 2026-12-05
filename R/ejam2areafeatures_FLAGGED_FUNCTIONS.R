@@ -95,11 +95,17 @@ ejam2barplot_areafeatures <- function(ejamitout,
   }
 
   ratios <- flagged_areas_ratios_from_ejam(ejamitout, ratiocolname = ratiocolname)
+  if (is.null(shortlabels)) {
+    # shorter default labels, so the many long labels fit under the bars
+    shortlabels <- gsub("Overlapping with", "Overlap", names(ratios))
+  }
   # pass vs explicitly so the legend basis does not depend on the wording of a custom main title
   plot_barplot_ratios(ratios, main = main, ylab = ylab,
                       shortlabels = shortlabels,
                       caption = "",
-                      vs = vs)
+                      vs = vs) +
+    # smaller x axis labels than the shared default, since these labels are long
+    ggplot2::theme(axis.text.x = ggplot2::element_text(size = 9, angle = 45, hjust = 1, vjust = 1))
 }
 ######################################################### # ######################################################### #
 ######################################################### # ######################################################### #

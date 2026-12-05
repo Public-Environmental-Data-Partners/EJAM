@@ -61,6 +61,14 @@ in more detail than the web app can provide.
     have a list of places to analyze), as shown in the [Basics - Quick Start
 Guide](basics.html)
 
+# Advanced Tools
+
+-   **Comparing results by distance** -- see the article on
+    [how results vary by distance](distances.html)
+
+-   **Comparing categories of sites** -- see the section below on
+    [COMPARING CATEGORIES OF SITES](#comparing-categories-of-sites)
+
 # Tools for Exploring Results
 
 For a standard analysis, the basic tools like `ejam2report()`, `ejam2excel()`,
@@ -613,7 +621,24 @@ See also
 
 -  [functions for seeing tables of results](`r paste0(docs_reponame_url, "/reference/index.html#tables")`)
 
-### Color-coded maps
+### The key indicators (e.g., which group is most over-represented?)
+
+See examples above using `ejam2report()` but also you can check some key findings
+like this:
+
+```{r count_sites_with_n_high, eval=TRUE, echo = TRUE}
+out <- testoutput_ejamit_1000pts_1miles 
+bysite <- out$results_bysite
+bysite <- setDF(copy(bysite))
+ratio_benchmarks <- c(1.01, 1.50, 2, 3, 5, 10)
+ratiodata <- bysite[, names_d_ratio_to_state_avg]
+
+findings <- count_sites_with_n_high_scores(ratiodata, quiet = TRUE)  # long output to console !
+
+tail(findings$text[findings$text != ""], 1) # the most extreme finding!
+```
+
+### Color-coded maps highlighting key sites
 
 Pass a percentile column name to `ejam2map()` to color sites gray, yellow, orange,
 and red at the 80th, 90th, and 95th percentile cutoffs.
@@ -633,24 +658,7 @@ The ratio colors are gray below 1.05 times the average, yellow from 1.05 to belo
 use `EJAM:::pctile2color()` or `EJAM:::pctile2colorhex()` on a percentile column.
 These color helpers are internal functions, hence the `:::` notation.
 
-### The most striking findings (e.g., which group is most over-represented?)
-
-See examples above using `ejam2report()` but also you can check some key findings
-like this:
-
-```{r count_sites_with_n_high, eval=TRUE, echo = TRUE}
-out <- testoutput_ejamit_1000pts_1miles 
-bysite <- out$results_bysite
-bysite <- setDF(copy(bysite))
-ratio_benchmarks <- c(1.01, 1.50, 2, 3, 5, 10)
-ratiodata <- bysite[, names_d_ratio_to_state_avg]
-
-findings <- count_sites_with_n_high_scores(ratiodata, quiet = TRUE)  # long output to console !
-
-tail(findings$text[findings$text != ""], 1) # the most extreme finding!
-```
-
-### The key facilities (e.g., which has the max of -- or has multiple elevated -- Summary Indexes?)
+### The key sites (e.g., which facility has the max of -- or has multiple elevated -- Summary Indexes?)
 
 ```{r topsites}
 out2 <- ejamit(
@@ -663,18 +671,6 @@ head(x, 3)
 cat("\n")
 x <- x[order(x[,2], decreasing = T), ]
 head(x, 3)
-```
-
-### More summary findings
-
-```{r count_sites_etc_more, eval = TRUE, echo = TRUE}
-dimnames(findings)
-findings$text[2]
-head(findings$stats[ , , 1], 15)
-head(findings$stats[ , 1, ], 21)
-x = findings$stats[ , 1, ] 
-x[x[, "cum_pct"] >= 50 & x[, "cum_pct"] <= 80, ]
-findings$stats[ 1, , ]
 ```
 
 ## Local features and special areas – schools, hospitals, nonattainment areas, etc.
@@ -763,6 +759,18 @@ head(
 #   , 12)
 ```
 
+### More summary findings
+
+```{r count_sites_etc_more, eval = TRUE, echo = TRUE}
+dimnames(findings)
+findings$text[2]
+head(findings$stats[ , , 1], 15)
+head(findings$stats[ , 1, ], 21)
+x = findings$stats[ , 1, ] 
+x[x[, "cum_pct"] >= 50 & x[, "cum_pct"] <= 80, ]
+findings$stats[ 1, , ]
+```
+
 ## Just one site, all the indicators
 
 ```{r ejam2table_tall_1}
@@ -806,11 +814,9 @@ statestats_query("MD", varnames = names_e)
 statestats_means(ST = c("MD", "VA"), varnames = names_e[1:3])
 ```
 
-# VISUALIZATION OF FINDINGS (PLOTS) {#visualization-of-findings-plots}
+## VISUALIZATION OF FINDINGS (PLOTS) {#visualization-of-findings-plots}
 
 See examples below, and the [list of plot-related functions](`r paste0(docs_reponame_url, "/reference/index.html#plots-mean-of-each-indicator-comparing-populations-groups-comparing-environmental-factors-etc-")`).
-
-## Indicators
 
 ### Barplot showing which indicator is most elevated overall
 
@@ -822,6 +828,22 @@ ejam2barplot(out,
              varnames = c(names_d_ratio_to_state_avg, names_d_subgroups_ratio_to_state_avg),
              main = "Residential population group percentages at Selected Sites Compared to State Averages")
 ```
+
+### Compare sites on one indicator in a barplot
+
+`ejam2barplot_sites()` draws one bar per site. Here are the 10 sites with the
+highest US traffic percentiles among 100 analyzed locations. Sites with equal bar heights share a percentile.
+
+```{r barplot-sites-traffic-percentile, eval=TRUE, fig.width=8.6, fig.alt="One bar per site, ordered from highest to lowest US traffic percentile."}
+ejam2barplot_sites(testoutput_ejamit_100pts_1miles, "pctile.traffic.score",
+                   topn = 10, xlab = "Site ID",
+                   ylab = "US percentile", main = "Highest US traffic percentiles")
+```
+
+Use `"ratio.to.avg.traffic.score"` to rank by ratio to the US average,
+`"pctlowinc"` to rank by the percentage of residents with low income, or
+`"traffic.score"` to rank by the raw traffic score.
+[See the examples in the function reference.](`r paste0(docs_reponame_url, "/reference/ejam2barplot_sites.html")`)
 
 ### Histogram of indicators distribution over all people across all sites
 
@@ -839,3 +861,80 @@ hist(out$results_bysite$pctile.traffic.score, 10, xlab = "Local traffic scores (
      vs flat line = USA overall")
 abline(h = nrow(out$results_bysite)/10)
 ```
+
+# COMPARING CATEGORIES OF SITES {#comparing-categories-of-sites}
+
+## Compare groups of sites (advanced)
+
+`ejamit_compare_types_of_places()` analyzes groups of sites. You provide a
+table of locations that has a column putting each site into a category. The
+categories can be whatever groups you want to compare, such as States,
+industries, or any other characteristic of the sites. The function runs
+`ejamit()` on each group separately, so each group gets its own overall results.
+`ejam2barplot_sitegroups()` then draws one bar per group for one indicator.
+
+### Groups of facilities by industry
+
+This example compares facilities in three industries, defined by NAICS code.
+
+```{r sitegroups-industry-sites, eval=TRUE, message=FALSE, warning=FALSE}
+industries <- c("Pulp mills" = 322110, "Aluminum" = 331313, "Nonferrous smelting" = 331410)
+
+# Get the facilities in each industry, and note the industry of each facility
+pts <- do.call(rbind, lapply(names(industries), function(industry) {
+  data.frame(latlon_from_naics(industries[[industry]])[, c("lat", "lon")], industry = industry)
+}))
+
+# Number of facilities in each industry
+table(pts$industry)
+```
+
+```{r sitegroups-industry-analysis, eval=TRUE, message=FALSE, warning=FALSE, results='hide'}
+out_byindustry <- ejamit_compare_types_of_places(pts, typeofsite = pts$industry, radius = 1)
+```
+
+The output is like the output of `ejamit()`, but the table `results_bytype` has
+one row per group, with the same indicators that `ejamit()` reports for each
+site. This plot shows the percentage of residents with low income within 1 mile
+of the facilities in each industry, as a ratio to the average in the States
+where those residents live.
+
+```{r barplot-sitegroups-industry, eval=TRUE, fig.width=8.6, fig.alt="One bar per industry, ordered from highest to lowest ratio of percent low income near the facilities to the State average, with a line at a ratio of 1."}
+ejam2barplot_sitegroups(out_byindustry, "ratio.to.state.avg.pctlowinc",
+                        xlab = "Industry", ylab = "Ratio to State average",
+                        main = "Percent low income within 1 mile of facilities, by industry")
+```
+
+A bar above the line at 1 means residents near that group of facilities are
+more likely to have low income than residents of their States overall.
+
+### Groups of sites by State
+
+Sites can be grouped by location in the same way. This example uses only the
+example sites that are in Texas or Georgia, and groups them by State.
+
+```{r sitegroups-state-sites, eval=TRUE, message=FALSE, warning=FALSE}
+pts_st <- data.frame(testpoints_1000)
+pts_st$ST <- state_from_latlon(lat = pts_st$lat, lon = pts_st$lon)$ST
+pts_st <- pts_st[pts_st$ST %in% c("TX", "GA"), ]
+
+# Number of sites analyzed in each State
+table(pts_st$ST)
+```
+
+```{r sitegroups-state-analysis, eval=TRUE, message=FALSE, warning=FALSE, results='hide'}
+out_bystate <- ejamit_compare_types_of_places(pts_st, typeofsite = pts_st$ST, radius = 1)
+```
+
+```{r barplot-sitegroups-state, eval=TRUE, fig.width=8.6, fig.alt="One bar for the analyzed sites in Georgia and one for the analyzed sites in Texas, showing the ratio of percent low income near those sites to the State average, with a line at a ratio of 1."}
+ejam2barplot_sitegroups(out_bystate, "ratio.to.state.avg.pctlowinc",
+                        xlab = "State where the analyzed sites are located",
+                        ylab = "Ratio to State average",
+                        main = "Percent low income within 1 mile of the analyzed sites, by State")
+```
+
+Each bar describes only the residents who live within 1 mile of the analyzed
+sites in that State. It does not describe the State as a whole. The plot
+compares the sites in Texas to the sites in Georgia, and compares each group to
+the average in its own State.
+[See more examples in the function reference.](`r paste0(docs_reponame_url, "/reference/ejamit_compare_types_of_places.html")`)
