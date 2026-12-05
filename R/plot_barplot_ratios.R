@@ -179,14 +179,14 @@ plot_barplot_ratios <- function(ratio.to.us.d.overall,
   if (isTRUE(getOption("shiny.testmode"))) set.seed(12345)
   values <- unlist(ratio.to.us.d.overall, use.names = FALSE)
   keep <- is.finite(values)
-  plot_barplot_ejam(
+  plot_barplot_helper(
     values[keep], names(ratio.to.us.d.overall)[keep], main = main, ylab = ylab,
     vartype = paste0(vs, "ratio"), caption = caption, colorfills = mycolorsavailable
   )
 }
 
 # Draw ordered bars. Callers choose the observations, labels and comparison basis.
-plot_barplot_ejam <- function(value, labels, main, ylab, xlab = NULL, caption = NULL,
+plot_barplot_helper <- function(value, labels, main, ylab, xlab = NULL, caption = NULL,
                               vartype = "raw", colorfills = NULL) {
   labels <- as.character(labels)
   labels[is.na(labels)] <- ""

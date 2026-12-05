@@ -60,7 +60,7 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
   }
   rows <- head(rows, min(topn, length(rows)))
   if (style == "ggplot") {
-    return(plot_barplot_ejam(value[rows], names.arg[rows], main = main,
+    return(plot_barplot_helper(value[rows], names.arg[rows], main = main,
                              xlab = xlab, ylab = ylab, vartype = vartype))
   }
   graphics::barplot(height = value[rows], names.arg = names.arg[rows],
