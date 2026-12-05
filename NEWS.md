@@ -1,3 +1,7 @@
+# EJAM (development version)
+
+- `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
+
 # EJAM 4.2024.1 (December 2026)
 
 This release provides important fixes and speed improvements. v4.2024.1 uses the same datasets as v4.2024.0, but it fixes results for some area analyses and makes analyses of many places faster. EJAM v4.2024.0 was a major update. The [release notes for v4.2024.0](https://github.com/Public-Environmental-Data-Partners/EJAM/releases/tag/v4.2024.0) provide more information about all the updates and enhancements in these releases. Changes specific to v4.2024.1 are the following:

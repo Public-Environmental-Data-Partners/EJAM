@@ -90,12 +90,12 @@ type, there is a warning and those sites are marked as not valid.
      pts, typeofsite = pts$REGION)
 
    dvarname <- names_d[3]
-   ejam2barplot_sitegroups(out_byregion, dvarname)
+   # Use base graphics to add a US average line with abline().
+   ejam2barplot_sitegroups(out_byregion, dvarname, style = "base")
    abline(h = usastats_means(dvarname))
 
    ejam2barplot_sitegroups(out_byregion, "ratio.to.avg.pctmin",
-      main = "By EPA Region", ylim = c(0, 2))
-   abline(h = 1)
+      main = "By EPA Region") + ggplot2::coord_cartesian(ylim = c(0, 2))
 
    # Analyze by State (slow! e.g., may take 2-3 minutes
    # for 1,000 sites state by state)
@@ -103,7 +103,7 @@ type, there is a warning and those sites are marked as not valid.
    out_bystate <- ejamit_compare_types_of_places(pts, typeofsite = pts$ST)
 
    ejam2barplot_sitegroups(out_bystate, "sitecount_unique",
-     names.arg = out_bystate$types, topn = 52, cex.names = 0.5,
+     names.arg = out_bystate$types, topn = 52, cex.names = 0.5, style = "base",
      main = "Sites by State")
 
   }
