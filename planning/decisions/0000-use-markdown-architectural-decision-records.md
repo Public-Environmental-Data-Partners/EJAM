@@ -36,6 +36,7 @@ into folders within the main `decisions` folder.
 
 Many legitimate formats exist. See the options considered by the 
 PEDP Website team in [their ADR-0000](https://github.com/Public-Environmental-Data-Partners/website/blob/main/docs/decisions/0000-use-markdown-architectural-decision-record.md).
+They settled on using the [MADR format](https://adr.github.io/madr/).
 
 The one omission I see in the MADR format is there is no
 provision for updating/refining an ADR rather than 
@@ -101,7 +102,7 @@ PEDP projects seems like a virtue in itself and may make it easier for future co
 to move back and forth across PEDP projects.
 
 We will use a `Version n.m` line immediately under the title. The numbers reflect accepted
-(merged) changes. They aren't incremented during the development/approval process.
+(merged) changes. They aren't incremented during the writing/editing/approval process.
 
 ### Process for creating and approving
 
