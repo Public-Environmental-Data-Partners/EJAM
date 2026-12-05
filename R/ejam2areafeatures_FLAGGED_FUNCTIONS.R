@@ -82,16 +82,16 @@ ejam2barplot_areafeatures <- function(ejamitout,
     ratiocolname <- "ratio_to_state_avg"
     if (is.null(main)) {main <- paste0(
       "% of analyzed population",
-      " that lives in blockgroups with given features",
-      " or that overlap given area type, vs State averages")}
-    if (is.null(ylab)) {ylab <- "Ratio of Indicator in Analyzed Locations / in State(s) Analyzed"}
+      " that lives in blockgroups\nwith given features",
+      " or that overlap given area type,\nvs State averages")}
+    if (is.null(ylab)) {ylab <- "Ratio of Indicator in\nAnalyzed Locations /\nin State(s) Analyzed"}
   } else {
     ratiocolname <- "ratio"
     if (is.null(main)) {main <- paste0(
       "% of analyzed population",
-      " that lives in blockgroups with given features",
+      " that lives in blockgroups\nwith given features",
       " or that overlap given area type")}
-    if (is.null(ylab)) {ylab <- "Ratio of Indicator in Analyzed Locations / in US Overall"}
+    if (is.null(ylab)) {ylab <- "Ratio of Indicator in\nAnalyzed Locations /\nin US Overall"}
   }
 
   ratios <- flagged_areas_ratios_from_ejam(ejamitout, ratiocolname = ratiocolname)
