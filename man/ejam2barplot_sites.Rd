@@ -2,8 +2,7 @@
 % Please edit documentation in R/ejam2barplot_sites.R
 \name{ejam2barplot_sites}
 \alias{ejam2barplot_sites}
-\title{Barplot comparing sites on 1 indicator, based on full output of ejamit()
-easy high-level function for getting a quick look at top few sites}
+\title{Barplot comparing sites on 1 indicator, based on full output of ejamit()}
 \usage{
 ejam2barplot_sites(
   ejamitout,
@@ -52,17 +51,31 @@ With \code{style = "base"}, the bar midpoints from \code{\link[graphics:barplot]
 With \code{style = "ggplot"}, a ggplot object.
 }
 \description{
-Barplot comparing sites on 1 indicator, based on full output of ejamit()
-easy high-level function for getting a quick look at top few sites
+By default, the selected indicator determines both bar height and site order.
+The sites with the highest values appear first.
 }
 \examples{
+out <- testoutput_ejamit_100pts_1miles
+
+# Rank by ratio to average. A traffic ratio of 2 means twice the US average.
+ejam2barplot_sites(out, "ratio.to.avg.traffic.score", topn = 30, style = "ggplot")
+
+# Rank by percentile, using the US or the state as the reference.
+ejam2barplot_sites(out, "pctile.traffic.score", topn = 30, style = "ggplot")
+ejam2barplot_sites(out, "state.pctile.traffic.score", topn = 30, style = "ggplot")
+
+# Rank by the percentage of nearby residents with low income.
+# pctlowinc is stored as a fraction. Format the axis so 0.35 reads as 35\%.
+ejam2barplot_sites(out, "pctlowinc", topn = 30, style = "ggplot",
+                   ylab = "Residents with low income (\%)") +
+  ggplot2::scale_y_continuous(labels = scales::label_percent())
+
+# Rank by the traffic score in its original units.
+ejam2barplot_sites(out, "traffic.score", topn = 30, style = "ggplot")
+
 # Quickly compare top few sites by population count nearby
 out <- data.table::copy(testoutput_ejamit_10pts_1miles)
 ejam2barplot_sites(out, "pop")
-
-# Rank sites by traffic score relative to the US average
-ejam2barplot_sites(testoutput_ejamit_100pts_1miles, "ratio.to.avg.traffic.score",
-                   topn = 30, style = "ggplot")
 
 # Show all 10,
 ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8)
