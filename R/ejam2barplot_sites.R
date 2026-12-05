@@ -13,46 +13,58 @@
 #' @param sortby set to FALSE if you want to have no sorting, or to an increasing vector
 #'   that provides the sort order
 #' @param topn optional, show only the top n sites
-#' @param ... passed to graphics::barplot()
+#' @inheritParams ejam2barplot_sites
 #'
 #' @inherit ejam2barplot_sites examples
 #'
-#' @return  same as [graphics::barplot()]
+#' @inherit ejam2barplot_sites return
 #' @seealso [ejam2barplot_sites()]
 #'
 #' @export
 #'
 plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg = NULL,
                                main = "Comparison of Sites", xlab = "Sites", ylab = NULL,
-                               sortby = NULL, topn = 5, ...) {
+                               sortby = NULL, topn = 5, ..., style = c("base", "ggplot")) {
 
   if (missing(results_bysite) || !is.data.frame(results_bysite)) {
     stop("results_bysite table required, such as from ejamit()$results_bysite")
   }
-  if (!(varname %in% colnames(results_bysite))) {
-    stop("varname must be in colnames(results_bysite)")
+  style <- match.arg(style)
+  if (length(varname) != 1L || !(varname %in% names(results_bysite))) {
+    stop("varname must name one column in results_bysite")
   }
-  if (is.null(ylab) || missing(ylab)) {ylab <- fixcolnames(varname, "r", "shortlabel")}
-  if (is.null(names.arg) || missing(names.arg)) {names.arg <- results_bysite$ejam_uniq_id}
-  # sites <- data.frame(results_bysite)
-  h <- data.frame(results_bysite)[, varname]
-  if (is.null(sortby) || missing(sortby)) {
-    sortby <- h
+  value <- results_bysite[[varname]]
+  metadata <- if (exists("map_headernames")) map_headernames else EJAM::map_headernames
+  if (is.null(ylab)) ylab <- fixcolnames(varname, "r", "shortlabel", metadata)
+  if (is.null(names.arg)) names.arg <- results_bysite$ejam_uniq_id
+  if (is.null(sortby)) sortby <- value
+  rows <- seq_along(value)
+  if (!identical(sortby, FALSE)) {
+    if (length(sortby) != length(rows)) stop("sortby must have one value per site")
+    rows <- order(sortby, decreasing = TRUE)
   }
-
-  if (length(sortby) == 1 && is.logical(sortby) && !sortby) {
-    # sortby = -1 * seq_len(NROW(sites)) # do not sort it
-  } else {
-    h <-                 h[order(sortby, decreasing = TRUE)]
-    names.arg <- names.arg[order(sortby, decreasing = TRUE)]
+  if (length(topn) != 1L || !is.numeric(topn) || is.na(topn) ||
+      topn < 1 || topn != floor(topn)) stop("topn must be a positive whole number")
+  if (style == "ggplot") {
+    if (...length()) stop("Base graphics arguments in ... require style = 'base'")
+    if (!is.numeric(value)) stop("ggplot bar heights must be numeric")
+    if (is.null(names.arg)) names.arg <- seq_along(value)
+    if (length(names.arg) != length(value)) stop("names.arg must have one label per site")
+    vartype <- metadata$vartype[match(varname, metadata$rname)]
+    eligible <- is.finite(value)
+    if (vartype %in% c("uspctile", "statepctile")) {
+      eligible <- eligible & value >= 0 & value <= 100
+    }
+    rows <- rows[eligible[rows]]
+    if (!length(rows)) stop("No plottable sites for ", varname)
   }
-  h = h[1:topn]
-  names.arg = names.arg[1:topn]
-
-  graphics::barplot(height = h,
-          names.arg = names.arg,
-          main = main, xlab = xlab, ylab = ylab,
-          ...)
+  rows <- head(rows, min(topn, length(rows)))
+  if (style == "ggplot") {
+    return(plot_barplot_ejam(value[rows], names.arg[rows], main = main,
+                             xlab = xlab, ylab = ylab, vartype = vartype))
+  }
+  graphics::barplot(height = value[rows], names.arg = names.arg[rows],
+                    main = main, xlab = xlab, ylab = ylab, ...)
 
 }
 ################################################################# #
@@ -113,14 +125,25 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 #'   that provides the sort order
 #' @param topn optional, show only the top n sites -- Does not show all sites
 #'   by default -- only shows top n sites.
-#' @param ... passed to graphics::barplot()
+#' @param style `"base"` (default) draws a base R barplot. `"ggplot"` returns a
+#'   ggplot with the styling used by [ejam2barplot()]. US and state ratios
+#'   use the configured ratio colors and a reference line at one. Percentiles
+#'   use the configured percentile colors. Other numeric columns use one fill.
+#'   The ggplot ranks finite values (percentiles must also be in 0 to 100).
+#' @param ... Arguments passed to [graphics::barplot()] with `style = "base"`.
+#'   Customize the ggplot by adding ggplot2 layers to the returned object.
 #'
-#' @return same as [graphics::barplot()]
+#' @return With `style = "base"`, the bar midpoints from [graphics::barplot()].
+#'   With `style = "ggplot"`, a ggplot object.
 #' @seealso [plot_barplot_sites()]
 #' @examples
 #' # Quickly compare top few sites by population count nearby
 #' out <- data.table::copy(testoutput_ejamit_10pts_1miles)
 #' ejam2barplot_sites(out, "pop")
+#'
+#' # Rank sites by traffic score relative to the US average
+#' ejam2barplot_sites(testoutput_ejamit_100pts_1miles, "ratio.to.avg.traffic.score",
+#'                    topn = 30, style = "ggplot")
 #'
 #' # Show all 10,
 #' ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8)
@@ -142,7 +165,7 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NULL,
                                main = "Comparison of Sites", xlab = "Sites", ylab = NULL,
                                sortby = NULL, topn = 5,
-                               ...) {
+                               ..., style = c("base", "ggplot")) {
 
   if (!("results_bysite" %in% names(ejamitout))) {
     stop("ejamitout must be a list such as from ejamit(), with one element of the list being a table named results_bysite")
@@ -153,7 +176,7 @@ ejam2barplot_sites <- function(ejamitout, varname = "pctlowinc", names.arg = NUL
     names.arg = names.arg,
     main = main, xlab = xlab, ylab = ylab,
     sortby = sortby, topn = topn,
-    ...
+    ..., style = match.arg(style)
   )
 }
 ################################################################# #

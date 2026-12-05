@@ -14,7 +14,8 @@ plot_barplot_sites(
   ylab = NULL,
   sortby = NULL,
   topn = 5,
-  ...
+  ...,
+  style = c("base", "ggplot")
 )
 }
 \arguments{
@@ -36,10 +37,18 @@ that provides the sort order}
 
 \item{topn}{optional, show only the top n sites}
 
-\item{...}{passed to graphics::barplot()}
+\item{...}{Arguments passed to \code{\link[graphics:barplot]{graphics::barplot()}} with \code{style = "base"}.
+Customize the ggplot by adding ggplot2 layers to the returned object.}
+
+\item{style}{\code{"base"} (default) draws a base R barplot. \code{"ggplot"} returns a
+ggplot with the styling used by \code{\link[=ejam2barplot]{ejam2barplot()}}. US and state ratios
+use the configured ratio colors and a reference line at one. Percentiles
+use the configured percentile colors. Other numeric columns use one fill.
+The ggplot ranks finite values (percentiles must also be in 0 to 100).}
 }
 \value{
-same as \code{\link[graphics:barplot]{graphics::barplot()}}
+With \code{style = "base"}, the bar midpoints from \code{\link[graphics:barplot]{graphics::barplot()}}.
+With \code{style = "ggplot"}, a ggplot object.
 }
 \description{
 barplot comparing sites on 1 indicator, based on table of site data
@@ -49,6 +58,10 @@ a quick way to plot a calculated variable at each site, which ejam2barplot_sites
 # Quickly compare top few sites by population count nearby
 out <- data.table::copy(testoutput_ejamit_10pts_1miles)
 ejam2barplot_sites(out, "pop")
+
+# Rank sites by traffic score relative to the US average
+ejam2barplot_sites(testoutput_ejamit_100pts_1miles, "ratio.to.avg.traffic.score",
+                   topn = 30, style = "ggplot")
 
 # Show all 10,
 ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8)

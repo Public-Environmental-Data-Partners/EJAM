@@ -231,6 +231,19 @@ ejam2barplot(testoutput_ejamit_100pts_1miles,
 
 To see the underlying US or State average values these barplots compare against, use `usastats_means()` / `statestats_means()` (or `usastats_query()` / `statestats_query()` for percentiles too) -- see the "Using EJAM for Analysis in R" article.
 
+To compare sites on **one indicator**, use `ejam2barplot_sites()`. The bars
+below rank the 30 highest traffic scores relative to the US average. The line
+at 1 marks the US average, and the colors show how far above it each site is.
+
+```{r barplot-sites-traffic, eval=FALSE}
+ejam2barplot_sites(testoutput_ejamit_100pts_1miles, "ratio.to.avg.traffic.score",
+                   topn = 30, style = "ggplot", xlab = "Site ID",
+                   ylab = "Traffic score / US average",
+                   main = "Top 30 sites by traffic score relative to the US average")
+```
+
+![Top 30 sites ranked by traffic score, with site 46 highest at 5.2 times the US average.](images/image-barplot_sites_example.png)
+
 ## Special Areas and Features (`ejam2areafeatures()`)
 
 EJAM also summarizes what percent of the residents analyzed have certain features
