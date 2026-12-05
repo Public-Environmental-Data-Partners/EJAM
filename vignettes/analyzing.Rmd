@@ -823,6 +823,23 @@ ejam2barplot(out,
              main = "Residential population group percentages at Selected Sites Compared to State Averages")
 ```
 
+### Compare sites on one indicator in a barplot
+
+`ejam2barplot_sites()` draws one bar per site. Here are the 10 sites with the
+highest US traffic percentiles among 100 analyzed locations. Four sites tie
+at the 97th percentile.
+
+```{r barplot-sites-traffic-percentile, eval=TRUE, fig.width=8.6, fig.alt="Ten sites ranked by US traffic percentile. Sites 12, 17, 31, and 46 tie at the 97th percentile."}
+ejam2barplot_sites(testoutput_ejamit_100pts_1miles, "pctile.traffic.score",
+                   topn = 10, style = "ggplot", xlab = "Site ID",
+                   ylab = "US percentile", main = "Highest US traffic percentiles")
+```
+
+Use `"ratio.to.avg.traffic.score"` to rank by ratio to the US average,
+`"pctlowinc"` to rank by the percentage of residents with low income, or
+`"traffic.score"` to rank by the raw traffic score.
+[See the examples in the function reference.](`r paste0(docs_reponame_url, "/reference/ejam2barplot_sites.html")`)
+
 ### Histogram of indicators distribution over all people across all sites
 
 ```{r histo, eval = TRUE}
