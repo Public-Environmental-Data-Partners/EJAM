@@ -83,7 +83,7 @@ ejamapi_local <- function(
   ############################# #
   # ejamapi_local_here() runs the API in the current process (blocking):
 
-  ejamapi_local_here <- function(fname, draftfile, drafts, host, port, quiet) {
+  ejamapi_local_here <- function(fname, draftfile, drafts, host, port, quiet, localtree_exists) {
 
     library(EJAM) # the plumber files also attach EJAM; do it first so startup messages come now
 
@@ -92,9 +92,9 @@ ejamapi_local <- function(
     # so it cannot do this itself; on the deployed API the Docker image bakes
     # the data in instead.
     if (!exists("blockwts", envir = globalenv())) dataload_dynamic("blockwts")
-    # This background callr process attaches EJAM, so non-exported helpers
-    # must be resolved through the package namespace.
-    if (!EJAM:::localtree_exists()) indexblocks()
+    # The unexported helper is passed explicitly because attaching EJAM does
+    # not make non-exported objects visible in the child process.
+    if (!localtree_exists()) indexblocks()
 
     if (requireNamespace("beepr", quietly = TRUE)) {
       beepr::beep() # alerts when finished with package loading and ready
@@ -132,7 +132,8 @@ ejamapi_local <- function(
       drafts = drafts,
       host = host,
       port = port,
-      quiet = quiet
+      quiet = quiet,
+      localtree_exists = localtree_exists
     )
   )
 
