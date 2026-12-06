@@ -544,7 +544,7 @@ available (frozen), the web app, EJAM-API, and EJScreen each need a second
 deployment for the frozen version, with its own address. That is
 infrastructure work (for example, another ECS service and Terraform environment
 for the web app, another Cloud Run service for the API, another Azure app for
-EJSCREEN), plus Cloudflare configuration for the addresses. Plan it before the
+EJScreen), plus Cloudflare configuration for the addresses. Plan it before the
 new vintage replaces what the current addresses serve. The new vintage's
 *package* release does not depend on it.
 
