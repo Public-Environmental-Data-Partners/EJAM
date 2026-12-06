@@ -24,7 +24,8 @@ one row per type (group), column names at least varname (and "ejam_uniq_id" if n
 
 \item{varname}{name of a column in results_bytype, bar height}
 
-\item{names.arg}{optional vector of labels on the bars, like the types of sites represented by each group}
+\item{names.arg}{Optional group labels. With an older saved results table,
+pass \code{names.arg = out$types} to recover the original group names.}
 
 \item{main}{optional, for barplot}
 
@@ -44,6 +45,7 @@ by default -- only shows top n groups.}
 ggplot with the styling used by \code{\link[=ejam2barplot]{ejam2barplot()}}. US and state ratios
 use the configured ratio colors and a reference line at one. Percentiles
 use the configured percentile colors. Other numeric columns use one fill.
+Indicators stored as fractional percentages have percentage axis labels.
 The ggplot ranks finite values (percentiles must also be in 0 to 100).
 Use \code{style = "base"} for base graphics arguments or bar midpoints.}
 }

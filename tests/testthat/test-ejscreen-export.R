@@ -796,6 +796,8 @@ test_that("barplots use shared ratio colors through their existing wrappers", {
   p <- plot_barplot_ratios(ratios, shortlabels = labels,
                           mycolorsavailable = c("red", "orange", "yellow", "gray"))
   expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("red", "orange", "yellow", "gray", "gray"))
+  p <- plot_barplot_ratios(ratios, shortlabels = labels, mycolorsavailable = 1:4)
+  expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("1", "2", "3", "4", "4"))
 })
 
 test_that("Excel and county-map defaults retain their existing argument names and values", {
