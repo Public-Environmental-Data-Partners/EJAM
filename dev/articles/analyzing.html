@@ -151,6 +151,20 @@ Guide</a></p></li>
 </ul>
 </div>
 <div class="section level2">
+<h2 id="advanced-tools">Advanced Tools<a class="anchor" aria-label="anchor" href="#advanced-tools"></a>
+</h2>
+<ul>
+<li><p><strong>Comparing results by distance</strong> – see the article
+on <a href="distances.html">how results vary by distance</a></p></li>
+<li><p><strong>Comparing categories of sites</strong> – see the section
+below on <a href="#comparing-categories-of-sites">COMPARING CATEGORIES
+OF SITES</a></p></li>
+<li><p><strong>Custom or user-provided indicators</strong> – these
+features are in development, and examples will be linked here
+later</p></li>
+</ul>
+</div>
+<div class="section level2">
 <h2 id="tools-for-exploring-results">Tools for Exploring Results<a class="anchor" aria-label="anchor" href="#tools-for-exploring-results"></a>
 </h2>
 <p>For a standard analysis, the basic tools like
@@ -864,12 +878,30 @@ for seeing plots/graphics</a></p></li>
 for seeing tables of results</a></p></li>
 </ul>
 <div class="section level4">
-<h4 id="color-coded-maps">Color-coded maps<a class="anchor" aria-label="anchor" href="#color-coded-maps"></a>
+<h4 id="the-key-indicators-e-g--which-group-is-most-over-represented">The key indicators (e.g., which group is most
+over-represented?)<a class="anchor" aria-label="anchor" href="#the-key-indicators-e-g--which-group-is-most-over-represented"></a>
+</h4>
+<p>See examples above using <code><a href="../reference/ejam2report.html">ejam2report()</a></code> but also you can
+check some key findings like this:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_1000pts_1miles</span> </span>
+<span><span class="va">bysite</span> <span class="op">&lt;-</span> <span class="va">out</span><span class="op">$</span><span class="va">results_bysite</span></span>
+<span><span class="va">bysite</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/setDF.html" class="external-link">setDF</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">bysite</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ratio_benchmarks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.01</span>, <span class="fl">1.50</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="va">ratiodata</span> <span class="op">&lt;-</span> <span class="va">bysite</span><span class="op">[</span>, <span class="va">names_d_ratio_to_state_avg</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">findings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_sites_with_n_high_scores.html">count_sites_with_n_high_scores</a></span><span class="op">(</span><span class="va">ratiodata</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># long output to console !</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">findings</span><span class="op">$</span><span class="va">text</span><span class="op">[</span><span class="va">findings</span><span class="op">$</span><span class="va">text</span> <span class="op">!=</span> <span class="st">""</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span> <span class="co"># the most extreme finding!</span></span>
+<span><span class="co">#&gt; [1] "At at least 2% of these sites, 1 of the indicators is 5 times the average "</span></span></code></pre></div>
+</div>
+<div class="section level4">
+<h4 id="color-coded-maps-highlighting-key-sites">Color-coded maps highlighting key sites<a class="anchor" aria-label="anchor" href="#color-coded-maps-highlighting-key-sites"></a>
 </h4>
 <p>Pass a percentile column name to <code><a href="../reference/ejam2map.html">ejam2map()</a></code> to color
 sites gray, yellow, orange, and red at the 80th, 90th, and 95th
 percentile cutoffs.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_1000pts_1miles</span></span>
 <span><span class="fu"><a href="../reference/ejam2map.html">ejam2map</a></span><span class="op">(</span><span class="va">out</span>, color <span class="op">=</span> <span class="st">"pctile.traffic.score"</span>, launch_browser <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
@@ -885,26 +917,8 @@ color helpers are internal functions, hence the <code>:::</code>
 notation.</p>
 </div>
 <div class="section level4">
-<h4 id="the-most-striking-findings-e-g--which-group-is-most-over-represented">The most striking findings (e.g., which group is most
-over-represented?)<a class="anchor" aria-label="anchor" href="#the-most-striking-findings-e-g--which-group-is-most-over-represented"></a>
-</h4>
-<p>See examples above using <code><a href="../reference/ejam2report.html">ejam2report()</a></code> but also you can
-check some key findings like this:</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_1000pts_1miles</span> </span>
-<span><span class="va">bysite</span> <span class="op">&lt;-</span> <span class="va">out</span><span class="op">$</span><span class="va">results_bysite</span></span>
-<span><span class="va">bysite</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/setDF.html" class="external-link">setDF</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">bysite</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">ratio_benchmarks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.01</span>, <span class="fl">1.50</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span></span>
-<span><span class="va">ratiodata</span> <span class="op">&lt;-</span> <span class="va">bysite</span><span class="op">[</span>, <span class="va">names_d_ratio_to_state_avg</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">findings</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/count_sites_with_n_high_scores.html">count_sites_with_n_high_scores</a></span><span class="op">(</span><span class="va">ratiodata</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>  <span class="co"># long output to console !</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">findings</span><span class="op">$</span><span class="va">text</span><span class="op">[</span><span class="va">findings</span><span class="op">$</span><span class="va">text</span> <span class="op">!=</span> <span class="st">""</span><span class="op">]</span>, <span class="fl">1</span><span class="op">)</span> <span class="co"># the most extreme finding!</span></span>
-<span><span class="co">#&gt; [1] "At at least 2% of these sites, 1 of the indicators is 5 times the average "</span></span></code></pre></div>
-</div>
-<div class="section level4">
-<h4 id="the-key-facilities-e-g--which-has-the-max-of-or-has-multiple-elevated-summary-indexes">The key facilities (e.g., which has the max of – or has multiple
-elevated – Summary Indexes?)<a class="anchor" aria-label="anchor" href="#the-key-facilities-e-g--which-has-the-max-of-or-has-multiple-elevated-summary-indexes"></a>
+<h4 id="the-key-sites-e-g--which-facility-has-the-max-of-or-has-multiple-elevated-summary-indexes">The key sites (e.g., which facility has the max of – or has multiple
+elevated – Summary Indexes?)<a class="anchor" aria-label="anchor" href="#the-key-sites-e-g--which-facility-has-the-max-of-or-has-multiple-elevated-summary-indexes"></a>
 </h4>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ejamit.html">ejamit</a></span><span class="op">(</span></span>
@@ -917,54 +931,6 @@ elevated – Summary Indexes?)<a class="anchor" aria-label="anchor" href="#the-k
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"\n"</span><span class="op">)</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="va">x</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">x</span><span class="op">[</span>,<span class="fl">2</span><span class="op">]</span>, decreasing <span class="op">=</span> <span class="cn">T</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">x</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-</div>
-<div class="section level4">
-<h4 id="more-summary-findings">More summary findings<a class="anchor" aria-label="anchor" href="#more-summary-findings"></a>
-</h4>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">findings</span><span class="op">)</span></span>
-<span><span class="co">#&gt; NULL</span></span>
-<span><span class="va">findings</span><span class="op">$</span><span class="va">text</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] "At at least 91% of these sites, 1 of the indicators is 1.05 times the average "</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> , , <span class="fl">1</span><span class="op">]</span>, <span class="fl">15</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      cut</span></span>
-<span><span class="co">#&gt; count 1.05   2   5  10</span></span>
-<span><span class="co">#&gt;     0   89 718 977 995</span></span>
-<span><span class="co">#&gt;     1  214 153  23   5</span></span>
-<span><span class="co">#&gt;     2  162  69   0   0</span></span>
-<span><span class="co">#&gt;     3  112  27   0   0</span></span>
-<span><span class="co">#&gt;     4   76  17   0   0</span></span>
-<span><span class="co">#&gt;     5   88  12   0   0</span></span>
-<span><span class="co">#&gt;     6   84   3   0   0</span></span>
-<span><span class="co">#&gt;     7   96   1   0   0</span></span>
-<span><span class="co">#&gt;     8   79   0   0   0</span></span>
-<span><span class="co">#&gt;     9    0   0   0   0</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> , <span class="fl">1</span>, <span class="op">]</span>, <span class="fl">21</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      stat</span></span>
-<span><span class="co">#&gt; count count  cum pct cum_pct</span></span>
-<span><span class="co">#&gt;     0    89 1000   9     100</span></span>
-<span><span class="co">#&gt;     1   214  911  21      91</span></span>
-<span><span class="co">#&gt;     2   162  697  16      70</span></span>
-<span><span class="co">#&gt;     3   112  535  11      54</span></span>
-<span><span class="co">#&gt;     4    76  423   8      42</span></span>
-<span><span class="co">#&gt;     5    88  347   9      35</span></span>
-<span><span class="co">#&gt;     6    84  259   8      26</span></span>
-<span><span class="co">#&gt;     7    96  175  10      17</span></span>
-<span><span class="co">#&gt;     8    79   79   8       8</span></span>
-<span><span class="co">#&gt;     9     0    0   0       0</span></span>
-<span><span class="va">x</span> <span class="op">=</span> <span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> , <span class="fl">1</span>, <span class="op">]</span> </span>
-<span><span class="va">x</span><span class="op">[</span><span class="va">x</span><span class="op">[</span>, <span class="st">"cum_pct"</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="fl">50</span> <span class="op">&amp;</span> <span class="va">x</span><span class="op">[</span>, <span class="st">"cum_pct"</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="fl">80</span>, <span class="op">]</span></span>
-<span><span class="co">#&gt;      stat</span></span>
-<span><span class="co">#&gt; count count cum pct cum_pct</span></span>
-<span><span class="co">#&gt;     2   162 697  16      70</span></span>
-<span><span class="co">#&gt;     3   112 535  11      54</span></span>
-<span><span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> <span class="fl">1</span>, , <span class="op">]</span></span>
-<span><span class="co">#&gt;       stat</span></span>
-<span><span class="co">#&gt; cut    count  cum pct cum_pct</span></span>
-<span><span class="co">#&gt;   1.05    89 1000   9     100</span></span>
-<span><span class="co">#&gt;   2      718 1000  72     100</span></span>
-<span><span class="co">#&gt;   5      977 1000  98     100</span></span>
-<span><span class="co">#&gt;   10     995 1000 100     100</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="local-features-and-special-areas-schools-hospitals-nonattainment-areas-etc-">Local features and special areas – schools, hospitals, nonattainment
@@ -992,7 +958,7 @@ likely to have certain types of features (schools) or special areas
 (Tribal, nonattainment, etc.)<a class="anchor" aria-label="anchor" href="#summary-of-whether-residents-at-the-analyzed-locations-are-more-likely-to-have-certain-types-of-features-schools-or-special-areas-tribal-nonattainment-etc-"></a>
 </h5>
 <p><strong>Table</strong></p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## out1k &lt;- ejamit(testpoints_1000, radius = 1)</span></span>
 <span><span class="va">out1k</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_1000pts_1miles</span></span>
 <span><span class="fu"><a href="../reference/ejam2areafeatures.html">ejam2areafeatures</a></span><span class="op">(</span><span class="va">out1k</span><span class="op">)</span></span>
@@ -1058,7 +1024,7 @@ areas</strong></p>
 <p>To view these special ratios, since they are not in the main table
 <code>ejamit()$results_bysite</code>, you can reformat them for plotting
 like this:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## out &lt;- ejamit(testpoints_1000, radius = 1)</span></span>
 <span><span class="va">out</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_1000pts_1miles</span></span>
 <span></span>
@@ -1066,7 +1032,7 @@ like this:</p>
 <span></span>
 <span><span class="fu"><a href="../reference/ejam2barplot_areafeatures.html">ejam2barplot_areafeatures</a></span><span class="op">(</span><span class="va">out1k</span><span class="op">)</span></span></code></pre></div>
 <p><img src="analyzing_files/figure-html/ejam2barplot_areafeatures-1.png" class="r-plt" alt="Barplot of values of ejam2areafeatures(out1k)$ratio for each of the special areas and features, such as schools, hospitals, etc., titled % of analyzed population that lives in blockgroups with given features or that overlap given area type; y axis label as Ratio of indicator in analyzed locations / in US Overall;  showing ratios at 3x US average as orange (shown for overlapping with housing burden communities here), ratios of &gt;1x but &lt;2x as yellow (several bars like for hospitals), and ratios &lt;=1x as gray." width="700"></p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span><span class="co">## note the sitenumber param is not supported for these stats</span></span></code></pre></div>
 </div>
@@ -1075,7 +1041,7 @@ like this:</p>
 <h3 id="site-by-site-detailed-results-in-datatable-format-in-rstudio-viewer">Site by site detailed results in datatable format in RStudio
 viewer:<a class="anchor" aria-label="anchor" href="#site-by-site-detailed-results-in-datatable-format-in-rstudio-viewer"></a>
 </h3>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out2</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_100pts_1miles</span></span>
 <span><span class="fu">DT</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DT/man/datatable.html" class="external-link">datatable</a></span><span class="op">(</span><span class="va">out2</span><span class="op">$</span><span class="va">results_bysite</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>,   <span class="op">]</span>, escape <span class="op">=</span> <span class="cn">FALSE</span>, rownames <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
@@ -1085,7 +1051,7 @@ viewer:<a class="anchor" aria-label="anchor" href="#site-by-site-detailed-result
 <h4 id="overall-results-for-a-few-key-indicators-as-raw-output-in-console">Overall results for a few key indicators, as raw output in
 console:<a class="anchor" aria-label="anchor" href="#overall-results-for-a-few-key-indicators-as-raw-output-in-console"></a>
 </h4>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out2</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_100pts_1miles</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">out2</span><span class="op">)</span></span>
@@ -1119,7 +1085,7 @@ console:<a class="anchor" aria-label="anchor" href="#overall-results-for-a-few-k
 <h4 id="overall-results-for-the-very-long-list-of-all-indicators-as-raw-output-in-console">Overall results for the very long list of all indicators, as raw
 output in console:<a class="anchor" aria-label="anchor" href="#overall-results-for-the-very-long-list-of-all-indicators-as-raw-output-in-console"></a>
 </h4>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">out2</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_100pts_1miles</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span></span>
@@ -1128,6 +1094,54 @@ output in console:<a class="anchor" aria-label="anchor" href="#overall-results-f
 <span><span class="co"># head(</span></span>
 <span><span class="co">#   cbind(as.list(out2$results_overall))</span></span>
 <span><span class="co">#   , 12)</span></span></code></pre></div>
+</div>
+<div class="section level4">
+<h4 id="more-summary-findings">More summary findings<a class="anchor" aria-label="anchor" href="#more-summary-findings"></a>
+</h4>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/dimnames.html" class="external-link">dimnames</a></span><span class="op">(</span><span class="va">findings</span><span class="op">)</span></span>
+<span><span class="co">#&gt; NULL</span></span>
+<span><span class="va">findings</span><span class="op">$</span><span class="va">text</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] "At at least 91% of these sites, 1 of the indicators is 1.05 times the average "</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> , , <span class="fl">1</span><span class="op">]</span>, <span class="fl">15</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      cut</span></span>
+<span><span class="co">#&gt; count 1.05   2   5  10</span></span>
+<span><span class="co">#&gt;     0   89 718 977 995</span></span>
+<span><span class="co">#&gt;     1  214 153  23   5</span></span>
+<span><span class="co">#&gt;     2  162  69   0   0</span></span>
+<span><span class="co">#&gt;     3  112  27   0   0</span></span>
+<span><span class="co">#&gt;     4   76  17   0   0</span></span>
+<span><span class="co">#&gt;     5   88  12   0   0</span></span>
+<span><span class="co">#&gt;     6   84   3   0   0</span></span>
+<span><span class="co">#&gt;     7   96   1   0   0</span></span>
+<span><span class="co">#&gt;     8   79   0   0   0</span></span>
+<span><span class="co">#&gt;     9    0   0   0   0</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> , <span class="fl">1</span>, <span class="op">]</span>, <span class="fl">21</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      stat</span></span>
+<span><span class="co">#&gt; count count  cum pct cum_pct</span></span>
+<span><span class="co">#&gt;     0    89 1000   9     100</span></span>
+<span><span class="co">#&gt;     1   214  911  21      91</span></span>
+<span><span class="co">#&gt;     2   162  697  16      70</span></span>
+<span><span class="co">#&gt;     3   112  535  11      54</span></span>
+<span><span class="co">#&gt;     4    76  423   8      42</span></span>
+<span><span class="co">#&gt;     5    88  347   9      35</span></span>
+<span><span class="co">#&gt;     6    84  259   8      26</span></span>
+<span><span class="co">#&gt;     7    96  175  10      17</span></span>
+<span><span class="co">#&gt;     8    79   79   8       8</span></span>
+<span><span class="co">#&gt;     9     0    0   0       0</span></span>
+<span><span class="va">x</span> <span class="op">=</span> <span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> , <span class="fl">1</span>, <span class="op">]</span> </span>
+<span><span class="va">x</span><span class="op">[</span><span class="va">x</span><span class="op">[</span>, <span class="st">"cum_pct"</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="fl">50</span> <span class="op">&amp;</span> <span class="va">x</span><span class="op">[</span>, <span class="st">"cum_pct"</span><span class="op">]</span> <span class="op">&lt;=</span> <span class="fl">80</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt;      stat</span></span>
+<span><span class="co">#&gt; count count cum pct cum_pct</span></span>
+<span><span class="co">#&gt;     2   162 697  16      70</span></span>
+<span><span class="co">#&gt;     3   112 535  11      54</span></span>
+<span><span class="va">findings</span><span class="op">$</span><span class="va">stats</span><span class="op">[</span> <span class="fl">1</span>, , <span class="op">]</span></span>
+<span><span class="co">#&gt;       stat</span></span>
+<span><span class="co">#&gt; cut    count  cum pct cum_pct</span></span>
+<span><span class="co">#&gt;   1.05    89 1000   9     100</span></span>
+<span><span class="co">#&gt;   2      718 1000  72     100</span></span>
+<span><span class="co">#&gt;   5      977 1000  98     100</span></span>
+<span><span class="co">#&gt;   10     995 1000 100     100</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level3">
@@ -1302,15 +1316,11 @@ barplots below).</p>
 <span><span class="co">#&gt; no2  7.2701  6.3434</span></span></code></pre></div>
 </div>
 </div>
-</div>
-<div class="section level2">
-<h2 id="visualization-of-findings-plots">VISUALIZATION OF FINDINGS (PLOTS)<a class="anchor" aria-label="anchor" href="#visualization-of-findings-plots"></a>
-</h2>
+<div class="section level3">
+<h3 id="visualization-of-findings-plots">VISUALIZATION OF FINDINGS (PLOTS)<a class="anchor" aria-label="anchor" href="#visualization-of-findings-plots"></a>
+</h3>
 <p>See examples below, and the <a href="https://public-environmental-data-partners.github.io/EJAM/dev/reference/index.html#plots-mean-of-each-indicator-comparing-populations-groups-comparing-environmental-factors-etc-">list
 of plot-related functions</a>.</p>
-<div class="section level3">
-<h3 id="indicators">Indicators<a class="anchor" aria-label="anchor" href="#indicators"></a>
-</h3>
 <div class="section level4">
 <h4 id="barplot-showing-which-indicator-is-most-elevated-overall">Barplot showing which indicator is most elevated overall<a class="anchor" aria-label="anchor" href="#barplot-showing-which-indicator-is-most-elevated-overall"></a>
 </h4>
@@ -1323,16 +1333,118 @@ of plot-related functions</a>.</p>
 <p><img src="analyzing_files/figure-html/barplot_d-1.png" class="r-plt" alt="Barplot of ratios of residential population indicators at selected sites to State averages.  It is a series of bars where some are above a ratio of 1, and one is more than 2 times the State average of supplemental demog. index." width="825.6"></p>
 </div>
 <div class="section level4">
+<h4 id="compare-sites-on-one-indicator-in-a-barplot">Compare sites on one indicator in a barplot<a class="anchor" aria-label="anchor" href="#compare-sites-on-one-indicator-in-a-barplot"></a>
+</h4>
+<p><code><a href="../reference/ejam2barplot_sites.html">ejam2barplot_sites()</a></code> draws one bar per site. Here are
+the 10 sites with the highest US traffic percentiles among 100 analyzed
+locations. Sites with equal bar heights share a percentile.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">testoutput_ejamit_100pts_1miles</span>, <span class="st">"pctile.traffic.score"</span>,</span>
+<span>                   topn <span class="op">=</span> <span class="fl">10</span>, xlab <span class="op">=</span> <span class="st">"Site ID"</span>,</span>
+<span>                   ylab <span class="op">=</span> <span class="st">"US percentile"</span>, main <span class="op">=</span> <span class="st">"Highest US traffic percentiles"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Excluded 1 of 100 rows with unplottable values for pctile.traffic.score before selecting bars.</span></span></code></pre></div>
+<p><img src="analyzing_files/figure-html/barplot-sites-traffic-percentile-1.png" class="r-plt" alt="One bar per site, ordered from highest to lowest US traffic percentile." width="825.6"></p>
+<p>Use <code>"ratio.to.avg.traffic.score"</code> to rank by ratio to the
+US average, <code>"pctlowinc"</code> to rank by the percentage of
+residents with low income, or <code>"traffic.score"</code> to rank by
+the raw traffic score. <a href="https://public-environmental-data-partners.github.io/EJAM/dev/reference/ejam2barplot_sites.html">See
+the examples in the function reference.</a></p>
+</div>
+<div class="section level4">
 <h4 id="histogram-of-indicators-distribution-over-all-people-across-all-sites">Histogram of indicators distribution over all people across all
 sites<a class="anchor" aria-label="anchor" href="#histogram-of-indicators-distribution-over-all-people-across-all-sites"></a>
 </h4>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html" class="external-link">hist</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">results_bysite</span><span class="op">$</span><span class="va">pctile.traffic.score</span>, <span class="fl">10</span>, xlab <span class="op">=</span> <span class="st">"Local traffic scores (expressed as a percentile)"</span>, </span>
 <span>     ylab <span class="op">=</span> <span class="st">"count of sites in each bin, out of 1,000 sites"</span>, freq <span class="op">=</span> <span class="cn">TRUE</span>, </span>
 <span>     main <span class="op">=</span> <span class="st">"Actual distribution of scores nearby, as percentiles, </span></span>
 <span><span class="st">     vs flat line = USA overall"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">out</span><span class="op">$</span><span class="va">results_bysite</span><span class="op">)</span><span class="op">/</span><span class="fl">10</span><span class="op">)</span></span></code></pre></div>
 <p><img src="analyzing_files/figure-html/histo-1.png" class="r-plt" alt="Histogram of distribution of scores nearby, in ten decile bins, as percentiles versus a flat line representing the US overall, an expected count of 100 sites per decile, out of 1,000 sites total.  Bars in the first three deciles (low traffic scores) are above the expected 100 line, meaning these sites have an overrepresentation of sites with low traffic scores compared to the US overall." width="700"></p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="comparing-categories-of-sites">COMPARING CATEGORIES OF SITES<a class="anchor" aria-label="anchor" href="#comparing-categories-of-sites"></a>
+</h2>
+<div class="section level3">
+<h3 id="compare-groups-of-sites-advanced">Compare groups of sites (advanced)<a class="anchor" aria-label="anchor" href="#compare-groups-of-sites-advanced"></a>
+</h3>
+<p><code><a href="../reference/ejamit_compare_types_of_places.html">ejamit_compare_types_of_places()</a></code> analyzes groups of
+sites. You provide a table of locations that has a column putting each
+site into a category. The categories can be whatever groups you want to
+compare, such as States, industries, or any other characteristic of the
+sites. The function runs <code><a href="../reference/ejamit.html">ejamit()</a></code> on each group separately,
+so each group gets its own overall results.
+<code><a href="../reference/ejam2barplot_sitegroups.html">ejam2barplot_sitegroups()</a></code> then draws one bar per group for
+one indicator.</p>
+<div class="section level4">
+<h4 id="groups-of-facilities-by-industry">Groups of facilities by industry<a class="anchor" aria-label="anchor" href="#groups-of-facilities-by-industry"></a>
+</h4>
+<p>This example compares facilities in three industries, defined by
+NAICS code.</p>
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">industries</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Pulp mills"</span> <span class="op">=</span> <span class="fl">322110</span>, <span class="st">"Aluminum"</span> <span class="op">=</span> <span class="fl">331313</span>, <span class="st">"Nonferrous smelting"</span> <span class="op">=</span> <span class="fl">331410</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Get the facilities in each industry, and note the industry of each facility</span></span>
+<span><span class="va">pts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">industries</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">industry</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/latlon_from_naics.html">latlon_from_naics</a></span><span class="op">(</span><span class="va">industries</span><span class="op">[[</span><span class="va">industry</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lat"</span>, <span class="st">"lon"</span><span class="op">)</span><span class="op">]</span>, industry <span class="op">=</span> <span class="va">industry</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Number of facilities in each industry</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">pts</span><span class="op">$</span><span class="va">industry</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;            Aluminum Nonferrous smelting          Pulp mills </span></span>
+<span><span class="co">#&gt;                 103                 109                  95</span></span></code></pre></div>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out_byindustry</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ejamit_compare_types_of_places.html">ejamit_compare_types_of_places</a></span><span class="op">(</span><span class="va">pts</span>, typeofsite <span class="op">=</span> <span class="va">pts</span><span class="op">$</span><span class="va">industry</span>, radius <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>The output is like the output of <code><a href="../reference/ejamit.html">ejamit()</a></code>, but the table
+<code>results_bytype</code> has one row per group, with the same
+indicators that <code><a href="../reference/ejamit.html">ejamit()</a></code> reports for each site. This plot
+shows the percentage of residents with low income within 1 mile of the
+facilities in each industry, as a ratio to the average in the States
+where those residents live.</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ejam2barplot_sitegroups.html">ejam2barplot_sitegroups</a></span><span class="op">(</span><span class="va">out_byindustry</span>, <span class="st">"ratio.to.state.avg.pctlowinc"</span>,</span>
+<span>                        xlab <span class="op">=</span> <span class="st">"Industry"</span>, ylab <span class="op">=</span> <span class="st">"Ratio to State average"</span>,</span>
+<span>                        main <span class="op">=</span> <span class="st">"Percent low income within 1 mile of facilities, by industry"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="analyzing_files/figure-html/barplot-sitegroups-industry-1.png" class="r-plt" alt="One bar per industry, ordered from highest to lowest ratio of percent low income near the facilities to the State average, with a line at a ratio of 1." width="825.6"></p>
+<p>A bar above the line at 1 means residents near that group of
+facilities are more likely to have low income than residents of their
+States overall.</p>
+</div>
+<div class="section level4">
+<h4 id="groups-of-sites-by-state">Groups of sites by State<a class="anchor" aria-label="anchor" href="#groups-of-sites-by-state"></a>
+</h4>
+<p>Sites can be grouped by location in the same way. This example uses
+only the example sites that are in Texas or Georgia, and groups them by
+State.</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pts_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">testpoints_1000</span><span class="op">)</span></span>
+<span><span class="va">pts_st</span><span class="op">$</span><span class="va">ST</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/state_from_latlon.html">state_from_latlon</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="va">pts_st</span><span class="op">$</span><span class="va">lat</span>, lon <span class="op">=</span> <span class="va">pts_st</span><span class="op">$</span><span class="va">lon</span><span class="op">)</span><span class="op">$</span><span class="va">ST</span></span>
+<span><span class="va">pts_st</span> <span class="op">&lt;-</span> <span class="va">pts_st</span><span class="op">[</span><span class="va">pts_st</span><span class="op">$</span><span class="va">ST</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"TX"</span>, <span class="st">"GA"</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">out_bystate</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ejamit_compare_types_of_places.html">ejamit_compare_types_of_places</a></span><span class="op">(</span><span class="va">pts_st</span>, typeofsite <span class="op">=</span> <span class="va">pts_st</span><span class="op">$</span><span class="va">ST</span>, radius <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>Some selected sites may have no residents within the study radius.
+The following counts show how many sites were selected and how many
+yielded valid results in each State.</p>
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">out_bystate</span><span class="op">$</span><span class="va">validstats</span>,</span>
+<span>     <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>State <span class="op">=</span> <span class="va">type</span>, selected <span class="op">=</span> <span class="va">sitecount</span>, with_valid_results <span class="op">=</span> <span class="va">valid</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   State selected with_valid_results</span></span>
+<span><span class="co">#&gt; 1    TX       71                 68</span></span>
+<span><span class="co">#&gt; 2    GA       24                 24</span></span></code></pre></div>
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ejam2barplot_sitegroups.html">ejam2barplot_sitegroups</a></span><span class="op">(</span><span class="va">out_bystate</span>, <span class="st">"ratio.to.state.avg.pctlowinc"</span>,</span>
+<span>                        xlab <span class="op">=</span> <span class="st">"State where the analyzed sites are located"</span>,</span>
+<span>                        ylab <span class="op">=</span> <span class="st">"Ratio to State average"</span>,</span>
+<span>                        main <span class="op">=</span> <span class="st">"Percent low income within 1 mile of the analyzed sites, by State"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="analyzing_files/figure-html/barplot-sitegroups-state-1.png" class="r-plt" alt="One bar for the analyzed sites in Georgia and one for the analyzed sites in Texas, showing the ratio of percent low income near those sites to the State average, with a line at a ratio of 1." width="825.6"></p>
+<p>Each bar describes only the residents who live within 1 mile of the
+analyzed sites in that State. It does not describe the State as a whole.
+The plot compares the sites in Texas to the sites in Georgia, and
+compares each group to the average in its own State. <a href="https://public-environmental-data-partners.github.io/EJAM/dev/reference/ejamit_compare_types_of_places.html">See
+more examples in the function reference.</a></p>
 </div>
 </div>
 </div>
