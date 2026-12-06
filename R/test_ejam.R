@@ -1043,7 +1043,7 @@ and all filenames listed there actually exist as in that folder called `test`.\n
       # names(x)
       ejam2table_tall(x)
       ejam2barplot(x)
-      ejam2barplot_sites(x)
+      print(ejam2barplot_sites(x))
       ejam2tableviewer(x)
 
       junk = ejam2excel(x, save_now = F, launchexcel = T)
@@ -1073,7 +1073,7 @@ and all filenames listed there actually exist as in that folder called `test`.\n
       names(x3)
       ejam2table_tall(x3)
       ejam2barplot(x3)
-      ejam2barplot_sites(x3)
+      print(ejam2barplot_sites(x3))
       ejam2tableviewer(x3 , filename = file.path(tempdir(), "ejam2tableviewer_3polygon_test.html")) # should be able to pick name
 
       junk = ejam2excel(x3, save_now = F, launchexcel = T)  ##  BUT NEED shp TO INCLUDE REPORT SNAPSHOT WITH MAP IN EXCEL TAB ! ,¡shp = shp
@@ -1100,7 +1100,7 @@ and all filenames listed there actually exist as in that folder called `test`.\n
       names(x2)
       ejam2table_tall(x2)
       ejam2barplot(x2)
-      ejam2barplot_sites(x2)
+      print(ejam2barplot_sites(x2))
       ejam2tableviewer(x2)
 
       junk = ejam2excel(x2, save_now = F, launchexcel = T)
