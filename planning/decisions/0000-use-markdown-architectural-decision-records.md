@@ -14,10 +14,11 @@ or replaced with a later decision when experience or conditions warrant.
 
 ### Where should these decision records be stored?
 
-Our Github ecosystem current includes four active GitHub repositories 
+Our ecosystem current includes four active GitHub repositories 
 for development (EJScreen, EJAM, EJAM-API, and EJSCREEN-Data-Processing) 
 and relies on a variety of other repositories for deployment 
 and reference. 
+
 - We could create a `decisions` folder in each repository 
 and try to segregate our decisions by which codebase they affect
 most directly. But our most important decisions are likely to have
@@ -42,9 +43,12 @@ The one omission I see in the MADR format is there is no
 provision for updating/refining an ADR rather than 
 replacing it whole with a later ADR. I propose adding 
 a simple `m.n` version number to each ADR and allowing the
-files to be modified with `n` numbers being used for small
-changes such as fixing typos or changing formatting and 
-`m` numbers being reserved for decision changes. (Yes, 
+files to be modified. 
+Major `m` numbers would be incremented only for substantive
+changes to the original decision. 
+Minor `n` numbers would be incremented for small
+changes such as clarifications, fixing typos, or changes to formatting. 
+(Yes, 
 a person could probably get this information from the
 git log for the file but having a visual indicator within
 the text itself should reduce confusion when the text
@@ -52,18 +56,19 @@ no longer matches a person's memory of the decision.)
 
 ### What process shall we use for creating and approving ADRs?
 
-The website team process, based on a brief overview in recent presentation, is:
+The website team process, based on a brief overview in a recent presentation, is:
+
 - Developer wants to achieve and then record agreement on a decision they think
-is important
-- Problem/decision details are circulated as Googe docs or in Rocket Chat threads
+is important.
+- Problem/decision details are circulated as Google Docs or in Rocket Chat threads
 until the group has reached a general consensus on the decision. 
 - Developer figures out the next ADR sequence number, generates 
-an .md file following the `nnnn-<title>` naming convention, 
+an `.md` file following the `nnnn-<title>.md` naming convention, 
 composes the content of that file in a branch named `adr-nnnn`, and,
 when ready, generates a pull request for the team to review. 
 - If all is going according to plan, the pull request discussion is
-limited to final refinements of the .md and doesn't devolve
-back into a long dicussion of the decision itself.
+limited to final refinements of the ADR write-up and doesn't devolve
+back into a long discussion of the decision itself.
 - When reviewed/approved, the ADR branch is merged into 
 the current active development branch.
 
@@ -72,7 +77,7 @@ the current active development branch.
 ### What decisions qualify for Architectural Decision Records?
 
 The MADR standard says ADRs should apply to "functional requirements of architectural
-signifigance". Our standard for ADRs will be looser. Documented decisions may apply to 
+significance". Our standard for ADRs will be looser. Documented decisions may apply to 
 technical architecture, operational procedures, or any other choices that the team
 wants to record and communicate to its future self and to others.
 
@@ -83,32 +88,35 @@ does not mean that any decision-record-like files that may already exist across 
 need to be found, reformatted, and moved. Decisions can migrate to the new format and structure when/if
 they need to be reviewed and either changed or affirmed.
 - We will store all of the ecosystem ADRs within a new `decisions` folder within the existing
-`planning` folder of the [EJAM repository](https://github.com/Public-Environmental-Data-Partners/EJAM/tree/main/planning). We've been centralizing user documentation into the EJAM repository 
+`planning` folder of the [EJAM repository](https://github.com/Public-Environmental-Data-Partners/EJAM/tree/main/planning). 
+We've been centralizing user documentation into the EJAM repository 
 over the course of our v4.2024 development, so it seems the obvious candidate for centralizing
 decision records.
 - We aren't placing our `decisions` folder within a `docs` folder as the website team did. 
-EJAM already uses a `docs` folder, generated during the build file, to store user documentation.
+EJAM already uses a `docs` folder, generated during the build, to store user documentation.
 - We won't start out with separate folders for the different codebases. If/when a developer
 proposes an ADR that seems single-purpose enough to warrant placement in a codebase-specific folder,
 they can propose that structure along with the ADR contents and the team can make a decision then.
 
 ### Format
 
-Chosen option: [MADR](https://adr.github.io/madr/). Of which, this document is a working example.
+We will use an adaptation of the [MADR format](https://adr.github.io/madr/). 
+This ADR serves as our working example.
 That format is working for the website team, looks perfectly adequate for our needs, 
 and there's no obvious reason to use something different. 
 Plus, consistency across
 PEDP projects seems like a virtue in itself and may make it easier for future contributors
 to move back and forth across PEDP projects.
 
-We will use a `Version n.m` line immediately under the title. The numbers reflect accepted
+We will include a `Version m.n` line immediately under the title. The numbers reflect accepted
 (merged) changes. They aren't incremented during the writing/editing/approval process.
 
 ### Process for creating and approving
 
-We will start with the same process described for the website teamabove. 
-The one detail we will have to work out 
-as we go along is how formal the review process needs to be and how do we determine
-the ADR has been approved. 
+We will start with the same process described for the website team above.
+An ADR will be considered accepted when its pull request has been merged.
+What we will have to work out 
+as we go along is how formal the PR review process should be 
+to determine we merge an ADR.
 (If we ever want to formalize that review/approval process, it could be added here
 and that would constitute a change to the major version number for this ADR.)
