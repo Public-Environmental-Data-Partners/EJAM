@@ -800,6 +800,18 @@ test_that("barplots use shared ratio colors through their existing wrappers", {
   expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("1", "2", "3", "4", "4"))
 })
 
+test_that("an infinite ratio keeps a zero-height bar with a note", {
+  ratios <- c(a = 0.5, b = Inf, c = 3, d = NA)
+  for (x in list(ratios, as.data.frame(as.list(ratios)))) {
+    built <- ggplot2::ggplot_build(plot_barplot_ratios(x, shortlabels = names(ratios)))
+    expect_equal(built$data[[1]]$y, c(0.5, 0, 3))
+    expect_identical(built$data[[3]]$label, "Avg is zero")
+    expect_equal(as.numeric(built$data[[3]]$x), 2)
+  }
+  p <- plot_barplot_ratios(c(a = 0.5, c = 3), shortlabels = c("a", "c"))
+  expect_length(p$layers, 2L)
+})
+
 test_that("Excel and county-map defaults retain their existing argument names and values", {
   ns <- asNamespace("EJAM")
   default <- function(fun, arg) eval(formals(fun)[[arg]], envir = ns)

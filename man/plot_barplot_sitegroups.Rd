@@ -47,6 +47,8 @@ use the configured ratio colors and a reference line at one. Percentiles
 use the configured percentile colors. Other numeric columns use one fill.
 Indicators stored as fractional percentages have percentage axis labels.
 The ggplot ranks finite values (percentiles must also be in 0 to 100).
+An infinite ratio means the average is zero. Its bar has zero height
+and the note "Avg is zero".
 Use \code{style = "base"} for base graphics arguments or bar midpoints.}
 }
 \value{

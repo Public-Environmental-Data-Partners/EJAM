@@ -67,13 +67,17 @@ test_that("site ggplots use the indicator's reference, units, and original row l
   expect_message(
     p <- ejam2barplot_sites(out, "ratio.to.state.avg.traffic.score", names.arg = labels,
                            main = "Traffic", sortby = FALSE, topn = 10),
-    "Excluded 2 of 6 rows"
+    "Excluded 1 of 6 rows"
   )
-  expect_equal(p$data$value, c(1, 1.05, 2, 3))
-  expect_equal(nlevels(p$data$name), 4L)
-  expect_equal(unname(p$scales$get_scales("x")$labels), labels[1:4])
+  # The infinite ratio stays as a zero-height bar with a note. The missing one is left out.
+  expect_equal(p$data$value, c(1, 1.05, 2, 3, 0))
+  expect_equal(nlevels(p$data$name), 5L)
+  expect_equal(unname(p$scales$get_scales("x")$labels), labels[1:5])
   expect_identical(p$scales$get_scales("fill")$name, "Ratio vs State Average")
-  expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("gray", "yellow", "orange", "red"))
+  built <- ggplot2::ggplot_build(p)
+  expect_identical(built$data[[1]]$fill, c("gray", "yellow", "orange", "red", "gray"))
+  expect_identical(built$data[[3]]$label, "Avg is zero")
+  expect_equal(as.numeric(built$data[[3]]$x), 5)
 
   expect_message(p <- ejam2barplot_sites(out, "state.pctile.traffic.score"), "Excluded 2 of 6 rows")
   expect_equal(p$data$value, c(100, 90, 80, 79.9))

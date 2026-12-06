@@ -1,6 +1,7 @@
 # EJAM (development version)
 
 - `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
+- Ratio barplots show an infinite ratio as a zero-height bar with the note "Avg is zero".
 
 # EJAM 4.2024.1 (December 2026)
 
