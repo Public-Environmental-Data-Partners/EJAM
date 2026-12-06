@@ -110,14 +110,19 @@ x = data.frame(sitenumber = 1:NROW(x), x)
 x
 ```
 
-Plot to compare sites, for just one residential population indicator
+```{r site-low-income-range, include=FALSE, eval=TRUE}
+lowinc_ratio <- out$results_bysite$ratio.to.state.avg.pctlowinc
+site_id <- out$results_bysite$ejam_uniq_id
+```
 
-This plot shows that % low income among residents at sites 5 and 6 is more than
-twice the relevant State average. It is near average at several other sites, and
-is less than half the State average at sites 4 and 10.
+Each bar compares the percentage of residents with low income within one mile
+of a site with the corresponding state average. A ratio of 1 means the two
+percentages are equal. The highest ratio is `r round(max(lowinc_ratio, na.rm = TRUE), 2)`
+at site `r site_id[which.max(lowinc_ratio)]`, and the lowest is
+`r round(min(lowinc_ratio, na.rm = TRUE), 2)` at site `r site_id[which.min(lowinc_ratio)]`.
 
-```{r ejam2barplot_sites10, fig.cap="Example of ejam2barplot_sites()", fig.alt="Example of ejam2barplot_sites() showing to state average percent low income, one bar per site, where sites 5 and 6 have ratios above 2", eval=TRUE, echo=TRUE}
-ejam2barplot_sites(out, "ratio.to.state.avg.pctlowinc", topn = 10, sortby = F)
+```{r ejam2barplot_sites10, fig.cap="Share of residents with low income near each site relative to the state average.", fig.alt="One bar per site, in site order. Bars above the line at 1 indicate a higher share of residents with low income than the state average.", eval=TRUE, echo=TRUE}
+ejam2barplot_sites(out, "ratio.to.state.avg.pctlowinc", topn = 10, sortby = FALSE)
 
 ## For raw values at key sites:
 # ejam2barplot_sites(out, "pctlowinc")

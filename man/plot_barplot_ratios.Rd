@@ -17,7 +17,9 @@ plot_barplot_ratios(
 }
 \arguments{
 \item{ratio.to.us.d.overall}{named list of a few ratios to plot, but see \code{\link[=ejam2barplot]{ejam2barplot()}}
-for an easier way to specify which indicator to show.}
+for an easier way to specify which indicator to show.
+An infinite ratio means the average is zero. Its bar has zero height
+and the note "Avg is zero".}
 
 \item{shortlabels}{optional, names to use for plot - should be same length as named list ratio.to.us.d.overall}
 

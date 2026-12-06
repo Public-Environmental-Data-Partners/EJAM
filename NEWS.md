@@ -2,9 +2,9 @@
 
 - Changed "EJSCREEN" all caps to "EJScreen", based on a decision by the PEDP EJAM/EJScreen team, since it is not an actual acronym. This affects vignettes (articles), help pages documenting functions or data, comments, and names of weblinks pointing to EJScreen (e.g., text shown in popups and tables).
 It was left as-is when it appears as all caps in repository names (EJSCREEN-Data-Processing), in file or path names ("EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv" or "EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv", data-raw/EJSCREEN_archived_pages, etc.), in variable names (VersionEJSCREEN, ReleaseDateEJSCREEN), and in environment variables (EJAM_EJSCREEN_BASEURL, etc.). These changes to avoid all caps EJSCREEN reverse what was done in EJAM 2.32.6 (September 2025) to use all caps consistently, by the way.
-
-
-
+- `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
+- `ejam2barplot_areafeatures()` now uses shorter and smaller x axis labels.
+- Ratio barplots show an infinite ratio as a zero-height bar with the note "Avg is zero".
 
 # EJAM 4.2024.1 (December 2026)
 
