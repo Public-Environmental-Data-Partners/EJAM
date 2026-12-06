@@ -158,7 +158,7 @@ Updating all the package’s data objects can be complicated because there
 are many different data objects of various types and formats and
 locations.</p>
 <p>The various data objects need to be updated at various frequencies –
-some only yearly, some as part of the broader EJSCREEN Annual Data
+some only yearly, some as part of the broader EJScreen Annual Data
 Update of demographic, environmental, and other indicators, and others
 when facility IDs and locations change (as often as possible, as when <a href="https://www.epa.gov/frs" class="external-link">EPA’s FRS</a> is updated). Some need to
 be updated only when the package features/code changes, such as the
@@ -250,10 +250,10 @@ exports (<code>ejscreen_us_pctile_lookup</code> and
 <code>ejscreen_dataset_creator_input</code> stage. This more general
 vignette focuses on the other datasets and storage/release mechanics
 used by EJAM. For EJAM v3, AS/GU/MP/VI are included at the blockgroup
-dataset, EJSCREEN export, and map-data visibility level with demographic
+dataset, EJScreen export, and map-data visibility level with demographic
 fields kept as <code>NA</code> and partial EPA environmental fields
 where available. See <a href="island-areas.html">Island Areas</a> for
-the user-facing coverage notes and live EJSCREEN layer inventory
+the user-facing coverage notes and live EJScreen layer inventory
 observed in May 2026.</p></li>
 <li><p><strong><em>Block Datasets</em></strong>: The <em>block</em> (not
 blockgroup) tables might be updated less often, but Census FIPS codes do
@@ -267,16 +267,16 @@ the <code>census2020download</code> package on GitHub for the function
 <li><p><strong><em>Facilities Datasets for creating updated proximity
 scores each year</em></strong>: Facility (and roadway) locations for key
 types of sites were used once a year to update several <a href="https://public-environmental-data-partners.github.io/EJAM/dev/articles/ejscreen-map-descriptions.html#environmental-burden-indicators">environmental
-indicators that are proximity scores in EJSCREEN</a>. The resulting
+indicators that are proximity scores in EJScreen</a>. The resulting
 environmental indicators are stored with EJAM, but these facility
-location datasets are not stored in EJAM. EJSCREEN obtains their
+location datasets are not stored in EJAM. EJScreen obtains their
 locations for mapping purposes, via an API accessing <a href="https://geopub.epa.gov/arcgis/rest/services/EMEF/efpoints/MapServer" class="external-link">hosted
 datasets with facility locations</a>. In general, scripts for updating
 environmental indicators (including documentation of sources of facility
 location data, etc.) <a href="https://github.com/Public-Environmental-Data-Partners/EJSCREEN-Data-Processing" class="external-link">were
 stored by EPA</a>. After 2025, new code for updating indicators may be
 found in this package’s <code>data-raw/</code> folder or in related
-non-EPA source repositories. Proximity scores in EJSCREEN as of
+non-EPA source repositories. Proximity scores in EJScreen as of
 2024-2026 were calculated based on the locations of these types of
 sites:</p></li>
 <li><p><a href="https://public-environmental-data-partners.github.io/EJAM/dev/articles/ejscreen-map-descriptions.html#traffic-proximity-and-volume">Major
@@ -297,13 +297,13 @@ analyze/report on</em></strong>:</p></li>
 </ul>
 <p>Facility locations and categories are used in EJAM to help a user
 specify sets of EPA-regulated facilities or other types of sites to
-analyze and report on in EJSCREEN reports, using their
+analyze and report on in EJScreen reports, using their
 <em>NAICS/SIC/MACT/program</em> information and coordinates. All of that
 information may need frequent updates because facilities open, close,
 relocate, or have their information corrected or otherwise updated.
 EPA’s FRS is the source for much of this information and the FRS is
 updated by EPA frequently and is available via an API. Through at least
-v2.32.8, EJAM (and therefore the community reports in EJSCREEN) used a
+v2.32.8, EJAM (and therefore the community reports in EJScreen) used a
 snapshot of the EPA FRS data rather than using an API to obtain the
 latest info on demand – that is something that could be changed in a
 future version. Facility-related info is stored in tables EJAM uses,
@@ -436,7 +436,7 @@ when planning updates:</p>
 <code>frs_by_programid</code>, <code>frs_by_naics</code>,
 <code>frs_by_sic</code>, and <code>frs_by_mact</code>. These may be
 refreshed when EPA FRS/facility data are updated.</p></li>
-<li><p><strong>EJSCREEN Annual Data Update</strong> currently includes
+<li><p><strong>EJScreen Annual Data Update</strong> currently includes
 <code>bgej.arrow</code>. It is calculated from the annual EJScreen/EJAM
 demographic and environmental pipeline and must match the installed
 package’s <code>blockgroupstats</code>, <code>usastats</code>, and
@@ -480,7 +480,7 @@ lat-lon coordinates, EJAM block ID</li>
 share of blockgroup population, EJAM block and blockgroup ID</li>
 <li>
 <code><a href="../reference/bgej.html">?bgej</a></code>.arrow: blockgroup-level statistics of EJ
-variables. This is part of the EJSCREEN Annual Data Update group and
+variables. This is part of the EJScreen Annual Data Update group and
 must match the package’s <code>blockgroupstats</code>
 </li>
 <li>
@@ -706,7 +706,7 @@ notes, and status remain intact.</p>
 <code>"Updated datasets for EJScreen/EJAM updated as of "</code> plus
 the <code>release_date</code> parameter.</p>
 <p>Make sure the intended new data objects are available as
-<code>.arrow</code> files. For an annual EJSCREEN data release,
+<code>.arrow</code> files. For an annual EJScreen data release,
 <code>bgej.arrow</code> is the critical package-coupled asset and must
 match the package version/release tag. Facility and geography Arrow
 tables may keep their values if they are still compatible; restamp the

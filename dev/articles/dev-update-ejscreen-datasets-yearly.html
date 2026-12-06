@@ -301,7 +301,7 @@ facility-code datasets such as <code>frs</code>,
 <code>frsprogramcodes</code>, <code>epa_programs</code>, NAICS, SIC, and
 MACT lookup tables. These can be refreshed when EPA facility data are
 updated, independently of the annual EJScreen-style pipeline.</p></li>
-<li><p><strong>EJSCREEN Annual Data Update</strong> includes the main
+<li><p><strong>EJScreen Annual Data Update</strong> includes the main
 pipeline stages: <code>bg_acs_raw</code>, <code>bg_acsdata</code>,
 <code>bg_envirodata</code>, <code>bg_extra_indicators</code>,
 <code>bg_geodata</code>, <code>blockgroupstats</code>,
@@ -336,7 +336,7 @@ boundaries change. Each year, when reviewing or updating datasets such
 as <code>blockwts</code>, also check the built-in
 <code>counties_shapefile</code> and <code>states_shapefile</code> and
 update them if necessary to match the release’s ACS geographic vintage.
-For the v3 Island Area decision and live EJSCREEN layer availability
+For the v3 Island Area decision and live EJScreen layer availability
 notes, see <a href="island-areas.html">Island Areas</a>.</p></li>
 <li><p><strong>Block Geography Updates</strong> include block-level
 geometry/index files such as <code>blockpoints</code>,
@@ -591,7 +591,7 @@ environmental or extra-indicator inputs.</td>
 <td>
 <code>"decennial2020"</code> uses 2020 Decennial Census population
 weights to apportion tract-only ACS tables to blockgroups, matching
-legacy EJSCREEN. <code>"acs"</code> uses same-vintage ACS blockgroup
+legacy EJScreen. <code>"acs"</code> uses same-vintage ACS blockgroup
 population weights.</td>
 </tr>
 <tr class="even">
@@ -886,7 +886,7 @@ pipeline. Review those settings carefully, especially the year, storage
 backend, stage formats, force flags, Island Areas settings,
 provisional-input flags, and prior validation target.</p>
 <p>For ACS 2024/v3 and later annual/release runs, AS/GU/MP/VI rows are
-added by default at the blockgroup dataset, EJSCREEN export, and
+added by default at the blockgroup dataset, EJScreen export, and
 map-data visibility level, in the same general style as the legacy
 EPA/EJScreen export. The default source for Island Areas row IDs, area
 fields, and available environmental fields is the archived EPA EJScreen
@@ -1209,20 +1209,20 @@ outputs are known to be current.</p>
 <h2 id="reviewing-the-ejscreen-export-schema">Reviewing the EJScreen Export Schema<a class="anchor" aria-label="anchor" href="#reviewing-the-ejscreen-export-schema"></a>
 </h2>
 <blockquote>
-<p><strong>EJSCREEN web-app layers (issue #395).</strong> The two
+<p><strong>EJScreen web-app layers (issue #395).</strong> The two
 block-group export files here <em>are</em> the web app’s main percentile
 layers: <code>ejscreen_export.csv</code> is the <strong>US
 percentiles</strong> block-group layer and
 <code>ejscreen_export_statepct.csv</code> is the <strong>State
 percentiles</strong> layer. Their columns match the
-<strong>235-field</strong> EJSCREEN FeatureServer schema exactly
+<strong>235-field</strong> EJScreen FeatureServer schema exactly
 (verified via <code>ejscreen_feature_server_fields()</code>;
 <code>OBJECTID</code>/<code>Shape__*</code> are added by ArcGIS on
 upload), and <code>ejscreen_export_schema_report.csv</code> validates
 each run.</p>
 </blockquote>
 <div class="section level3">
-<h3 id="ejscreen-web-app-extra-layers-produced-by-the-ejscreen_export-stage">EJSCREEN web-app extra layers produced by the ejscreen_export
+<h3 id="ejscreen-web-app-extra-layers-produced-by-the-ejscreen_export-stage">EJScreen web-app extra layers produced by the ejscreen_export
 stage<a class="anchor" aria-label="anchor" href="#ejscreen-web-app-extra-layers-produced-by-the-ejscreen_export-stage"></a>
 </h3>
 <p>When <code>EJAM_INCLUDE_EJSCREEN_EXPORT</code> is true, the
@@ -1254,7 +1254,7 @@ already in the national and state exports. Each adds the
 <p>This does <strong>not</strong> include the full EPA “extensive ACS”
 (~951 extra demographic breakdowns); only the indicators EJAM already
 computes are aggregated. A future enhancement can have this stage emit
-an EJSCREEN-formatted “extensive ACS” table built from extra indicators
+an EJScreen-formatted “extensive ACS” table built from extra indicators
 <strong>supplied as an input in the S3 folder</strong>, rather than
 newly calculated here.</p>
 </div>
@@ -1450,7 +1450,7 @@ pattern is:</p>
 <span><span class="va">avg.in.us</span> <span class="op">&lt;-</span> <span class="va">usastats</span><span class="op">[</span><span class="va">usastats</span><span class="op">$</span><span class="va">PCTILE</span> <span class="op">==</span> <span class="st">"mean"</span>, <span class="va">longlist</span><span class="op">]</span></span>
 <span><span class="fu">EJAM</span><span class="fu">:::</span><span class="fu"><a href="../reference/metadata_add_and_use_this.html">metadata_add_and_use_this</a></span><span class="op">(</span><span class="st">"avg.in.us"</span><span class="op">)</span></span></code></pre></div>
 <p>Confirm the exact metadata values before saving, especially ACS
-vintage, Census vintage, EJSCREEN/EJAM version, data source notes, and
+vintage, Census vintage, EJScreen/EJAM version, data source notes, and
 provisional reuse notes. <code>bgej</code> should be checked and saved
 through the pipeline stage files, then published as
 <code>bgej.arrow</code> in the <code>ejamdata</code> release tag

@@ -140,7 +140,7 @@ web app and a software toolkit:</p>
 <ul>
 <li><p><a href="webapp.html">EJAM can be used as a web app</a>,
 providing a simple user interface that lets anyone quickly see the
-results of a basic analysis. EJAM is what powered the EJSCREEN Multisite
+results of a basic analysis. EJAM is what powered the EJScreen Multisite
 Tool web application in late 2024/early 2025.</p></li>
 <li><p>EJAM is also an open-source software package (and local web app)
 for developers and analysts. It is an R package written in the <a href="https://www.r-project.org/" class="external-link">R programming language</a>, with
@@ -178,11 +178,11 @@ modeled exposure or risk, or cities/neighborhoods, etc.).</p></li>
 <h3 id="epa-data-methods">EPA Data &amp; Methods<a class="anchor" aria-label="anchor" href="#epa-data-methods"></a>
 </h3>
 <p>EJAM begins with residential population and environmental data and
-indicators. The default indicators are the ones used in EJSCREEN. It
-uses the same methods as EJSCREEN but in a way that is optimized for
+indicators. The default indicators are the ones used in EJScreen. It
+uses the same methods as EJScreen but in a way that is optimized for
 working with many locations at once.</p>
 <p>The tool runs either a polygon-based or proximity-based analysis at
-each location, just like EJSCREEN would provide a standard report for a
+each location, just like EJScreen would provide a standard report for a
 single location, except EJAM does this for each of a large number of
 locations very quickly.</p>
 </div>
@@ -210,8 +210,8 @@ summary report, plus more flexibility, accuracy, and speed than other
 tools have in the past. The website quickly provides results on the fly
 – The software was optimized to be extremely fast (allowing real-time
 exploratory work), while still using the same block-population
-calculation EJSCREEN has been using, making it more consistent with how
-EJSCREEN has always worked and more accurate than other approaches
+calculation EJScreen has been using, making it more consistent with how
+EJScreen has always worked and more accurate than other approaches
 (e.g., using “areal apportionment” of tracts or blockgroups, like some
 other tools have used).</p>
 <p><strong>Easy Ways to Specify the Places to Analyze</strong></p>
@@ -227,9 +227,9 @@ functions in an R package, to allow software developers or analysts to
 take advantage of these resources in running their own analyses or
 building or supplementing their own tools, websites, or mobile apps.</p>
 <p><strong>Accuracy and Spatial Resolution</strong></p>
-<p>EJAM and EJSCREEN use the same approach to characterizing populations
+<p>EJAM and EJScreen use the same approach to characterizing populations
 at each site, to maintain consistency and avoid confusion. Compared to
-other common approaches, EJSCREEN/EJAM use high-resolution buffering to
+other common approaches, EJScreen/EJAM use high-resolution buffering to
 provide more accurate information about which populations live inside a
 buffer, which is important in rural areas where a single blockgroup can
 cover a very large area. For circular buffers, internal points of Census
@@ -244,14 +244,14 @@ blocks (not blockgroups), which is very slow, or 2) using very
 high-resolution grids (for example, 30x30 meter grids), which require
 large amounts of storage and compute time.</p>
 <p>For EJAM v3, American Samoa, Guam, the Northern Mariana Islands, and
-the U.S. Virgin Islands can appear in blockgroup datasets, EJSCREEN
+the U.S. Virgin Islands can appear in blockgroup datasets, EJScreen
 export files, and map-facing blockgroup data with demographic fields
 kept as missing and partial EPA environmental fields where available.
 Point-buffer/radius analysis in those Island Areas should return no-data
 results because EJAM does not add Island Area blocks to the Census block
 helper files. See <a href="island-areas.html">Island Areas</a> for
 coverage notes and a summary of Island Area layers observed in the live
-EJSCREEN app in May 2026.</p>
+EJScreen app in May 2026.</p>
 <p>EJAM calculations also take note of which residences are near which
 sites, to avoid double-counting people in the summary statistics but
 still allow a user to view results for one site at a time. This is
@@ -272,14 +272,14 @@ distribution of distances within each residential population group.</p>
 <div class="section level3">
 <h3 id="data-updates-and-data-vintage">Data Updates and Data Vintage<a class="anchor" aria-label="anchor" href="#data-updates-and-data-vintage"></a>
 </h3>
-<p>EPA released EJSCREEN version 2.32 in August 2024 and took EJSCREEN
+<p>EPA released EJScreen version 2.32 in August 2024 and took EJScreen
 offline in January 2025, with no plans for any further development or
 updates. The same underlying dataset was used in EJAM version 2.32.0 and
-EJSCREEN version 2.32 released in late 2024. Non-EPA development of EJAM
+EJScreen version 2.32 released in late 2024. Non-EPA development of EJAM
 through version 2.32.8 (April 2026) still used that same dataset, based
 on American Community Survey (ACS) data for 2018-2022. In 2026, the EJAM
 v3 release line (versions v3.YYYY.0) introduced an annual ACS-vintage
-update — 2018-2022, 2019-2023, and 2020-2024 — so EJAM/EJSCREEN
+update — 2018-2022, 2019-2023, and 2020-2024 — so EJAM/EJScreen
 demographics can be up to two years newer than the last version EPA
 released. Each EJAM release uses one ACS vintage (see its
 <code>VersionACS</code>).</p>

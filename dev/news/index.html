@@ -92,8 +92,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="ejam-development-version">EJAM (development version)<a class="anchor" aria-label="anchor" href="#ejam-development-version"></a></h2>
-<ul><li>
+<h2 class="pkg-version" data-toc-text="4.2024.2" id="ejam-420242-unreleased">EJAM 4.2024.2 (unreleased)<a class="anchor" aria-label="anchor" href="#ejam-420242-unreleased"></a></h2>
+<ul><li>Changed “EJSCREEN” all caps to “EJScreen”, based on a decision by the PEDP EJAM/EJScreen team, since it is not an actual acronym. This affects vignettes (articles), help pages documenting functions or data, comments, and names of weblinks pointing to EJScreen (e.g., text shown in popups and tables). It was left as-is when it appears as all caps in repository names (EJSCREEN-Data-Processing), in file or path names (“EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv” or “EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv”, data-raw/EJSCREEN_archived_pages, etc.), in variable names (VersionEJSCREEN, ReleaseDateEJSCREEN), and in environment variables (EJAM_EJSCREEN_BASEURL, etc.). These changes to avoid all caps EJSCREEN reverse what was done in EJAM 2.32.6 (September 2025) to use all caps consistently, by the way.</li>
+<li>
 <code><a href="../reference/ejam2barplot_sites.html">ejam2barplot_sites()</a></code>, <code><a href="../reference/plot_barplot_sites.html">plot_barplot_sites()</a></code>, and their grouped-site counterparts (<code><a href="../reference/ejam2barplot_sitegroups.html">ejam2barplot_sitegroups()</a></code> and <code><a href="../reference/plot_barplot_sitegroups.html">plot_barplot_sitegroups()</a></code>) now return a ggplot by default. Use <code>style = "base"</code> for base graphics arguments and bar midpoints.</li>
 <li>
 <code><a href="../reference/ejam2barplot_areafeatures.html">ejam2barplot_areafeatures()</a></code> now uses shorter and smaller x axis labels.</li>
@@ -678,7 +679,7 @@
 <p>Improved the Community Report, Multisite Report, Spreadsheet</p>
 <ul><li>Report footer was edited, and can be customized now via <code><a href="../reference/ejam2report.html">ejam2report()</a></code>
 </li>
-<li>Report Title was revised: FIPS place name shown in header, lat/lon coordinates shown in 1-site report header, 1-site vs multisite named differently, says “EJSCREEN”” not “EJAM” in header as new defaults.</li>
+<li>Report Title was revised: FIPS place name shown in header, lat/lon coordinates shown in 1-site report header, 1-site vs multisite named differently, says “EJSCREEN” not “EJAM” in header as new defaults.</li>
 <li>Analysis Title (on reports) revised also</li>
 <li>Report Footer was revised (new params in <code><a href="../reference/ejam2report.html">ejam2report()</a></code> now define footer in community report, via new <code><a href="../reference/generate_report_footer.html">generate_report_footer()</a></code> helper)</li>
 <li>Multisite report is now rendered as html file automatically as soon as results are ready (and if analysis title is changed afterwards), so it will be available immediately if/when a user decides to download it. And spreadsheet download may be faster, as the server now does not have to re-render report for use in spreadsheet.</li>

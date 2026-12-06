@@ -130,7 +130,7 @@
 
 <dt id="arg-table">table<a class="anchor" aria-label="anchor" href="#arg-table"></a></dt>
 <dd><p>see <code><a href="https://walker-data.com/tidycensus/reference/get_acs.html" class="external-link">tidycensus::get_acs()</a></code></p>
-<p>EJSCREEN-relevant key tables are listed in the details section here.</p></dd>
+<p>EJScreen-relevant key tables are listed in the details section here.</p></dd>
 
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
@@ -213,7 +213,7 @@ instead of using acs_bybg(), which queried the API state-by-state.</p>
 tidycensus (&gt;= 1.8) now errors (no longer just warns) without one. Set it once with
 <code>tidycensus::census_api_key("YOUR KEY", install = TRUE)</code> (stores envt var CENSUS_API_KEY),
 then restart R. See <a href="https://walker-data.com/tidycensus/" class="external-link">tidycensus package help</a> and ?tidycensus::census_api_key.</p>
-<p>NOTES ON KEY TABLES IN ACS THAT ARE RELEVANT TO EJSCREEN:</p>
+<p>NOTES ON KEY TABLES IN ACS THAT ARE RELEVANT TO EJScreen:</p>
 <p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>x <span class="ot">&lt;-</span> tidycensus<span class="sc">::</span><span class="fu">load_variables</span>(<span class="fu">acs_endyear</span>(<span class="at">guess_census_has_published =</span> <span class="cn">TRUE</span>), <span class="st">"acs5"</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="do">## tables_ejscreen_acs</span></span>
 <span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>tables <span class="ot">=</span> tables_ejscreen_acs</span>
@@ -280,7 +280,7 @@ then restart R. See <a href="https://walker-data.com/tidycensus/" class="externa
 <span>             <span class="fu"><a href="fixcolnames.html">fixcolnames</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">newvars</span><span class="op">)</span>, <span class="st">'r'</span>, <span class="st">'long'</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span></span>
-<span><span class="co">## ACS tables and variables most relevant to EJSCREEN</span></span>
+<span><span class="co">## ACS tables and variables most relevant to EJScreen</span></span>
 <span></span>
 <span><span class="va">acsinfo</span> <span class="op">&lt;-</span> <span class="fu">tidycensus</span><span class="fu">::</span><span class="fu"><a href="https://walker-data.com/tidycensus/reference/load_variables.html" class="external-link">load_variables</a></span><span class="op">(</span><span class="fu"><a href="acs_endyear.html">acs_endyear</a></span><span class="op">(</span>guess_census_has_published <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, <span class="st">"acs5"</span><span class="op">)</span></span>
 <span><span class="co"># or x = EJAM:::acs_table_info()</span></span>

@@ -126,7 +126,7 @@ with new lat,lon columns</p>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">bgpts</span><span class="op">[</span><span class="fu"><a href="fips2stateabbrev.html">fips2stateabbrev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">bgfips</span>,<span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="va">myst</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="mapfast.html">mapfast</a></span><span class="op">(</span><span class="va">dat</span>, radius <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># same but popups have all the indicators from EJSCREEN</span></span>
+<span><span class="co"># same but popups have all the indicators from EJScreen</span></span>
 <span><span class="va">myst</span> <span class="op">&lt;-</span> <span class="st">"NY"</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">blockgroupstats</span><span class="op">[</span><span class="va">ST</span> <span class="op">==</span> <span class="va">myst</span>, <span class="op">]</span><span class="op">)</span></span>
 <span><span class="co"># add latlon cols by reference:</span></span>

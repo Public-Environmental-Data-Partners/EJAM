@@ -159,7 +159,7 @@ pipeline stages.</p></dd>
 
 <dt id="arg-acs-vars">acs_vars<a class="anchor" aria-label="anchor" href="#arg-acs-vars"></a></dt>
 <dd><p>variables to include in the ACS-only lookup stages. Defaults
-to current EJSCREEN/EJAM ACS indicators found in <code>bgstats</code>.</p></dd>
+to current EJScreen/EJAM ACS indicators found in <code>bgstats</code>.</p></dd>
 
 
 <dt id="arg-enviro-vars">enviro_vars<a class="anchor" aria-label="anchor" href="#arg-enviro-vars"></a></dt>
@@ -203,7 +203,7 @@ tables plus <code>bgej</code>.</p>
 calculations and lookup tables. The upstream envirodata stage can create it
 from the saved ACS stage before this function is called.</p>
 <p><code>pctunemployed</code> stays missing in <code>blockgroupstats</code> when the civilian labor
-force denominator is zero. For EJSCREEN-compatible percentile lookups, this
+force denominator is zero. For EJScreen-compatible percentile lookups, this
 helper treats those values as zero only when the broader unemployment-base
 denominator is also zero.</p>
     </div>

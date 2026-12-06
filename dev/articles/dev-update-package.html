@@ -16,8 +16,8 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Releasing a New Version of EJAM">
-<meta name="description" content="How to prepare, test, and cut an EJAM package release, and the matching ejamdata, web app, EJAM-API, and EJSCREEN updates">
-<meta property="og:description" content="How to prepare, test, and cut an EJAM package release, and the matching ejamdata, web app, EJAM-API, and EJSCREEN updates">
+<meta name="description" content="How to prepare, test, and cut an EJAM package release, and the matching ejamdata, web app, EJAM-API, and EJScreen updates">
+<meta property="og:description" content="How to prepare, test, and cut an EJAM package release, and the matching ejamdata, web app, EJAM-API, and EJScreen updates">
 <meta property="og:image" content="https://public-environmental-data-partners.github.io/EJAM/logo.svg">
 <meta name="robots" content="noindex">
 </head>
@@ -145,7 +145,7 @@ an older release.</p>
 the <code>ejamdata</code> Arrow release assets and <a href="dev-update-datasets.html#refreshing-frs-for-a-data-release">refreshing
 FRS data</a>
 </li>
-<li><a href="dev-update-ejscreen-datasets-yearly.html">Updating EJSCREEN
+<li><a href="dev-update-ejscreen-datasets-yearly.html">Updating EJScreen
 datasets annually (via the pipeline)</a></li>
 <li><a href="dev-update-documentation.html">Updating
 documentation</a></li>
@@ -213,7 +213,7 @@ build and deploy</td>
 </td>
 </tr>
 <tr class="odd">
-<td>EJSCREEN web app</td>
+<td>EJScreen web app</td>
 <td>Public-Environmental-Data-Partners/EJScreen (Azure)</td>
 <td>The displayed version number, then a manual deploy</td>
 <td>EJScreen <code>README.md</code>
@@ -229,7 +229,7 @@ documentation</a></td>
 </tr>
 </tbody>
 </table>
-<p>The web app, EJAM-API, and EJSCREEN each install or display a
+<p>The web app, EJAM-API, and EJScreen each install or display a
 <em>specific</em> EJAM version. Nothing updates them automatically when
 the package is released; each one needs its own small change and
 deploy.</p>
@@ -394,7 +394,7 @@ release workflow.</li>
 <li>
 <strong>Deploy and update the related repositories</strong>: web app
 (dev, then production), ejamdata “Latest” flag if needed, EJAM-API,
-EJSCREEN.</li>
+EJScreen.</li>
 <li>
 <strong>Back-merge</strong> <code>main</code> into
 <code>development</code> and clean up.</li>
@@ -436,7 +436,7 @@ depend on it.</p>
 <p><strong>Packaged datasets</strong> (<code>data/*.rda</code>,
 installed with the package):</p>
 <ul>
-<li>For an annual ACS/EJSCREEN update, follow <a href="dev-update-ejscreen-datasets-yearly.html">Updating EJSCREEN
+<li>For an annual ACS/EJScreen update, follow <a href="dev-update-ejscreen-datasets-yearly.html">Updating EJScreen
 datasets annually</a> and copy the accepted pipeline outputs into the
 package (<code>blockgroupstats</code>, <code>usastats</code>,
 <code>statestats</code>, and <code>avg.in.us</code>, which is derived
@@ -849,7 +849,7 @@ changes and the ejamdata release</a>).</p>
 </h3>
 <p>EJAM-API (Public-Environmental-Data-Partners/EJAM-API, deployed on
 Google Cloud Run behind api.ejanalysis.com) serves the community reports
-used by EJSCREEN and by links from the web app. After the tag
+used by EJScreen and by links from the web app. After the tag
 exists:</p>
 <ol style="list-style-type: decimal">
 <li>Update the default <code>EJAM_VERSION</code> in the EJAM-API
@@ -871,9 +871,9 @@ EJAM-API’s code changed since the last release, re-sync the copy
 following <code>inst/plumber/ejam-api/SYNC.md</code>.</p>
 </div>
 <div class="section level3">
-<h3 id="ejscreen">EJSCREEN<a class="anchor" aria-label="anchor" href="#ejscreen"></a>
+<h3 id="ejscreen">EJScreen<a class="anchor" aria-label="anchor" href="#ejscreen"></a>
 </h3>
-<p>The EJSCREEN web app (Public-Environmental-Data-Partners/EJScreen,
+<p>The EJScreen web app (Public-Environmental-Data-Partners/EJScreen,
 deployed on Azure behind ejscreen.ejanalysis.com) gets its reports from
 EJAM-API, so those update with the API. Its own displayed version number
 is set by hand. See “Updating the version number” in the EJScreen
@@ -886,11 +886,11 @@ then deploy to Azure.</p>
 <h3 id="two-data-vintages-at-once">Two data vintages at once<a class="anchor" aria-label="anchor" href="#two-data-vintages-at-once"></a>
 </h3>
 <p>When a new ACS vintage becomes the live line while the previous one
-stays available (frozen), the web app, EJAM-API, and EJSCREEN each need
+stays available (frozen), the web app, EJAM-API, and EJScreen each need
 a second deployment for the frozen version, with its own address. That
 is infrastructure work (for example, another ECS service and Terraform
 environment for the web app, another Cloud Run service for the API,
-another Azure app for EJSCREEN), plus Cloudflare configuration for the
+another Azure app for EJScreen), plus Cloudflare configuration for the
 addresses. Plan it before the new vintage replaces what the current
 addresses serve. The new vintage’s <em>package</em> release does not
 depend on it.</p>
@@ -938,7 +938,7 @@ new vintage’s version and data land in the same commit.</li>
 every data release has all 11 files.</li>
 <li>Merging into <code>dev-deploy</code> or <code>prod-deploy</code>
 deploys immediately, and deploys don’t queue.</li>
-<li>The web app, EJAM-API, and EJSCREEN don’t follow a release
+<li>The web app, EJAM-API, and EJScreen don’t follow a release
 automatically.</li>
 <li>
 <code>--match-head-commit</code> needs the pull request’s current
