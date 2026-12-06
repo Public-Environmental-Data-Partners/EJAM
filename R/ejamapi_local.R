@@ -92,9 +92,10 @@ ejamapi_local <- function(
     # so it cannot do this itself; on the deployed API the Docker image bakes
     # the data in instead.
     if (!exists("blockwts", envir = globalenv())) dataload_dynamic("blockwts")
-    # This background callr process attaches EJAM, so non-exported helpers
-    # must be resolved through the package namespace.
-    if (!EJAM:::localtree_exists()) indexblocks()
+    # indexblocks() checks for the index itself and builds it only if it is
+    # missing, so call it directly. This function runs in a separate R process
+    # where EJAM is attached, so only exported functions are visible here.
+    indexblocks()
 
     if (requireNamespace("beepr", quietly = TRUE)) {
       beepr::beep() # alerts when finished with package loading and ready
