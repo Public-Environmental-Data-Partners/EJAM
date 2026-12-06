@@ -14,7 +14,7 @@ or replaced with a later decision when experience or conditions warrant.
 
 ### Where should these decision records be stored?
 
-Our ecosystem current includes four active GitHub repositories 
+Our ecosystem currently includes four active GitHub repositories 
 for development (EJScreen, EJAM, EJAM-API, and EJSCREEN-Data-Processing) 
 and relies on a variety of other repositories for deployment 
 and reference. 
@@ -101,7 +101,6 @@ they can propose that structure along with the ADR contents and the team can mak
 ### Format
 
 We will use an adaptation of the [MADR format](https://adr.github.io/madr/). 
-This ADR serves as our working example.
 That format is working for the website team, looks perfectly adequate for our needs, 
 and there's no obvious reason to use something different. 
 Plus, consistency across
@@ -111,12 +110,14 @@ to move back and forth across PEDP projects.
 We will include a `Version m.n` line immediately under the title. The numbers reflect accepted
 (merged) changes. They aren't incremented during the writing/editing/approval process.
 
+This ADR serves as a working example of our adapted format.
+
 ### Process for creating and approving
 
 We will start with the same process described for the website team above.
 An ADR will be considered accepted when its pull request has been merged.
 What we will have to work out 
 as we go along is how formal the PR review process should be 
-to determine we merge an ADR.
+to determine when we merge the ADR.
 (If we ever want to formalize that review/approval process, it could be added here
 and that would constitute a change to the major version number for this ADR.)
