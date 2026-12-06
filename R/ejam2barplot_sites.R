@@ -57,11 +57,19 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
     }
     rows <- rows[eligible[rows]]
     if (!length(rows)) stop("No plottable sites for ", varname)
+    if (any(!eligible)) {
+      message("Excluded ", sum(!eligible), " of ", length(value),
+              " rows with unplottable values for ", varname, " before selecting bars.")
+    }
   }
   rows <- head(rows, min(topn, length(rows)))
   if (style == "ggplot") {
-    return(plot_barplot_helper(value[rows], names.arg[rows], main = main,
-                             xlab = xlab, ylab = ylab, vartype = vartype))
+    p <- plot_barplot_helper(value[rows], names.arg[rows], main = main,
+                             xlab = xlab, ylab = ylab, vartype = vartype)
+    if (varname %in% EJAM::names_pct_as_fraction_ejamit) {
+      p <- p + ggplot2::scale_y_continuous(labels = scales::label_percent())
+    }
+    return(p)
   }
   graphics::barplot(height = value[rows], names.arg = names.arg[rows],
                     main = main, xlab = xlab, ylab = ylab, ...)
@@ -76,7 +84,8 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
 #'  a table of site groups,
 #'  one row per type (group), column names at least varname (and "ejam_uniq_id" if names.arg not specified)
 #' @param varname name of a column in results_bytype, bar height
-#' @param names.arg optional vector of labels on the bars, like the types of sites represented by each group
+#' @param names.arg Optional group labels. With an older saved results table,
+#'   pass `names.arg = out$types` to recover the original group names.
 #' @param main optional, for barplot
 #' @param xlab optional, for barplot
 #' @param ylab optional, for barplot, plain English version of varname, indicator that is bar height
@@ -103,7 +112,14 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
   if (!(varname %in% colnames(results_bytype))) {
     stop("varname must be in colnames(results_bytype)")
   }
-  if (is.null(names.arg) || missing(names.arg)) {names.arg <- results_bytype$types}
+  if (is.null(names.arg)) {
+    names.arg <- results_bytype[["types"]]
+    if (is.null(names.arg)) names.arg <- results_bytype[["ejam_uniq_id"]]
+    if (all(is.na(names.arg))) {
+      message("Group names are unavailable. Using row numbers. Supply names.arg = out$types for group names.")
+      names.arg <- seq_len(nrow(results_bytype))
+    }
+  }
 
   plot_barplot_sites(results_bysite = results_bytype, varname = varname, names.arg = names.arg,
                      main = main, xlab = xlab, ylab = ylab,
@@ -131,10 +147,13 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 #'   ggplot with the styling used by [ejam2barplot()]. US and state ratios
 #'   use the configured ratio colors and a reference line at one. Percentiles
 #'   use the configured percentile colors. Other numeric columns use one fill.
+#'   Indicators stored as fractional percentages have percentage axis labels.
 #'   The ggplot ranks finite values (percentiles must also be in 0 to 100).
 #'   Use `style = "base"` for base graphics arguments or bar midpoints.
 #' @param ... Arguments passed to [graphics::barplot()] with `style = "base"`.
 #'   Customize the ggplot by adding ggplot2 layers to the returned object.
+#'   Use `ggplot2::coord_cartesian(ylim = ...)` to zoom. Adding a new y scale
+#'   replaces the built-in limits and axis formatting.
 #'
 #' @return A ggplot object by default. With `style = "base"`, the bar midpoints
 #'   from [graphics::barplot()].
@@ -150,10 +169,9 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 #' ejam2barplot_sites(out, "state.pctile.traffic.score", topn = 30)
 #'
 #' # Rank by the percentage of nearby residents with low income.
-#' # pctlowinc is stored as a fraction. Format the axis so 0.35 reads as 35%.
+#' # pctlowinc is stored as a fraction. The axis displays 0.35 as 35%.
 #' ejam2barplot_sites(out, "pctlowinc", topn = 30,
-#'                    ylab = "Residents with low income (%)") +
-#'   ggplot2::scale_y_continuous(labels = scales::label_percent())
+#'                    ylab = "Residents with low income (%)")
 #'
 #' # Rank by the traffic score in its original units.
 #' ejam2barplot_sites(out, "traffic.score", topn = 30)

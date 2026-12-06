@@ -18,13 +18,20 @@ test_that("grouped plots default to ggplot and support base graphics", {
                                           typeofsite = c("A", "B", "B", "C"))
   }))
   groups <- out$results_bytype
-  p <- plot_barplot_sitegroups(groups, "sitecount_unique", names.arg = out$types)
+  expect_identical(groups$ejam_uniq_id, out$types)
+  expect_identical(out$results_overall$typeofsite, out$types)
+  p <- plot_barplot_sitegroups(groups, "sitecount_unique")
   q <- ejam2barplot_sitegroups(out, "sitecount_unique")
   for (plot in list(p, q)) {
     expect_s3_class(plot, "ggplot")
     expect_equal(ggplot2::ggplot_build(plot)$data[[1]]$y, c(2, 1, 1))
     expect_identical(as.character(plot$data$name), c("B", "A", "C"))
   }
+  legacy <- data.frame(ejam_uniq_id = NA_character_, sitecount_unique = c(1, 2, 1))
+  expect_message(p <- plot_barplot_sitegroups(legacy, "sitecount_unique"), "Using row numbers")
+  expect_identical(as.character(p$data$name), c("2", "1", "3"))
+  p <- plot_barplot_sitegroups(legacy, "sitecount_unique", names.arg = out$types)
+  expect_identical(as.character(p$data$name), c("B", "A", "C"))
 
   ratio <- ejam2barplot_sitegroups(out, names_these_ratio_to_avg[1])
   expect_equal(ggplot2::ggplot_build(ratio)$data[[2]]$yintercept, 1)
@@ -57,15 +64,18 @@ test_that("site ggplots use the indicator's reference, units, and original row l
                       custom = c(-1, 0, 4, 3, 5, 8))
   out <- list(results_bysite = sites)
   labels <- c("Same", "B", "Same", "D", "E", "F")
-  p <- ejam2barplot_sites(out, "ratio.to.state.avg.traffic.score", names.arg = labels,
-                         main = "Traffic", sortby = FALSE, topn = 10)
+  expect_message(
+    p <- ejam2barplot_sites(out, "ratio.to.state.avg.traffic.score", names.arg = labels,
+                           main = "Traffic", sortby = FALSE, topn = 10),
+    "Excluded 2 of 6 rows"
+  )
   expect_equal(p$data$value, c(1, 1.05, 2, 3))
   expect_equal(nlevels(p$data$name), 4L)
   expect_equal(unname(p$scales$get_scales("x")$labels), labels[1:4])
   expect_identical(p$scales$get_scales("fill")$name, "Ratio vs State Average")
   expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("gray", "yellow", "orange", "red"))
 
-  p <- ejam2barplot_sites(out, "state.pctile.traffic.score")
+  expect_message(p <- ejam2barplot_sites(out, "state.pctile.traffic.score"), "Excluded 2 of 6 rows")
   expect_equal(p$data$value, c(100, 90, 80, 79.9))
   expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("red", "orange", "yellow", "gray"))
   expect_identical(p$scales$get_scales("fill")$name, "State percentile")
@@ -85,6 +95,13 @@ test_that("site ggplots use the indicator's reference, units, and original row l
   expect_equal(unname(p$scales$get_scales("x")$labels), labels[c(2, 4, 3)])
   expect_error(plot_barplot_sites(sites[5:6, ], "state.pctile.traffic.score", style = "ggplot"),
                "No plottable sites")
+})
+
+test_that("fractional indicators keep their values and display percentage ticks", {
+  out <- list(results_bysite = data.frame(pctlowinc = c(0.35, 0.4)))
+  p <- ejam2barplot_sites(out)
+  expect_equal(ggplot2::ggplot_build(p)$data[[1]]$y, c(0.4, 0.35))
+  expect_identical(p$scales$get_scales("y")$get_labels(c(0.35, 0.4)), c("35%", "40%"))
 })
 
 test_that("site percentiles use the configured standard bins and legend labels", {

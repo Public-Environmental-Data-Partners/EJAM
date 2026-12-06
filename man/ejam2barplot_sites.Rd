@@ -38,12 +38,15 @@ that provides the sort order}
 by default -- only shows top n sites.}
 
 \item{...}{Arguments passed to \code{\link[graphics:barplot]{graphics::barplot()}} with \code{style = "base"}.
-Customize the ggplot by adding ggplot2 layers to the returned object.}
+Customize the ggplot by adding ggplot2 layers to the returned object.
+Use \code{ggplot2::coord_cartesian(ylim = ...)} to zoom. Adding a new y scale
+replaces the built-in limits and axis formatting.}
 
 \item{style}{\code{"ggplot"} (default) returns a
 ggplot with the styling used by \code{\link[=ejam2barplot]{ejam2barplot()}}. US and state ratios
 use the configured ratio colors and a reference line at one. Percentiles
 use the configured percentile colors. Other numeric columns use one fill.
+Indicators stored as fractional percentages have percentage axis labels.
 The ggplot ranks finite values (percentiles must also be in 0 to 100).
 Use \code{style = "base"} for base graphics arguments or bar midpoints.}
 }
@@ -66,10 +69,9 @@ ejam2barplot_sites(out, "pctile.traffic.score", topn = 30)
 ejam2barplot_sites(out, "state.pctile.traffic.score", topn = 30)
 
 # Rank by the percentage of nearby residents with low income.
-# pctlowinc is stored as a fraction. Format the axis so 0.35 reads as 35\%.
+# pctlowinc is stored as a fraction. The axis displays 0.35 as 35\%.
 ejam2barplot_sites(out, "pctlowinc", topn = 30,
-                   ylab = "Residents with low income (\%)") +
-  ggplot2::scale_y_continuous(labels = scales::label_percent())
+                   ylab = "Residents with low income (\%)")
 
 # Rank by the traffic score in its original units.
 ejam2barplot_sites(out, "traffic.score", topn = 30)

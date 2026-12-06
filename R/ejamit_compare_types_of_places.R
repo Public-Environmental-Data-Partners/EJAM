@@ -436,9 +436,9 @@ ejamit_compare_types_of_places <- function(sitepoints = NULL, typeofsite = NULL,
 
   # print(data.frame(sitecount = as.vector(out$sitecount_bytype), out$results_overall[ , c("typeofsite", "pop")]))
 
+  # Each summary row represents a group, so its identifier is the group name.
+  out$results_bytype$ejam_uniq_id <- out$types
   out$results_overall <- out$results_bytype # overall is the name needed in ejam2excel() etc.
-  out$results_overall$ejam_uniq_id <- out$types # NOTE: this for the "overall" table 1 row per type
-  #   is the code of each type, not typical ejam_uniq_id of 1:N
   names(out$results_overall) <- gsub("ejam_uniq_id", "typeofsite", names(out$results_overall)) # make it more clear by naming it this way
 
   # create some summary stats across the site types

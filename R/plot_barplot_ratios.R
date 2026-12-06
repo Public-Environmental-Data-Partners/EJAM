@@ -221,8 +221,8 @@ add_barplot_bins <- function(p, vartype, colorfills) {
   cuts <- scheme$colorbins
   if (is.null(colorfills)) colorfills <- scheme$colorfills
   # Keep the bin identity even if two bins use the same fill.
-  bin_ids <- make.unique(unname(colorfills))
-  palette <- stats::setNames(colorfills, bin_ids)
+  bin_ids <- as.character(seq_along(colorfills))
+  palette <- stats::setNames(as.character(colorfills), bin_ids)
   if (ratio) {
     fills <- ratio2color(p$data$value, colorbins = cuts, colorfills = palette)
     reference <- paste(reference, "Average")
