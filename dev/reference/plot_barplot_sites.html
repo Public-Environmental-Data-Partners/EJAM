@@ -110,7 +110,8 @@ a quick way to plot a calculated variable at each site, which ejam2barplot_sites
 <span>  ylab <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sortby <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  topn <span class="op">=</span> <span class="fl">5</span>,</span>
-<span>  <span class="va">...</span></span>
+<span>  <span class="va">...</span>,</span>
+<span>  style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ggplot"</span>, <span class="st">"base"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -153,12 +154,28 @@ that provides the sort order</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>passed to graphics::barplot()</p></dd>
+<dd><p>Arguments passed to <code><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">graphics::barplot()</a></code> with <code>style = "base"</code>.
+Customize the ggplot by adding ggplot2 layers to the returned object.
+Use <code>ggplot2::coord_cartesian(ylim = ...)</code> to zoom. Adding a new y scale
+replaces the built-in limits and axis formatting.</p></dd>
+
+
+<dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
+<dd><p><code>"ggplot"</code> (default) returns a
+ggplot with the styling used by <code><a href="ejam2barplot.html">ejam2barplot()</a></code>. US and state ratios
+use the configured ratio colors and a reference line at one. Percentiles
+use the configured percentile colors. Other numeric columns use one fill.
+Indicators stored as fractional percentages have percentage axis labels.
+The ggplot ranks finite values (percentiles must also be in 0 to 100).
+An infinite ratio means the average is zero. Its bar has zero height
+and the note "Avg is zero".
+Use <code>style = "base"</code> for base graphics arguments or bar midpoints.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>same as <code><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">graphics::barplot()</a></code></p>
+    <p>A ggplot object by default. With <code>style = "base"</code>, the bar midpoints
+from <code><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">graphics::barplot()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -167,12 +184,29 @@ that provides the sort order</p></dd>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="co"># Quickly compare top few sites by population count nearby</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="va">out</span> <span class="op">&lt;-</span> <span class="va">testoutput_ejamit_100pts_1miles</span></span>
+<span></span>
+<span><span class="co"># Rank by ratio to average. A traffic ratio of 2 means twice the US average.</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"ratio.to.avg.traffic.score"</span>, topn <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Rank by percentile, using the US or the state as the reference.</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"pctile.traffic.score"</span>, topn <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"state.pctile.traffic.score"</span>, topn <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Rank by the percentage of nearby residents with low income.</span></span>
+<span><span class="co"># pctlowinc is stored as a fraction. The axis displays 0.35 as 35%.</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"pctlowinc"</span>, topn <span class="op">=</span> <span class="fl">30</span>,</span>
+<span>                   ylab <span class="op">=</span> <span class="st">"Residents with low income (%)"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Rank by the traffic score in its original units.</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"traffic.score"</span>, topn <span class="op">=</span> <span class="fl">30</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Quickly compare top few sites by population count nearby</span></span>
 <span><span class="va">out</span> <span class="op">&lt;-</span> <span class="fu">data.table</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">testoutput_ejamit_10pts_1miles</span><span class="op">)</span></span>
 <span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"pop"</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Show all 10,</span></span>
-<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"traffic.score"</span>, topn <span class="op">=</span> <span class="fl">10</span>, cex.names <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span>
+<span><span class="co"># Use base graphics to set the site label size.</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"traffic.score"</span>, topn <span class="op">=</span> <span class="fl">10</span>, cex.names <span class="op">=</span> <span class="fl">0.8</span>, style <span class="op">=</span> <span class="st">"base"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Sort by site id</span></span>
 <span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"blockcount_near_site"</span>, topn <span class="op">=</span> <span class="fl">10</span>,</span>
@@ -184,7 +218,7 @@ that provides the sort order</p></dd>
 <span><span class="fu">plot_barplot_sites</span><span class="op">(</span><span class="va">sites</span>, <span class="st">"log_traffic"</span>, ylab <span class="op">=</span> <span class="st">"Traffic Score (log10 scale)"</span>, topn <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># On a large monitor, 100 sites with legible labels if the window is wide enough</span></span>
-<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">testoutput_ejamit_100pts_1miles</span>, topn <span class="op">=</span> <span class="fl">100</span>, cex.names <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">testoutput_ejamit_100pts_1miles</span>, topn <span class="op">=</span> <span class="fl">100</span>, cex.names <span class="op">=</span> <span class="fl">0.4</span>, style <span class="op">=</span> <span class="st">"base"</span><span class="op">)</span></span>
 <span></span></code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

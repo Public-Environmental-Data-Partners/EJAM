@@ -207,12 +207,12 @@ type, there is a warning and those sites are marked as not valid.</p>
 <span>     <span class="va">pts</span>, typeofsite <span class="op">=</span> <span class="va">pts</span><span class="op">$</span><span class="va">REGION</span><span class="op">)</span></span>
 <span></span>
 <span>   <span class="va">dvarname</span> <span class="op">&lt;-</span> <span class="va">names_d</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span></span>
-<span>   <span class="fu"><a href="ejam2barplot_sitegroups.html">ejam2barplot_sitegroups</a></span><span class="op">(</span><span class="va">out_byregion</span>, <span class="va">dvarname</span><span class="op">)</span></span>
+<span>   <span class="co"># Use base graphics to add a US average line with abline().</span></span>
+<span>   <span class="fu"><a href="ejam2barplot_sitegroups.html">ejam2barplot_sitegroups</a></span><span class="op">(</span><span class="va">out_byregion</span>, <span class="va">dvarname</span>, style <span class="op">=</span> <span class="st">"base"</span><span class="op">)</span></span>
 <span>   <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="usastats_means.html">usastats_means</a></span><span class="op">(</span><span class="va">dvarname</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span>   <span class="fu"><a href="ejam2barplot_sitegroups.html">ejam2barplot_sitegroups</a></span><span class="op">(</span><span class="va">out_byregion</span>, <span class="st">"ratio.to.avg.pctmin"</span>,</span>
-<span>      main <span class="op">=</span> <span class="st">"By EPA Region"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span>   <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>      main <span class="op">=</span> <span class="st">"By EPA Region"</span><span class="op">)</span> <span class="op">+</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_cartesian.html" class="external-link">coord_cartesian</a></span><span class="op">(</span>ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span>   <span class="co"># Analyze by State (slow! e.g., may take 2-3 minutes</span></span>
 <span>   <span class="co"># for 1,000 sites state by state)</span></span>
@@ -220,7 +220,7 @@ type, there is a warning and those sites are marked as not valid.</p>
 <span>   <span class="va">out_bystate</span> <span class="op">&lt;-</span> <span class="fu">ejamit_compare_types_of_places</span><span class="op">(</span><span class="va">pts</span>, typeofsite <span class="op">=</span> <span class="va">pts</span><span class="op">$</span><span class="va">ST</span><span class="op">)</span></span>
 <span></span>
 <span>   <span class="fu"><a href="ejam2barplot_sitegroups.html">ejam2barplot_sitegroups</a></span><span class="op">(</span><span class="va">out_bystate</span>, <span class="st">"sitecount_unique"</span>,</span>
-<span>     names.arg <span class="op">=</span> <span class="va">out_bystate</span><span class="op">$</span><span class="va">types</span>, topn <span class="op">=</span> <span class="fl">52</span>, cex.names <span class="op">=</span> <span class="fl">0.5</span>,</span>
+<span>     names.arg <span class="op">=</span> <span class="va">out_bystate</span><span class="op">$</span><span class="va">types</span>, topn <span class="op">=</span> <span class="fl">52</span>, cex.names <span class="op">=</span> <span class="fl">0.5</span>, style <span class="op">=</span> <span class="st">"base"</span>,</span>
 <span>     main <span class="op">=</span> <span class="st">"Sites by State"</span><span class="op">)</span></span>
 <span></span>
 <span>  <span class="co"># }</span></span>

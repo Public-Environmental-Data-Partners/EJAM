@@ -243,17 +243,16 @@ within X mile radius vs Statewide</p>
 <span><span class="co">#&gt; 8           8                         0.29                    0.67</span></span>
 <span><span class="co">#&gt; 9           9                         0.53                    1.36</span></span>
 <span><span class="co">#&gt; 10         10                         1.29                    1.10</span></span></code></pre></div>
-<p>Plot to compare sites, for just one residential population
-indicator</p>
-<p>This plot shows that % low income among residents at sites 5 and 6 is
-more than twice the relevant State average. It is near average at
-several other sites, and is less than half the State average at sites 4
-and 10.</p>
+<p>Each bar compares the percentage of residents with low income within
+one mile of a site with the corresponding state average. A ratio of 1
+means the two percentages are equal. The highest ratio is 1.32 at site
+5, and the lowest is 0.29 at site 8.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"ratio.to.state.avg.pctlowinc"</span>, topn <span class="op">=</span> <span class="fl">10</span>, sortby <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/ejam2barplot_sites.html">ejam2barplot_sites</a></span><span class="op">(</span><span class="va">out</span>, <span class="st">"ratio.to.state.avg.pctlowinc"</span>, topn <span class="op">=</span> <span class="fl">10</span>, sortby <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <div class="figure">
-<img src="distances_files/figure-html/ejam2barplot_sites10-1.png" class="r-plt" alt="Example of ejam2barplot_sites() showing to state average percent low income, one bar per site, where sites 5 and 6 have ratios above 2" width="672"><p class="caption">
-Example of ejam2barplot_sites()
+<img src="distances_files/figure-html/ejam2barplot_sites10-1.png" class="r-plt" alt="One bar per site, in site order. Bars above the line at 1 indicate a higher share of residents with low income than the state average." width="672"><p class="caption">
+Share of residents with low income near each site relative to the state
+average.
 </p>
 </div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
