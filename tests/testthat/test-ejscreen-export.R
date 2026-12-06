@@ -180,7 +180,7 @@ test_that("calc_ejscreen_export adds EJ percentile and map helper fields from lo
   expect_equal(out$T_D2_PM25, c("50 %ile", "100 %ile"))
 })
 
-test_that("calc_ejscreen_export uses EJSCREEN-compatible unemployment zero-denominator values", {
+test_that("calc_ejscreen_export uses EJScreen-compatible unemployment zero-denominator values", {
   blockgroupstats <- data.frame(
     bgfips = c("100010001001", "100010001002", "100010001003"),
     pctunemployed = c(NA_real_, NA_real_, NA_real_),
@@ -683,7 +683,7 @@ test_that("ejscreen_dataset_creator_input_fields matches dataset-creator column 
   ))
 })
 
-test_that("EJSCREEN map helper fields use historical bins and current text", {
+test_that("EJScreen map helper fields use historical bins and current text", {
   expect_equal(
     EJAM:::calc_ejscreen_map_bin(c(NA, -1, 0, 9, 10, 89, 90, 94, 95, 100, 101)),
     c(NA_integer_, NA_integer_, 1L, 1L, 2L, 9L, 10L, 10L, 11L, 11L, NA_integer_)

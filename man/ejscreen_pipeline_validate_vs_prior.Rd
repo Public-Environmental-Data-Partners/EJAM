@@ -29,7 +29,7 @@ Invisibly returns a list with class
 Compare a new pipeline dataset to a prior version
 }
 \details{
-This diagnostic helper is intended for annual EJSCREEN/EJAM data updates. It
+This diagnostic helper is intended for annual EJScreen/EJAM data updates. It
 compares a newly created table, such as \code{bg_acsdata}, \code{blockgroupstats},
 \code{usastats}, or \code{statestats}, with a prior or reference version of the same
 table. It reports row/column count differences, column-name differences,

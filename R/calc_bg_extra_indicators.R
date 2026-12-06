@@ -1,6 +1,6 @@
 ###################################################### #
 
-#' Extra blockgroup indicators used by the EJSCREEN/EJAM pipeline
+#' Extra blockgroup indicators used by the EJScreen/EJAM pipeline
 #'
 #' @details `bg_extra_indicators` is for blockgroup-level fields that are not
 #' ACS-derived `bg_acsdata` columns and are not environmental raw-score

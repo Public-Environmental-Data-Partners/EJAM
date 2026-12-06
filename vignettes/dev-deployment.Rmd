@@ -190,7 +190,7 @@ also be run by hand, but it has no input; it rebuilds the pinned version.
    Actions deploys production. Then check the same things on the production app.
 
 For the release steps around a deploy (tagging, the `ejamdata` release, EJAM-API
-and EJSCREEN updates), see
+and EJScreen updates), see
 [Releasing a New Version of EJAM](dev-update-package.html).
 
 ### PDF checks

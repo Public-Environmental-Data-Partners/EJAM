@@ -66,7 +66,7 @@ test_that("calc_ejscreen_stats excludes percapincome from default lookup stages"
   expect_false("percapincome" %in% names(out$statestats))
 })
 
-test_that("calc_ejscreen_stats uses EJSCREEN-compatible unemployment lookup values", {
+test_that("calc_ejscreen_stats uses EJScreen-compatible unemployment lookup values", {
   bgstats <- data.frame(
     bgfips = sprintf("10001000100%s", 1:4),
     ST = c("DE", "DE", "RI", "RI"),

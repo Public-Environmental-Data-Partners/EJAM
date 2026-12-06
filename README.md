@@ -18,8 +18,8 @@ quickly see residential population and environmental information
 aggregated within and across hundreds or thousands of places, all at the
 same time.
 
-EJAM is tightly integrated with EJSCREEN. It provides EJSCREEN’s
-reports, and it is the “multisite tool” for EJSCREEN. It also can be
+EJAM is tightly integrated with EJScreen. It provides EJScreen’s
+reports, and it is the “multisite tool” for EJScreen. It also can be
 used independently as a web app or in RStudio for analysis.
 
 ## What Can You Do with EJAM?
@@ -77,8 +77,8 @@ See <https://ejamapi.ejanalysis.com>
 ### web app hosting
 
 A (non-EPA) version of the EJAM web app may be found from within the
-[EJSCREEN app](https://ejscreen.ejanalysis.com) (at the bottom of the
-list under the “Tools” tab in EJSCREEN), or directly via this link:
+[EJScreen app](https://ejscreen.ejanalysis.com) (at the bottom of the
+list under the “Tools” tab in EJScreen), or directly via this link:
 <https://ejam.ejanalysis.com>
 
 For information about how to host the web app, see [Deploying the Web

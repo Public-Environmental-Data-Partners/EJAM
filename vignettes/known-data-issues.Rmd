@@ -67,17 +67,17 @@ place's county code may not work for those places.
 ## State averages are blockgroup averages
 
 A report's "state average" for an indicator is the average across the state's
-blockgroups, as in EJSCREEN. It is not the average for the state's residents,
+blockgroups, as in EJScreen. It is not the average for the state's residents,
 which would weight each blockgroup by its population. As a result, an analysis
 of an entire state can show a ratio to the state average that is slightly
 different from 1
 ([EJAM issue 66](https://github.com/Public-Environmental-Data-Partners/EJAM/issues/66)).
 
-## Small percentile differences from the EJSCREEN map layers
+## Small percentile differences from the EJScreen map layers
 
 For 98 blockgroups, the percentile EJAM reports for drinking water
 non-compliance (77 blockgroups) or ozone (21 blockgroups) differs from the
-percentile in the EJSCREEN map layers by 1 to 3 percentile points. The indicator
+percentile in the EJScreen map layers by 1 to 3 percentile points. The indicator
 values themselves are identical. The difference comes from how tied values are
 ranked when they differ only by floating-point rounding. Percentiles of the EJ
 indexes are not affected.

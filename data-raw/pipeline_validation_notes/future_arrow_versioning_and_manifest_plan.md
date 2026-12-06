@@ -28,7 +28,7 @@ The refactor should preserve the distinction among these groups because they hav
 | Category | Meaning | Example files |
 | --- | --- | --- |
 | Facility Data Updates | Facility and program lookup data that can update independently of ACS/EJScreen annual releases. | `frs`, `frs_by_programid`, `frs_by_naics`, `frs_by_sic`, `frs_by_mact`, NAICS/SIC/MACT metadata |
-| EJSCREEN Annual Data Update | Annual EJScreen/EJAM blockgroup indicator outputs that must be pinned to a package or EJScreen release. | `bgej`, possibly other release-coupled annual outputs |
+| EJScreen Annual Data Update | Annual EJScreen/EJAM blockgroup indicator outputs that must be pinned to a package or EJScreen release. | `bgej`, possibly other release-coupled annual outputs |
 | Blockgroup Geography Updates | Blockgroup identifier, point, population, and weight helpers that change when blockgroup IDs, coordinates, or tract/BG relationships change. | `bgid2fips`, `blockwts`, `bgpts`, `bg_cenpop2020` |
 | Block Geography Updates | Block-level helper files that change when block IDs, block coordinates, or block-to-BG mappings change. | `blockpoints`, `quaddata`, `blockid2fips` |
 

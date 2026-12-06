@@ -7,7 +7,7 @@
 
 The hosted app crashes on large analyses (10k points at 3.1 mi on prod with 7 GB and on dev with 6 GB; 10k at 2 mi on dev) because the single R process runs out of memory.
 
-- **Where:** inside `doaggregate()`, during the "Joining blockgroups to EJSCREEN indicators" step that #504 reports.
+- **Where:** inside `doaggregate()`, during the "Joining blockgroups to EJScreen indicators" step that #504 reports.
 - **Why:** much of the peak is full copies of large tables made along the way, not the results themselves.
 - **Starting point:** the idle app already uses about 3 GB. It creeps to about 4–5 GB once anyone has used summary indexes, a FIPS analysis or a NAICS/SIC search, because those datasets stay loaded. Every user in a container shares that one process and its headroom.
 - **Report download is a second risk:** pandoc used 4.85 GB to build the 37 MB report for 10k sites; 97% of that file is map popups.

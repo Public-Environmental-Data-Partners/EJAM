@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_threshold_layers.R
 \name{calc_ejscreen_threshold_layers_from_exports}
 \alias{calc_ejscreen_threshold_layers_from_exports}
-\title{Build the four EJSCREEN threshold layers from the national + state exports}
+\title{Build the four EJScreen threshold layers from the national + state exports}
 \usage{
 calc_ejscreen_threshold_layers_from_exports(
   national = NULL,

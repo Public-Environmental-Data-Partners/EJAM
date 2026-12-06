@@ -5,7 +5,7 @@
 
 ###################################################### #
 
-#' utility to calculate annually for EJSCREEN the updated ACS data available at only tract resolution (% disability & language detail)
+#' utility to calculate annually for EJScreen the updated ACS data available at only tract resolution (% disability & language detail)
 #' @details
 #' This is now typically orchestrated by [calc_ejscreen_dataset()] and the
 #' staged pipeline recipe/config helpers documented in
@@ -58,7 +58,7 @@
 #'   is performed for tract-resolution tables.
 #' @param tract_weight_source source for blockgroup-to-tract apportionment
 #'   weights. `"decennial2020"` uses 2020 Decennial Census population weights,
-#'   matching the legacy EJSCREEN approach. `"acs"` uses same-vintage ACS
+#'   matching the legacy EJScreen approach. `"acs"` uses same-vintage ACS
 #'   blockgroup population from `acs_raw` or downloads it when needed.
 #'
 #' @return data.table, one row per blockgroup (not tract)

@@ -20,7 +20,7 @@ test_that("ejamapi_wake_js() returns NULL when there is nothing to wake", {
   # API marked down
   expect_null(ejamapi_wake_js(baseurl = "https://api.example.org", reports = api_report, is_down = TRUE))
   # no report link uses the API
-  other <- list(list(header = "EJSCREEN Map", text = "EJSCREEN", FUN = url_ejscreenmap))
+  other <- list(list(header = "EJScreen Map", text = "EJScreen", FUN = url_ejscreenmap))
   expect_null(ejamapi_wake_js(baseurl = "https://api.example.org", reports = other, is_down = FALSE))
   expect_null(ejamapi_wake_js(baseurl = "https://api.example.org", reports = list(), is_down = FALSE))
   # unusable address

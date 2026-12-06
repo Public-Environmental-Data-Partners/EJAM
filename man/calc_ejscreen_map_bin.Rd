@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_export.R
 \name{calc_ejscreen_map_bin}
 \alias{calc_ejscreen_map_bin}
-\title{Calculate EJSCREEN map color bins}
+\title{Calculate EJScreen map color bins}
 \usage{
 calc_ejscreen_map_bin(
   x,
@@ -18,10 +18,10 @@ calc_ejscreen_map_bin(
 Integer vector of bin numbers, as long as \code{x}.
 }
 \description{
-Calculate EJSCREEN map color bins
+Calculate EJScreen map color bins
 }
 \details{
-Percentiles use a 0-100 scale. The default historical EJSCREEN bins
+Percentiles use a 0-100 scale. The default historical EJScreen bins
 are 0-9 (bin 1), 10-19 (bin 2), through 80-89 (bin 9), 90-94 (bin 10),
 and 95-100 (bin 11). A cutoff belongs to the higher bin, including
 fractional percentiles. Missing or out-of-range values return \code{NA_integer_}.

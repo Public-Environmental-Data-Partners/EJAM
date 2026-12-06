@@ -1,6 +1,6 @@
 ###################################################### #
 
-# Optional helpers for applying authoritative EJSCREEN-style reference values
+# Optional helpers for applying authoritative EJScreen-style reference values
 # to selected environmental fields when creating or repairing a bg_envirodata
 # source stage. Normal annual and replication runs should use bg_envirodata
 # as-is after that source stage has been corrected. In particular, the
@@ -59,7 +59,7 @@ ejscreen_reference_enviro_var_map <- function(stage_names,
   mh <- validate_map_headernames_ejscreen_names(mapping_for_names)
   rename_columns <- intersect(rename_columns, names(mh))
   if (length(rename_columns) == 0) {
-    stop("mapping_for_names does not have any usable EJSCREEN naming columns", call. = FALSE)
+    stop("mapping_for_names does not have any usable EJScreen naming columns", call. = FALSE)
   }
   mh <- mh[!is_blank_string(mh$rname), , drop = FALSE]
 
@@ -94,7 +94,7 @@ ejscreen_reference_enviro_var_map <- function(stage_names,
   bad <- is.na(out$stage_var) | is.na(out$reference_field)
   if (any(bad)) {
     stop(
-      "Could not map requested EJSCREEN reference field(s) to envirodata columns: ",
+      "Could not map requested EJScreen reference field(s) to envirodata columns: ",
       paste(out$requested_var[bad], collapse = ", "),
       call. = FALSE
     )

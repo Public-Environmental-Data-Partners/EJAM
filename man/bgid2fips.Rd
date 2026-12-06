@@ -7,14 +7,14 @@
 bgid2fips (DATA) Census FIPS codes of blockgroups
 }
 \details{
-For documentation on EJSCREEN, see \href{https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen}{EJSCREEN documentation}
+For documentation on EJScreen, see \href{https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen}{EJScreen documentation}
 
 bgid2fips is a table of all census blockgroups, with their FIPS codes.
 
 It also has a column
 called \code{blockid} that can join it to other block datasets.
 
-For EJAM v3, AS/GU/MP/VI can appear in \link{blockgroupstats}, EJSCREEN
+For EJAM v3, AS/GU/MP/VI can appear in \link{blockgroupstats}, EJScreen
 export files, and map-facing blockgroup datasets, but this blockgroup
 helper file intentionally does not include Island Area blockgroups used by
 the block helper universe. Point-buffer/radius or block-weighted polygon

@@ -56,27 +56,27 @@ acs_endyr_latest_published_by_census = function(guess_as_of = Sys.Date(), lag_yr
   return(likely_already_published_yr)
 }
 ##################### #
-# what is the latest ACS that has been included in EJAM/EJSCREEN (as of now, or some specified date)?
-# returns the end year of the 5 year summary file that was most recently used by EJAM/EJSCREEN
+# what is the latest ACS that has been included in EJAM/EJScreen (as of now, or some specified date)?
+# returns the end year of the 5 year summary file that was most recently used by EJAM/EJScreen
 
 acs_endyr_latest_published_by_ejscreen = function(guess_as_of = Sys.Date(), lag_yrs_endyr_to_available = 1.6) {
 
   endyrs <- 2015:2040
 
   # lag_yrs_endyr_to_available is the number of years from the last day of the survey period to the day that
-  #   EJSCREEN/EJAM gets updated with that data.
-  # 1.6 yrs was typical lag for EJSCREEN. Lag to census publishing was around 1 yr, and EJSCREEN was using that by June-August after that, lag was roughly 1.6 to 1.7 yrs
+  #   EJScreen/EJAM gets updated with that data.
+  # 1.6 yrs was typical lag for EJScreen. Lag to census publishing was around 1 yr, and EJScreen was using that by June-August after that, lag was roughly 1.6 to 1.7 yrs
 
   likely_already_published_yr <- acs_endyr_estimation(guess_as_of = guess_as_of, endyrs = endyrs, lag_yrs_endyr_to_available = lag_yrs_endyr_to_available)
 
   # regardless of typical lags, all of 2025 will have used the 2022 acs since no update to 2023 was done in mid or even late 2025, at least as of November 2025.
   if (guess_as_of >= "2024-08-01") {likely_already_published_yr <- "2022"}  # ejscreen released in july and updated in august 2024 used acs2022
   # if (guess_as_of == "2026-05-31") {likely_already_published_yr <- "2023"} # skipped this release, so not really used, but that version of ACS could be made available by EJAM also
-  if (guess_as_of >= "2026-06-01") {likely_already_published_yr <- "2024"}    ## ASSUMES RELEASE OF EJAM/EJSCREEN circa that date  ***
+  if (guess_as_of >= "2026-06-01") {likely_already_published_yr <- "2024"}    ## ASSUMES RELEASE OF EJAM/EJScreen circa that date  ***
   if (guess_as_of >= "2027-03-01") {likely_already_published_yr <- "2025"}  # ASSUMING AN UPDATE IS RELEASED ON THAT DATE
 
   message(paste0("As of ", guess_as_of,", ", acs_yr_range(likely_already_published_yr, parens = FALSE),
-                 " ACS data is likely to have been incorporated into EJAM/EJSCREEN."))
+                 " ACS data is likely to have been incorporated into EJAM/EJScreen."))
   return(likely_already_published_yr)
 }
 ##################### #
@@ -134,7 +134,7 @@ acs_clean_date = function(x) {
 }
 ##################### #
 
-#' check which ACS 5-year survey is available from Census Bureau or in EJAM/EJSCREEN
+#' check which ACS 5-year survey is available from Census Bureau or in EJAM/EJScreen
 #'
 #' @param guess_as_of optional alternative date to use if guessing what is available
 #'  as of this date, e.g., "2025-01-01" -- Date class like Sys.Date()
@@ -152,8 +152,8 @@ acs_clean_date = function(x) {
 #' @param lag_yrs_endyr_to_ejscreen years to assume lag between end of endyear and when ejscreen gets updated with ACS data
 #' @details
 #'  This function can report what the package metadata says is the version of ACS data in the package,
-#'  or it can guess what version is published by Census Bureau or is incorporated into EJAM/EJSCREEN,
-#'  based on actual recent release dates or typical lags from survey to release by Census or in EJSCREEN.
+#'  or it can guess what version is published by Census Bureau or is incorporated into EJAM/EJScreen,
+#'  based on actual recent release dates or typical lags from survey to release by Census or in EJScreen.
 #'
 #'  Census Bureau provides yearly release schedules for ACS data:
 #'
@@ -164,17 +164,17 @@ acs_clean_date = function(x) {
 #'  - The [2018-2022 ACS data](https://www.census.gov/programs-surveys/acs/news/data-releases/2022/release-schedule.html) were published by Census Bureau 12/7/2023.
 #'
 #'
-#'  EJSCREEN has incorporated ACS data in new releases of EJSCREEN on a more complicated schedule since 2024.
+#'  EJScreen has incorporated ACS data in new releases of EJScreen on a more complicated schedule since 2024.
 #'  See [ejanalysis.com/status](https://ejanalysis.com/status)
 #'
-#'  - The 2020-2024 ACS data may be in non-EPA versions of EJAM / EJSCREEN starting around mid 2026.
+#'  - The 2020-2024 ACS data may be in non-EPA versions of EJAM / EJScreen starting around mid 2026.
 #'
-#'  - The 2019-2023 ACS data were never used in EJSCREEN / EJAM, because in 2025 EPA stopped updating the tool and data.
+#'  - The 2019-2023 ACS data were never used in EJScreen / EJAM, because in 2025 EPA stopped updating the tool and data.
 #'
-#'  - The 2018-2022 ACS data were used in EJSCREEN / EJAM starting in mid/late 2024.
+#'  - The 2018-2022 ACS data were used in EJScreen / EJAM starting in mid/late 2024.
 #'
 #' @return a single year like "2022", meaning ACS5 survey data covering 2018-2022,
-#'   released by Census Bureau 12/2023, updated in EJSCREEN in mid/late 2024.
+#'   released by Census Bureau 12/2023, updated in EJScreen in mid/late 2024.
 #'
 #' @export
 #'
@@ -195,7 +195,7 @@ acs_endyear <- function(guess_as_of = Sys.Date(), guess_always = FALSE, guess_ce
   # 1.08 yrs was lag for 2020-2024 ACS, though. Based on actual release of 2020-2024 data in 1/29/2026, lag was more like 365+29=394 days or 1.08 yrs
 
   # lag_yrs_endyr_to_ejscreen
-  # 1.6 yrs was typical lag for EJSCREEN. Lag to census publishing was around 1 yr, and EJSCREEN was using that by June-August after that, lag was roughly 1.6 to 1.7 yrs
+  # 1.6 yrs was typical lag for EJScreen. Lag to census publishing was around 1 yr, and EJScreen was using that by June-August after that, lag was roughly 1.6 to 1.7 yrs
 
   if (!guess_always) {
 
@@ -220,10 +220,10 @@ acs_endyear <- function(guess_as_of = Sys.Date(), guess_always = FALSE, guess_ce
       guess_as_of, lag_yrs_endyr_to_available = lag_yrs_endyr_to_census_publishes
     )
     if (guess_census_has_published) {
-      # use guess of what Census Bureau has published (rather than what EJSCREEN has incorporated which might be different)
+      # use guess of what Census Bureau has published (rather than what EJScreen has incorporated which might be different)
       return(likely_already_published_yr)
     } else {
-      # use guess of what EJSCREEN had incorporated
+      # use guess of what EJScreen had incorporated
       ejscreen_uses_yr <- acs_endyr_latest_published_by_ejscreen(guess_as_of = guess_as_of, lag_yrs_endyr_to_available = lag_yrs_endyr_to_ejscreen)
       return(ejscreen_uses_yr)
     }

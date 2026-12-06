@@ -104,7 +104,7 @@ fill_tbl_row <- function(output_df, Rname, longname, show_ratios_in_report) {
 #' @keywords internal
 #'
 fill_tbl_full <- function(output_df,
-                          title = 'EJSCREEN environmental and socioeconomic indicators data',
+                          title = 'EJScreen environmental and socioeconomic indicators data',
                           title_top_row = '',  # or 'SELECTED VARIABLES',
                           show_ratios_in_report = TRUE) {
 
@@ -239,7 +239,7 @@ fill_tbl_row_ej <- function(output_df, Rname, longname) {
 #' @keywords internal
 #'
 fill_tbl_full_ej <- function(output_df,
-                             title = 'EJSCREEN environmental and socioeconomic indicators data',
+                             title = 'EJScreen environmental and socioeconomic indicators data',
                              title_top_row = '') {
 
   tbl_head <- paste0('<table id=\"data-indicators-table\"        class=\"color-alt-table\"  summary=\"',

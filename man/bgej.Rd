@@ -12,7 +12,7 @@ and Supplemental Summary Indexes for all the environmental indicators.
 This file is not stored in the package.
 
 For documentation on the residential population and environmental data and indicators,
-see \href{https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen/understanding-ejscreen-results}{EJSCREEN documentation}.
+see \href{https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen/understanding-ejscreen-results}{EJScreen documentation}.
 
 The column names are these:
 

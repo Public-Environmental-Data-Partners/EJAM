@@ -79,7 +79,7 @@ url_columns_bysite <- function(sitepoints = NULL, lat = NULL, lon = NULL,
                                ..., zip = NULL, zipcode = NULL) {
 
   # Note that various settings passed to ejamit() are so far ignored by EJAM-API (and old ejscreen api), so results of API will often differ from actual results!!
-  # message("API providing links to EJSCREEN/EJAM reports so far ignore most parameters that ejamit() does allow (and allow only blockgroup fips), so the link-based html report may differ from the actual ejamit() results_bysite table info!!")
+  # message("API providing links to EJScreen/EJAM reports so far ignore most parameters that ejamit() does allow (and allow only blockgroup fips), so the link-based html report may differ from the actual ejamit() results_bysite table info!!")
 
   # ZIP identity may accompany its already-built polygons from ejamit().
   # Only the API-report path uses ZIP query inputs; other report providers keep
@@ -141,7 +141,7 @@ url_columns_bysite <- function(sitepoints = NULL, lat = NULL, lon = NULL,
   if (is.null(reports)) { # e.g., if user loads pkg but subsequently does rm(list=ls()) the global defaults are removed
     reports <-  list(
       list(header = "EJAM Report",     text = "Report",   FUN = url_ejamapi)      # EJAM summary report (HTML via API)
-      , list(header = "EJSCREEN Map",  text =  "EJSCREEN", FUN = url_ejscreenmap) # EJSCREEN site, zoomed to the location
+      , list(header = "EJScreen Map",  text =  "EJScreen", FUN = url_ejscreenmap) # EJScreen site, zoomed to the location
       # , list(header = "ECHO Report",         text = "ECHO",         FUN = url_echo_facility) # if regid provided
       # , list(header = "FRS Report",          text =  "FRS",         FUN = url_frs_facility)            # if regid provided
       # , list(header = "EnviroMapper Report", text = "EnviroMapper", FUN = url_enviromapper)          # if lat,lon provided

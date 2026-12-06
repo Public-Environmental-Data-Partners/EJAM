@@ -4,7 +4,7 @@
 \alias{calc_bg_extra_indicators}
 \alias{ejscreen_default_extra_indicator_vars}
 \alias{ejscreen_default_extra_indicator_varlists}
-\title{Extra blockgroup indicators used by the EJSCREEN/EJAM pipeline}
+\title{Extra blockgroup indicators used by the EJScreen/EJAM pipeline}
 \usage{
 calc_bg_extra_indicators(
   bg_extra_indicators = NULL,
@@ -49,7 +49,7 @@ when \code{reuse_existing_if_missing} is TRUE. Defaults to current package data.
 data.table with \code{bgfips} and extra indicator columns.
 }
 \description{
-Extra blockgroup indicators used by the EJSCREEN/EJAM pipeline
+Extra blockgroup indicators used by the EJScreen/EJAM pipeline
 }
 \details{
 \code{bg_extra_indicators} is for blockgroup-level fields that are not

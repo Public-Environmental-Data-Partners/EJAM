@@ -1,6 +1,6 @@
 
 
-#' export EJAM results as geojson/zipped shapefile/kml for use in ArcPro, EJSCREEN, etc.
+#' export EJAM results as geojson/zipped shapefile/kml for use in ArcPro, EJScreen, etc.
 #'
 #' @param ejamitout output of EJAM such as from [ejamit()]
 #' @param file optional filename with no path, with extension one of "geojson"/"json", "shp", "zip", "kml"

@@ -40,7 +40,7 @@ HTML content of the report header as an \code{\link[htmltools:HTML]{htmltools::H
 whether or not \code{filename} was provided.
 }
 \description{
-Creates header and footer of 1 page report to include a barplot on results for one site (to supplement the EJSCREEN Community Report)
+Creates header and footer of 1 page report to include a barplot on results for one site (to supplement the EJScreen Community Report)
 }
 \details{
 For a related function for use in RStudio,

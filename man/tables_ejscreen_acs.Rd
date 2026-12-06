@@ -41,17 +41,17 @@ Notes:
 \item B28002  no broadband internet subscription
 \item B27010  no health insurance. EJAM calculates \code{pctnohealthinsurance}
 from the Census-defined B27010 civilian noninstitutionalized population
-universe. Any EJSCREEN-specific compatibility value should be handled in
-the EJSCREEN export stage, not by changing the EJAM ACS indicator.
+universe. Any EJScreen-specific compatibility value should be handled in
+the EJScreen export stage, not by changing the EJAM ACS indicator.
 \item C16002  household language by household limited English speaking status;
 used for \code{lingiso} and limited-English household language breakdowns
 \url{https://data.census.gov/table/ACSDT5Y2024.C16002}
 \item B16004  (language category and) \% of residents (not hhlds) speak no English at all \url{https://data.census.gov/table/ACSDT5Y2024.B16004}
 }
 
-TRACT ONLY, but also used by EJSCREEN:
+TRACT ONLY, but also used by EJScreen:
 \itemize{
-\item C16001   languages detailed list: \% of residents (not hhlds) IN TRACT speak Chinese, etc.; EJSCREEN repeats these tract-level values on each blockgroup in the tract \url{https://data.census.gov/table/ACSDT5Y2024.C16001}
+\item C16001   languages detailed list: \% of residents (not hhlds) IN TRACT speak Chinese, etc.; EJScreen repeats these tract-level values on each blockgroup in the tract \url{https://data.census.gov/table/ACSDT5Y2024.C16001}
 \item B18101   disability
 }
 }

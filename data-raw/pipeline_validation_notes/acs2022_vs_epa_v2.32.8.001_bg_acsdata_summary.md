@@ -2,7 +2,7 @@
 
 This note summarizes the remaining shared-column differences found when
 comparing the ACS 2022 `bg_acsdata` stage created by the EJAM ACS2024 pipeline
-to the old EPA EJSCREEN/EJAM dataset stored in the EJAM `v2.32.8.001` release.
+to the old EPA EJScreen/EJAM dataset stored in the EJAM `v2.32.8.001` release.
 
 Status as of the current S3 validation artifact created on 2026-05-25:
 all remaining differences are either intentional or acceptable for EJAM v2.5.0.
@@ -152,7 +152,7 @@ Difference thresholds:
 Examples of largest differences show old EPA values near `0.01` while the new
 Census-derived values can be close to `1.0` in small-universe block groups.
 Decision for EJAM v2.5.0: keep the Census-consistent B27010 formula for EJAM
-datasets. If a specific EJSCREEN export target needs a legacy-compatible field,
+datasets. If a specific EJScreen export target needs a legacy-compatible field,
 that compatibility value should be created in the `ejscreen_export` stage only,
 without changing the EJAM `blockgroupstats`/`bg_acsdata` indicator definition.
 

@@ -2,7 +2,13 @@
 % Please edit documentation in R/URL_FUNCTIONS_part2.R
 \name{url_ejscreentechdoc}
 \alias{url_ejscreentechdoc}
-\title{utility to get URL of .pdf of EJSCREEN Technical Documentation}
+\title{utility to get URL of .pdf of EJScreen Technical Documentation
+As of v4.2024.0, we've moved away from pointing users to our
+github version of this document and back to the one EPA has persisted
+as an "historical reference". Given that EPA could remove that file
+at any time, I'm updating this central function to reflect the current
+location. If EPA's copy goes away, we'll have to change this to point
+to the Wayback Machine's copy or our own github archived one.}
 \usage{
 url_ejscreentechdoc()
 }
@@ -10,5 +16,11 @@ url_ejscreentechdoc()
 URL string
 }
 \description{
-utility to get URL of .pdf of EJSCREEN Technical Documentation
+utility to get URL of .pdf of EJScreen Technical Documentation
+As of v4.2024.0, we've moved away from pointing users to our
+github version of this document and back to the one EPA has persisted
+as an "historical reference". Given that EPA could remove that file
+at any time, I'm updating this central function to reflect the current
+location. If EPA's copy goes away, we'll have to change this to point
+to the Wayback Machine's copy or our own github archived one.
 }

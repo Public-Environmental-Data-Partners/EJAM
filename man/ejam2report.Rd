@@ -63,7 +63,7 @@ Ignored if logo_html is specified and not NULL, but otherwise uses default or pa
 If specified, it overrides logo_path. If omitted, gets created based on logo_path.}
 
 \item{report_title}{optional generic name of this type of report, to be shown at top,
-like "EJSCREEN Multisite Report" or "EJSCREEN Community Report".
+like "EJScreen Multisite Report" or "EJScreen Community Report".
 Default is global_or_param("report_title") or global_or_param("report_title_multisite")
 depending on number of sites analyzed and the sitenumber parameter.}
 

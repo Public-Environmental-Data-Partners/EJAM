@@ -30,7 +30,7 @@ acs_bybg(
 
 \item{table}{see \code{\link[tidycensus:get_acs]{tidycensus::get_acs()}}
 
-EJSCREEN-relevant key tables are listed in the details section here.}
+EJScreen-relevant key tables are listed in the details section here.}
 
 \item{year}{optional, e.g., 2024 means ACS5 data covering 2020-2024.
 Tries to use the most recent available if not specified.}
@@ -83,7 +83,7 @@ tidycensus (>= 1.8) now errors (no longer just warns) without one. Set it once w
 \code{tidycensus::census_api_key("YOUR KEY", install = TRUE)} (stores envt var CENSUS_API_KEY),
 then restart R. See \href{https://walker-data.com/tidycensus/}{tidycensus package help} and ?tidycensus::census_api_key.
 
-NOTES ON KEY TABLES IN ACS THAT ARE RELEVANT TO EJSCREEN:
+NOTES ON KEY TABLES IN ACS THAT ARE RELEVANT TO EJScreen:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{x <- tidycensus::load_variables(acs_endyear(guess_census_has_published = TRUE), "acs5")
   ## tables_ejscreen_acs
@@ -150,7 +150,7 @@ mapfast(newvars[1:10,], column_names = colnames(newvars),
              fixcolnames(colnames(newvars), 'r', 'long'))))
 
 
-## ACS tables and variables most relevant to EJSCREEN
+## ACS tables and variables most relevant to EJScreen
 
 acsinfo <- tidycensus::load_variables(acs_endyear(guess_census_has_published = TRUE), "acs5")
 # or x = EJAM:::acs_table_info()

@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_dataset.R
 \name{calc_ejscreen_dataset}
 \alias{calc_ejscreen_dataset}
-\title{Run calculations for the staged EJSCREEN/EJAM dataset update pipeline}
+\title{Run calculations for the staged EJScreen/EJAM dataset update pipeline}
 \usage{
 calc_ejscreen_dataset(
   yr,
@@ -134,7 +134,7 @@ legacy ACS source implementation.}
 in addition to final datasets.}
 
 \item{include_ejscreen_export}{logical. If TRUE, also create the ordinary
-EJSCREEN-ready national-percentile export using \code{\link[=calc_ejscreen_export]{calc_ejscreen_export()}}.}
+EJScreen-ready national-percentile export using \code{\link[=calc_ejscreen_export]{calc_ejscreen_export()}}.}
 
 \item{include_ejscreen_export_statepct}{logical or NULL. If TRUE, also
 create an EPA \code{StatePct}-style export where state raw scores and state
@@ -152,10 +152,10 @@ an explicit lookup-export save path is supplied.}
 the smaller pre-index input table expected by EPA's
 \code{ejscreen-dataset-creator-2.3} Python tool.}
 
-\item{ejscreen_export_path}{optional file path for the EJSCREEN national
+\item{ejscreen_export_path}{optional file path for the EJScreen national
 percentile export.}
 
-\item{ejscreen_export_statepct_path}{optional file path for the EJSCREEN
+\item{ejscreen_export_statepct_path}{optional file path for the EJScreen
 state-percentile export.}
 
 \item{ejscreen_us_pctile_lookup_path, ejscreen_state_pctile_lookup_path}{optional file paths for the EJScreen-style national and state percentile
@@ -165,17 +165,17 @@ lookup exports.}
 EJScreen dataset-creator input table.}
 
 \item{ejscreen_export_vars}{optional EJAM \code{rname} columns to keep in the
-EJSCREEN export before renaming.}
+EJScreen export before renaming.}
 
-\item{ejscreen_export_required_names}{optional final EJSCREEN field names
+\item{ejscreen_export_required_names}{optional final EJScreen field names
 that must be present.}
 
 \item{ejscreen_export_rename_newtype}{naming column in \link{map_headernames} to
-use when renaming the EJSCREEN export.}
+use when renaming the EJScreen export.}
 
-\item{ejscreen_export_feature_server_fields}{optional final EJSCREEN
-FeatureServer field list. Defaults to the current EJSCREEN v2.32 block
-group FeatureServer schema when an EJSCREEN export is requested.}
+\item{ejscreen_export_feature_server_fields}{optional final EJScreen
+FeatureServer field list. Defaults to the current EJScreen v2.32 block
+group FeatureServer schema when an EJScreen export is requested.}
 
 \item{ejscreen_pctile_lookup_output_fields}{optional EJScreen lookup-table
 field names. Defaults to the fields used by EPA's archived national/state
@@ -187,7 +187,7 @@ lookup CSVs.}
 blockgroup apportionment.}
 
 \item{tract_weight_source}{source for tract-to-blockgroup apportionment
-weights. \code{"decennial2020"} matches the legacy EJSCREEN method by using
+weights. \code{"decennial2020"} matches the legacy EJScreen method by using
 2020 Decennial Census blockgroup population weights. \code{"acs"} uses
 same-vintage ACS blockgroup population weights.}
 
@@ -211,7 +211,7 @@ blockgroup IDs and labels used for placeholder rows.}
 and \code{islandareas_raw} is not supplied.}
 
 \item{use_islandareas_demographics}{logical. Defaults to FALSE so that the
-EJSCREEN-compatible pipeline appends Island Areas blockgroup rows without
+EJScreen-compatible pipeline appends Island Areas blockgroup rows without
 using mixed-source Island Areas Census demographics in \code{bg_acsdata}.
 Set TRUE only for a supplemental mixed-source dataset.}
 
@@ -247,7 +247,7 @@ should be copied from \code{existing_blockgroupstats}.}
 when \code{reuse_existing_if_missing} is TRUE. Defaults to current package data.}
 
 \item{acs_vars}{variables to include in the ACS-only lookup stages. Defaults
-to current EJSCREEN/EJAM ACS indicators found in \code{bgstats}.}
+to current EJScreen/EJAM ACS indicators found in \code{bgstats}.}
 
 \item{enviro_vars}{variables to include in the environmental lookup stages.
 Defaults to current environmental, health, site, climate, and feature
@@ -271,7 +271,7 @@ named list containing final datasets (\code{blockgroupstats}, \code{bgej},
 \code{stage_format}, and saved stage paths.
 }
 \description{
-Run calculations for the staged EJSCREEN/EJAM dataset update pipeline
+Run calculations for the staged EJScreen/EJAM dataset update pipeline
 }
 \details{
 For routine annual, validation-only, exports-only, and release runs, prefer
@@ -317,7 +317,7 @@ input file (optionally)
 \code{bg_envirodata} must include \code{pctpre1960}. That column may be produced by an
 upstream environmental-data step that reads the saved \code{bg_acsdata} stage.
 For EJAM v3, Island Areas are supported at the blockgroup dataset,
-EJSCREEN export, and map-data visibility level when
+EJScreen export, and map-data visibility level when
 \code{include_islandareas_data = TRUE}. The default path keeps AS/GU/MP/VI
 demographic fields as \code{NA}, uses archived EPA EJScreen reference rows for
 row IDs and available environmental/area fields, and does not add AS/GU/MP/VI
@@ -342,7 +342,7 @@ variables:
 \item EJAM_STAGE_FORMATS: comma-separated formats saved by the runner, usually csv,rda.
 \item EJAM_BLOCKGROUP_UNIVERSE_SOURCE: acs or union. acs is recommended.
 \item EJAM_TRACT_WEIGHT_SOURCE: decennial2020 or acs. decennial2020 matches
-legacy EJSCREEN tract-to-blockgroup apportionment.
+legacy EJScreen tract-to-blockgroup apportionment.
 \item AWS_PROFILE and AWS_REGION: used when pipeline_storage is s3
 \item CENSUS_API_KEY: REQUIRED. Used by functions that download ACS data or ACS table
 metadata (and that download boundaries/shapefiles for FIPS from some sources).
@@ -365,7 +365,7 @@ demographics in \code{bg_acsdata}.
 \item EJAM_BG_ENVIRODATA_REFERENCE_PATH and
 EJAM_BG_ENVIRODATA_REFERENCE_VARS: optional runner-only settings for
 deliberately creating or repairing a \code{bg_envirodata} source stage from an
-EJSCREEN-style reference CSV. Normal annual and replication runs should use
+EJScreen-style reference CSV. Normal annual and replication runs should use
 corrected \code{bg_envirodata} as-is. Missing reference values are preserved as
 \code{NA}, not converted to zero. This matters for drinking water: EJAM versions
 after v2.32.8.001 should not convert missing drinking-water scores to zero

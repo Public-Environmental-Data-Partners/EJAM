@@ -46,7 +46,7 @@ except NULL means default logo, "" means omit logo entirely.}
 If specified, it overrides logo_path. If omitted, gets created based on logo_path.}
 
 \item{report_title}{generic name of the report type, to be shown in the header,
-like "EJSCREEN Multisite Summary" or "EJSCREEN Community Report"}
+like "EJScreen Multisite Summary" or "EJScreen Community Report"}
 
 \item{analysis_title}{optional, title to use in header of report,
 default shows name of place if FIPS code report on 1 site.}
