@@ -920,13 +920,19 @@ example sites that are in Texas or Georgia, and groups them by State.
 pts_st <- data.frame(testpoints_1000)
 pts_st$ST <- state_from_latlon(lat = pts_st$lat, lon = pts_st$lon)$ST
 pts_st <- pts_st[pts_st$ST %in% c("TX", "GA"), ]
-
-# Number of sites analyzed in each State
-table(pts_st$ST)
 ```
 
 ```{r sitegroups-state-analysis, eval=TRUE, message=FALSE, warning=FALSE, results='hide'}
 out_bystate <- ejamit_compare_types_of_places(pts_st, typeofsite = pts_st$ST, radius = 1)
+```
+
+Some selected sites may have no residents within the study radius. The
+following counts show how many sites were selected and how many yielded valid
+results in each State.
+
+```{r sitegroups-state-counts, eval=TRUE}
+with(out_bystate$validstats,
+     data.frame(State = type, selected = sitecount, with_valid_results = valid))
 ```
 
 ```{r barplot-sitegroups-state, eval=TRUE, fig.width=8.6, fig.alt="One bar for the analyzed sites in Georgia and one for the analyzed sites in Texas, showing the ratio of percent low income near those sites to the State average, with a line at a ratio of 1."}
