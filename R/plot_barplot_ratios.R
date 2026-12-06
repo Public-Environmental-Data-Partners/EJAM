@@ -81,6 +81,8 @@ plot_barplot_ratios_ez = function(out,
 #'   just ratios to average in US or just ratios to average in State.
 #' @param ratio.to.us.d.overall named list of a few ratios to plot, but see [ejam2barplot()]
 #'   for an easier way to specify which indicator to show.
+#'   An infinite ratio means the average is zero. Its bar has zero height
+#'   and the note "Avg is zero".
 #' @param shortlabels optional, names to use for plot - should be same length as named list ratio.to.us.d.overall
 #' @param mycolorsavailable One color per ratio bin. The default bins are
 #'   below 1.05, from 1.05 to below 2, from 2 to below 3, and at least 3.
@@ -178,7 +180,9 @@ plot_barplot_ratios <- function(ratio.to.us.d.overall,
   }
   if (isTRUE(getOption("shiny.testmode"))) set.seed(12345)
   values <- unlist(ratio.to.us.d.overall, use.names = FALSE)
-  keep <- is.finite(values)
+  # Keep infinite ratios (the average is zero). The renderer draws them as
+  # zero-height bars with a note. Drop only missing values.
+  keep <- !is.na(values)
   plot_barplot_helper(
     values[keep], names(ratio.to.us.d.overall)[keep], main = main, ylab = ylab,
     vartype = paste0(vs, "ratio"), caption = caption, colorfills = mycolorsavailable
@@ -191,12 +195,20 @@ plot_barplot_helper <- function(value, labels, main, ylab, xlab = NULL, caption 
   labels <- as.character(labels)
   labels[is.na(labels)] <- ""
   keys <- make.unique(labels)
+  # A ratio is infinite when the average it is compared with is zero.
+  # Keep that bar at zero height and say why.
+  avg_is_zero <- vartype %in% c("usratio", "stateratio") & is.infinite(value)
+  value[avg_is_zero] <- 0
   bars <- data.frame(name = factor(keys, levels = keys), value = value)
   p <- ggplot2::ggplot(bars, ggplot2::aes(x = .data$name, y = .data$value))
   if (vartype %in% c("usratio", "stateratio", "uspctile", "statepctile")) {
     p <- add_barplot_bins(p, vartype, colorfills)
   } else {
     p <- p + ggplot2::geom_col(fill = "steelblue")
+  }
+  if (any(avg_is_zero)) {
+    p <- p + ggplot2::geom_text(data = bars[avg_is_zero, , drop = FALSE], label = "Avg is zero",
+                                angle = 90, hjust = -0.1, size = 3.5)
   }
 
   p + ggplot2::scale_x_discrete(labels = stats::setNames(labels, keys)) +

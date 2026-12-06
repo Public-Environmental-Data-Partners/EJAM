@@ -52,6 +52,8 @@ plot_barplot_sites <- function(results_bysite, varname = "pctlowinc", names.arg 
     if (length(names.arg) != length(value)) stop("names.arg must have one label per site")
     vartype <- fixcolnames(varname, "r", "vartype", metadata)
     eligible <- is.finite(value)
+    # An infinite ratio (the average is zero) stays, as a zero-height bar with a note.
+    if (vartype %in% c("usratio", "stateratio")) eligible <- !is.na(value)
     if (vartype %in% c("uspctile", "statepctile")) {
       eligible <- eligible & value >= 0 & value <= 100
     }
@@ -149,6 +151,8 @@ plot_barplot_sitegroups = function(results_bytype, varname = "Demog.Index", name
 #'   use the configured percentile colors. Other numeric columns use one fill.
 #'   Indicators stored as fractional percentages have percentage axis labels.
 #'   The ggplot ranks finite values (percentiles must also be in 0 to 100).
+#'   An infinite ratio means the average is zero. Its bar has zero height
+#'   and the note "Avg is zero".
 #'   Use `style = "base"` for base graphics arguments or bar midpoints.
 #' @param ... Arguments passed to [graphics::barplot()] with `style = "base"`.
 #'   Customize the ggplot by adding ggplot2 layers to the returned object.
