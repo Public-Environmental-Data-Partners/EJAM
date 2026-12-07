@@ -385,7 +385,8 @@ msg <- utils::capture.output({
 
                                          # names_d, names_d_subgroups, names_e,  # basic indicators but not percentiles, not ratios, not extra indicators, etc. !
 
-                                         "blockcount_near_site"
+                                         "blockcount_near_site",
+                                         "sitecount_overlapping" # how many other analyzed sites share residents with this site
     ),
 
     ## ------------------------ Excel formatting options ####

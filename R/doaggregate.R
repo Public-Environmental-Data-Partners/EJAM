@@ -1185,10 +1185,48 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = bgwt * pop),
     sitecount_max    = collapse::fmax(sitecount_max ) ,
 
-    sitecount_unique = collapse::fnunique(ejam_uniq_id), # always 1 here, at a single site
+    sitecount_unique = 1L, # this site itself; sites that share residents with others are updated just below
     sitecount_avg    = collapse::fmean(sitecount_avg, w = bgwt * pop)
 
   ), by = .(ejam_uniq_id) ]
+
+  ## _sitecount_unique at each site ####
+  # How many unique sites (this one included) are near anyone who is near this site?
+  # 1 means no overlap with any other site; 3 means some residents near this site are also near 2 other sites (EJAM#56).
+  # sitecount_overlapping is the same count without this site: how many OTHER analyzed sites share residents with it.
+  # Two sites overlap if they share a block that has residents (blockwt > 0), so only blocks near 2+ sites matter.
+  # A shared block with no residents does not count, so a site can have sitecount_max 2 but sitecount_unique 1.
+  # A compact FIPS table (one row per blockgroup, from getblocksnearby_from_fips(compact = TRUE)) uses the
+  # blockgroup's lowest block ID in every row for that blockgroup, so 2 FIPS units sharing a blockgroup share that blockid.
+  # A table mixing compact rows and block rows (EJAM#778) would need to compare compact rows by bgid instead.
+  sites2blocks_shared <- sites2blocks[sitecount > 1L & !is.na(blockid) & blockwt > 0, .(ejam_uniq_id, blockid)]
+  if (NROW(sites2blocks_shared) > 0) {
+    # The self-join below makes one row per pair of sites at each shared block, which is sum(sitecount) over these rows.
+    if (sites2blocks[sitecount > 1L & !is.na(blockid) & blockwt > 0, sum(as.numeric(sitecount))] <= 2e7) {
+      # Typical analyses: list each pair of sites sharing a block, then count unique pairs. Takes < 0.1 s.
+      site_pairs <- sites2blocks_shared[sites2blocks_shared, on = "blockid",
+                                        .(ejam_uniq_id = x.ejam_uniq_id, other_id = i.ejam_uniq_id),
+                                        allow.cartesian = TRUE, nomatch = NULL]
+      sitecount_unique_bysite <- unique(site_pairs)[, .(sitecount_unique = .N), by = "ejam_uniq_id"]
+      rm(site_pairs)
+    } else {
+      # Many sites sharing many blocks (e.g., 500 sites at 3 miles in one city): the pairs list would need 100M+ rows.
+      # Instead, a sparse site-by-block matrix times its transpose is nonzero where 2 sites share any of these blocks.
+      site_grp  <- collapse::GRP(sites2blocks_shared$ejam_uniq_id)
+      block_grp <- collapse::GRP(sites2blocks_shared$blockid)
+      site_by_block <- Matrix::sparseMatrix(i = site_grp$group.id, j = block_grp$group.id, x = 1,
+                                            dims = c(site_grp$N.groups, block_grp$N.groups))
+      site_by_site <- Matrix::tcrossprod(site_by_block)
+      sitecount_unique_bysite <- data.table(ejam_uniq_id = site_grp$groups[[1]],
+                                            sitecount_unique = as.integer(Matrix::colSums(site_by_site != 0)))
+      rm(site_grp, block_grp, site_by_block, site_by_site)
+    }
+    results_bysite_minmax[sitecount_unique_bysite, sitecount_unique := i.sitecount_unique, on = "ejam_uniq_id"]
+    rm(sitecount_unique_bysite)
+  }
+  rm(sites2blocks_shared)
+  results_bysite_minmax[, sitecount_overlapping := sitecount_unique - 1L]
+  data.table::setcolorder(results_bysite_minmax, "sitecount_overlapping", after = "sitecount_unique")
   #
   results_bysite <- merge(results_bysite, results_bysite_minmax, by = "ejam_uniq_id") # data.table uses by=, not on=, for merge() or groupingby, and uses on=  for JOINS!
   if (is.function(updateProgress)) {
@@ -1204,6 +1242,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     sitecount_max    = collapse::fmax(sitecount_max ) ,
 
     sitecount_unique = collapse::fnunique(sites2bgs_plusblockgroupdata_bysite$ejam_uniq_id), # sites with any residents nearby
+    sitecount_overlapping = sum(results_bysite_minmax$sitecount_overlapping > 0L), # sites that share residents with any other site
     sitecount_avg     = collapse::fmean(sitecount_avg, w = bgwt * pop)
   ) ]
   results_overall <- cbind(results_overall, results_overall_minmax) # cbind not merge, since only 1 row
@@ -1804,7 +1843,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
       names_sitesinarea,    # E                # "count.NPL"      "count.TSDF"     "num_waterdis"   "num_airpoll"    "num_brownfield" "num_tri"
 
       ### SITE COUNTS and proximity (E-LIKE) from EJAM count of other sites near this site (re: people with 2+ near them)
-      'sitecount_max', 'sitecount_unique', 'sitecount_avg',
+      'sitecount_max', 'sitecount_unique', 'sitecount_overlapping', 'sitecount_avg',
       'distance_min', 'distance_min_avgperson',
 
       # (BUT put all EJ at the end? - only pctile and raw, not avg, not ratio)

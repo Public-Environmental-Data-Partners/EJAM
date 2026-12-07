@@ -954,7 +954,66 @@ test_that("distance and site count stats use nearest site and residents inside t
     expect_equal(got$distance_min_avgperson, one[, sum(distance * blockwt * pop) / sum(blockwt * pop)])
     expect_equal(got$sitecount_avg, one[, sum(n * blockwt * pop) / sum(blockwt * pop)])
     expect_equal(got$distance_min, min(one$distance))
+    expect_equal(got$sitecount_unique, 2) # this site and the other one it overlaps
+    expect_equal(got$sitecount_overlapping, 1)
   }
+  expect_equal(out$results_overall$sitecount_overlapping, 2) # both sites overlap another site
+})
+
+test_that("sitecount_unique and sitecount_overlapping count the sites sharing residents with each site", {
+  s2b <- data.table::copy(testoutput_getblocksnearby_1000pts_1miles)
+  out <- suppressWarnings(doaggregate(data.table::copy(s2b), sites2states_or_latlon = testpoints_1000,
+                                      radius = 1, silentinteractive = TRUE))
+  bysite <- out$results_bysite[!is.na(sitecount_unique)]
+  expect_true(all(bysite$sitecount_unique >= 1))
+  expect_equal(bysite$sitecount_overlapping, bysite$sitecount_unique - 1)
+  expect_true(all(bysite[sitecount_unique > 1, sitecount_max] > 1))
+  expect_true(any(bysite$sitecount_unique > 2))
+  # expected, site by site: every site found at any block with residents near this site
+  populated <- s2b[blockwt > 0]
+  overlapping <- bysite[sitecount_max > 1, ejam_uniq_id]
+  expected <- vapply(overlapping, function(id) {
+    data.table::uniqueN(populated[blockid %in% populated[ejam_uniq_id == id, blockid], ejam_uniq_id])
+  }, numeric(1))
+  expected[expected == 0] <- 1 # a site whose nearby blocks have no residents
+  expect_equal(bysite[match(overlapping, ejam_uniq_id), sitecount_unique], expected)
+  expect_equal(out$results_overall$sitecount_overlapping, sum(bysite$sitecount_overlapping > 0))
+})
+
+test_that("sites that share only blocks with no residents do not count as overlapping", {
+  blocks <- testoutput_getblocksnearby_1000pts_1miles[, .(blockid, bgid, blockwt)]
+  blocks <- unique(blocks, by = "blockid")
+  empty <- blocks[blockwt == 0][1]
+  full  <- blocks[blockwt > 0][1:2]
+  s2b <- data.table::rbindlist(list(
+    full[1][, .(ejam_uniq_id = 1L, blockid, distance = 0.5, blockwt, bgid)],
+    empty[,   .(ejam_uniq_id = 1L, blockid, distance = 0.5, blockwt, bgid)],
+    full[2][, .(ejam_uniq_id = 2L, blockid, distance = 0.5, blockwt, bgid)],
+    empty[,   .(ejam_uniq_id = 2L, blockid, distance = 0.5, blockwt, bgid)]
+  ))
+  out <- suppressMessages(suppressWarnings(doaggregate(s2b, radius = 1, silentinteractive = TRUE)))
+  expect_equal(out$results_bysite$sitecount_max, c(2, 2)) # the empty block is near both sites
+  expect_equal(out$results_bysite$sitecount_unique, c(1, 1))
+  expect_equal(out$results_bysite$sitecount_overlapping, c(0, 0))
+  expect_equal(out$results_overall$sitecount_overlapping, 0)
+})
+
+test_that("sitecount_unique is right when many sites share many blocks (sparse matrix method)", {
+  # 70 sites that all share the same 5,000 blocks: the list of site pairs per block would have
+  # 70 * 70 * 5000 = 24.5 million rows, more than doaggregate() lists one by one.
+  blocks <- unique(testoutput_getblocksnearby_1000pts_1miles[blockwt > 0, .(blockid, bgid, blockwt)], by = "blockid")[1:5002]
+  dense <- data.table::rbindlist(c(
+    lapply(1:70, function(id) blocks[1:5000, .(ejam_uniq_id = id, blockid, distance = 0.5, blockwt, bgid)]),
+    list(blocks[c(1, 5001), .(ejam_uniq_id = 71L, blockid, distance = 0.5, blockwt, bgid)],  # shares block 1 with sites 1-70
+         blocks[5001,       .(ejam_uniq_id = 72L, blockid, distance = 0.5, blockwt, bgid)],  # shares a block only with site 71
+         blocks[5002,       .(ejam_uniq_id = 73L, blockid, distance = 0.5, blockwt, bgid)])  # shares nothing
+  ))
+  expect_gt(dense[, .N, by = "blockid"][N > 1, sum(as.numeric(N)^2)], 2e7)
+  out <- suppressMessages(suppressWarnings(doaggregate(dense, radius = 1, silentinteractive = TRUE)))
+  got <- out$results_bysite[order(ejam_uniq_id), sitecount_unique]
+  expect_equal(got, c(rep(71, 70), 72, 2, 1))
+  expect_equal(out$results_overall$sitecount_unique, 73)
+  expect_equal(out$results_overall$sitecount_overlapping, 72)
 })
 
 test_that("results_bybg_people keeps a separate distance for each site near a blockgroup (EJAM#31)", {
