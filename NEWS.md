@@ -5,6 +5,7 @@ It was left as-is when it appears as all caps in repository names (EJSCREEN-Data
 - `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
 - `ejam2barplot_areafeatures()` now uses shorter and smaller x axis labels.
 - Ratio barplots show an infinite ratio as a zero-height bar with the note "Avg is zero".
+- The number of NPL (Superfund) sites near each place (`count.NPL`) is now reported as missing (NA), because it counted one large site many times. It will return once EJAM can count distinct sites (#653).
 
 # EJAM 4.2024.1 (December 2026)
 

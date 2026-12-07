@@ -1943,6 +1943,20 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
   # to avoid showing 4 versions of Demog.Index raw unitless.
   ######################## #
 
+  # count.NPL WITHHELD (NA) until a true count of distinct NPL sites exists (issue #653) ####
+  # EPA's block group NPL_CNT counts a Superfund site in every block group its boundary
+  # overlaps, so one large site is counted many times, and summing it over the block
+  # groups near a site overstated the number of NPL sites (e.g., 55 near one site that has ~3).
+  # blockgroupstats keeps EPA's block group values; only these analysis outputs are set to NA.
+  for (withheld_col in "count.NPL") {
+    if (withheld_col %in% names(results_overall)) {data.table::set(results_overall, j = withheld_col, value = NA_real_)}
+    if (withheld_col %in% names(results_bysite))  {data.table::set(results_bysite,  j = withheld_col, value = NA_real_)}
+    if (withheld_col %in% names(sites2bgs_plusblockgroupdata_bysite)) {
+      data.table::set(sites2bgs_plusblockgroupdata_bysite, j = withheld_col, value = NA_real_)
+    }
+  }
+  ######################## #
+
   # COLUMNS RENAME ####
 
   longnames <- fixcolnames(names(results_overall), oldtype = 'r', newtype = 'long')
