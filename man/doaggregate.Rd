@@ -208,6 +208,41 @@ or else an approach that uses higher resolution estimates of residential locatio
 the Decennial census blocks can provide, such as a dasymetric map approach.
 }
 
+\section{\strong{Counts of nearby and overlapping sites:}}{
+Several columns count how many of the analyzed sites are near the residents.
+A resident counts as near a site if the internal point of the resident's Census block
+is in or near that site, as explained above.
+\itemize{
+\item \code{sitecount_avg}: How many analyzed sites are near the average resident (a population-weighted average).
+It counts this site too, so 1 means no resident here is near any other analyzed site.
+\item \code{sitecount_max}: The most analyzed sites near any one Census block here, counting this site.
+For a single site, 2 means that some blocks here are also near 1 other analyzed site.
+\item \code{sitecount_unique}: For a single site, this site plus every other analyzed site that shares residents with it,
+so it always equals \code{sitecount_overlapping + 1}.
+In the overall results, the number of analyzed sites that have any Census blocks nearby.
+\item \code{sitecount_overlapping}: explained just below.
+}
+
+\strong{\code{sitecount_overlapping} in the overall results} of a multisite analysis means
+"At (or near) how many of the analyzed sites are any of the residents at (or near) more than just one of the analyzed sites?"
+or in other words, "How many of the analyzed sites overlap with another analyzed site in their residents,
+in the sense of sharing any block centroids?"
+
+\strong{\code{sitecount_overlapping} for a single site} means
+"How many other unique analyzed sites overlap with this site in their residents,
+in the sense of sharing any block centroids?
+Note that this total (e.g., 2 others overlap with this site) can be larger than
+the maximum count of other nearby sites for any resident (e.g., have up to 1 other site nearby),
+since some residents at this site may be near one other site while other residents here
+may be near a different other site, for a collective total of 2 other sites."
+
+Only blocks with residents count as shared. Two sites that share only blocks with no residents
+do not count as overlapping, although \code{sitecount_max} does count those blocks.
+The "block centroid" here is the internal point that the Census Bureau provides for each block.
+For Census units such as counties or states, units that contain any of the same residents
+overlap, such as a county and the state it is in.
+}
+
 \examples{
 EJAM:::structure.of.output.list(testoutput_doaggregate_10pts_1miles)
 
