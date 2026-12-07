@@ -83,21 +83,24 @@
 #' or else an approach that uses higher resolution estimates of residential locations than even
 #' the Decennial census blocks can provide, such as a dasymetric map approach.
 #'
-#' @details  # **Counts of nearby and overlapping sites:** ####################################################################
+#' @details  # **Counts of overlapping sites, and of sites at or near residents:** ####################################################################
 #'
-#' Several columns count how many of the analyzed sites are near the residents.
-#' A resident counts as near a site if the internal point of the resident's Census block
-#' is in or near that site, as explained above.
+#' Several columns count how many of the analyzed sites the residents are at or near.
+#' A resident is "at or near" a site if the internal point of the resident's Census block is
+#' within the radius of a site point, or inside a site that is a polygon or Census unit
+#' (or inside the buffer added around it, if any).
+#' Only an analysis of points with a radius, or of buffered polygons or Census units, finds residents near a site.
+#' For a polygon or Census unit with no buffer, "at or near" means only inside it.
 #'
-#'  - `sitecount_avg`: How many analyzed sites are near the average resident (a population-weighted average).
-#'    It counts this site too, so 1 means no resident here is near any other analyzed site.
+#'  - `sitecount_avg`: How many analyzed sites the average resident is at or near (a population-weighted average).
+#'    It counts this site too, so 1 means no resident here is at or near any other analyzed site.
 #'
-#'  - `sitecount_max`: The most analyzed sites near any one Census block here, counting this site.
-#'    For a single site, 2 means that some blocks here are also near 1 other analyzed site.
+#'  - `sitecount_max`: The most analyzed sites that any one Census block here is at or near, counting this site.
+#'    For a single site, 2 means that some blocks here are also at or near 1 other analyzed site.
 #'
 #'  - `sitecount_unique`: For a single site, this site plus every other analyzed site that shares residents with it,
 #'    so it always equals `sitecount_overlapping + 1`.
-#'    In the overall results, the number of analyzed sites that have any Census blocks nearby.
+#'    In the overall results, the number of analyzed sites that have any Census blocks at or near them.
 #'
 #'  - `sitecount_overlapping`: explained just below.
 #'
@@ -110,15 +113,15 @@
 #' "How many other unique analyzed sites overlap with this site in their residents,
 #' in the sense of sharing any block centroids?
 #' Note that this total (e.g., 2 others overlap with this site) can be larger than
-#' the maximum count of other nearby sites for any resident (e.g., have up to 1 other site nearby),
-#' since some residents at this site may be near one other site while other residents here
-#' may be near a different other site, for a collective total of 2 other sites."
+#' the maximum count of other sites at or near any one resident (e.g., have up to 1 other site at or near them),
+#' since some residents at this site may be at or near one other site while other residents here
+#' may be at or near a different other site, for a collective total of 2 other sites."
 #'
-#' If proximity to the analyzed sites is an indication of "impacts"
+#' If being at or near the analyzed sites is an indication of "impacts"
 #' (e.g., potential environmental stressors like sources of pollutant exposure or risk),
-#' these counts of other nearby sites are an indication of cumulative impacts.
+#' these counts of other sites at or near residents are an indication of cumulative impacts.
 #' In other words, the numbers reveal places where residents actually have
-#' two or more of these sites near their residence.
+#' two or more of these sites at or near their residence.
 #'
 #' Only blocks with residents count as shared. Two sites that share only blocks with no residents
 #' do not count as overlapping, although `sitecount_max` does count those blocks.
@@ -128,6 +131,17 @@
 #'
 #' @details  # **Distance to closest site:** ####################################################################
 #'
+#' How distance is defined depends on the type of analysis:
+#'
+#'  - **Points with a radius:** the straight-line distance from the site point to the internal point
+#'    of each Census block within the radius.
+#'
+#'  - **Polygons or Census units (FIPS codes), with or without an added buffer:** no distance is measured.
+#'    Every Census block whose internal point is inside the polygon or Census unit, or inside its buffer,
+#'    gets a distance of 0. So `distance_min` and `distance_min_avgperson` are 0 and say nothing about proximity.
+#'    Residents in an added buffer also get 0, not their distance from the edge of the polygon or Census unit.
+#'
+#' For an analysis of points with a radius,
 #' "Distance to closest site" (`distance_min`) is calculated as the minimum distance from any resident
 #' (actually from their block's internal point) to the analyzed site.
 #' For a single site, it is the distance from that site to the closest resident analyzed there.
@@ -142,7 +156,6 @@
 #' or the analyzed site should be interpreted very cautiously.
 #' This is true for all the reported distances but is especially relevant for a "minimum" distance indicator.
 #'
-#' For sites that are polygons or Census units such as counties, residents inside the site have a distance of 0.
 #' Currently, `distance_min` uses the closest Census block whether or not anyone lives in it.
 #'
 #'
