@@ -5,6 +5,8 @@ It was left as-is when it appears as all caps in repository names (EJSCREEN-Data
 - `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
 - `ejam2barplot_areafeatures()` now uses shorter and smaller x axis labels.
 - Ratio barplots show an infinite ratio as a zero-height bar with the note "Avg is zero".
+- Fixed "Distance to Closest Site for Avg Person" and "Number of Sites Nearby (avg)": both now count only residents inside each circle, and the overall value counts each resident once, at the nearest site. Reported distances were too long, by about 0.05 to 0.07 miles on average in 1-mile test analyses (#31, #56).
+- `distance_by_group()`, `plot_distance_mean_by_group()`, `distance_by_group_plot()` and `distance_cdf_by_group_plot()` now use each blockgroup's nearest site and no longer change the `results_bybg_people` table passed to them (#31).
 
 # EJAM 4.2024.1 (December 2026)
 

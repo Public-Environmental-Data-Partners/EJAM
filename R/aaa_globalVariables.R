@@ -217,6 +217,7 @@ from_datasets_add = sort(setdiff(from_datasets, from_varlist_add))
     "sd.pctlingiso", "sd.pctlowinc", "sd.pctlowlifex", "sd.pctlths",
     "sd.pctmin", "seconds_byfile", "seconds_byfile_predicted",
     "seconds_bygroup", "seconds_extra", "sitecount", "sitecount_avg",
+    "wt_people",
     "sitecount_max", "sitepoints", "st1", "state_avg", "state_pctile",
     "statefips", "statename", "subpart", "testgroup", "total",
     "tract_disab_universe", "tract_disability",

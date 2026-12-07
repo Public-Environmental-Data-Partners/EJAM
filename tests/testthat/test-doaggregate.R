@@ -913,3 +913,84 @@ rm(
   pctile_from_raw_lookup ,
   state_from_sitetable
 )
+
+############################################################################## #
+# DISTANCE AND SITE COUNT SUMMARY STATS (EJAM#31, EJAM#56) ####
+# Uses 2 sites from the 1000-point test data whose 1-mile circles overlap,
+# so some residents are near both sites. Expected values are worked out here
+# block by block, independently of doaggregate().
+
+doaggregate_test_overlap_pair <- function() {
+  s2b <- data.table::copy(testoutput_getblocksnearby_1000pts_1miles)
+  shared <- s2b[, .(n = .N, ids = list(sort(ejam_uniq_id))), by = "blockid"][n == 2]
+  pair <- shared$ids[[1]]
+  s2b <- s2b[ejam_uniq_id %in% pair]
+  pts <- testpoints_1000[pair, ]
+  pts$ejam_uniq_id <- pair
+  list(s2b = s2b, pts = pts, pair = pair)
+}
+
+test_that("distance and site count stats use nearest site and residents inside the buffer", {
+  p <- doaggregate_test_overlap_pair()
+  s2b <- p$s2b
+  out <- suppressWarnings(doaggregate(data.table::copy(s2b), sites2states_or_latlon = p$pts,
+                                      radius = 1, silentinteractive = TRUE))
+  # each block's residents counted once, at the distance to the nearest site
+  blocks <- s2b[, .(dmin = min(distance), n = .N, bgid = bgid[1], blockwt = blockwt[1]), by = "blockid"]
+  blocks <- merge(blocks, blockgroupstats[, .(bgid, pop)], by = "bgid")
+  expect_true(any(blocks$n == 2))
+  expect_equal(out$results_overall$distance_min_avgperson,
+               blocks[, sum(dmin * blockwt * pop) / sum(blockwt * pop)])
+  expect_equal(out$results_overall$sitecount_avg,
+               blocks[, sum(n * blockwt * pop) / sum(blockwt * pop)])
+  expect_equal(out$results_overall$distance_min, min(s2b$distance))
+  expect_equal(out$results_overall$sitecount_max, 2)
+  expect_equal(out$results_overall$sitecount_unique, 2)
+  # at each site, every resident inside that site's circle, at the distance to that site
+  for (id in p$pair) {
+    one <- merge(s2b[ejam_uniq_id == id], blockgroupstats[, .(bgid, pop)], by = "bgid")
+    one <- merge(one, blocks[, .(blockid, n)], by = "blockid")
+    got <- out$results_bysite[ejam_uniq_id == id]
+    expect_equal(got$distance_min_avgperson, one[, sum(distance * blockwt * pop) / sum(blockwt * pop)])
+    expect_equal(got$sitecount_avg, one[, sum(n * blockwt * pop) / sum(blockwt * pop)])
+    expect_equal(got$distance_min, min(one$distance))
+  }
+})
+
+test_that("results_bybg_people keeps a separate distance for each site near a blockgroup (EJAM#31)", {
+  p <- doaggregate_test_overlap_pair()
+  out <- suppressWarnings(doaggregate(data.table::copy(p$s2b), sites2states_or_latlon = p$pts,
+                                      radius = 1, silentinteractive = TRUE))
+  bybg <- out$results_bybg_people
+  twosite_bgs <- bybg[, .N, by = "bgid"][N == 2, bgid]
+  expect_true(length(twosite_bgs) > 0)
+  dists <- bybg[bgid %in% twosite_bgs, .(differ = data.table::uniqueN(distance_min_avgperson) == 2), by = "bgid"]
+  expect_true(any(dists$differ))
+})
+
+test_that("distance by group functions use the nearest site and leave their input unchanged", {
+  p <- doaggregate_test_overlap_pair()
+  out <- suppressWarnings(doaggregate(data.table::copy(p$s2b), sites2states_or_latlon = p$pts,
+                                      radius = 1, silentinteractive = TRUE))
+  bybg <- out$results_bybg_people
+  before <- data.table::copy(bybg)
+
+  got <- distance_by_group1(bybg, demogvarname = "pctlowinc")
+  expect_identical(bybg, before)
+  nearest <- before[base::order(before$bgid, before$distance_min_avgperson, na.last = TRUE)][!duplicated(bgid)]
+  # a blockgroup with no residents inside the circle (bgwt 0) has NaN distance; it carries no weight
+  nearest <- nearest[!is.na(pctlowinc) & !is.na(distance_min_avgperson)]
+  expect_equal(got$avg_distance_for_group,
+               nearest[, sum(distance_min_avgperson * bgwt * pop * pctlowinc) / sum(bgwt * pop * pctlowinc)])
+
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  cdf <- suppressWarnings(distance_by_group_plot(bybg, demogvarname = "pctlowinc", demoglabel = "Low income"))
+  expect_identical(bybg, before)
+  expect_equal(NROW(cdf), data.table::uniqueN(before$bgid))
+  expect_equal(max(cdf$overall, na.rm = TRUE), 1)
+  invisible(utils::capture.output(
+    suppressWarnings(distance_cdf_by_group_plot(bybg, demogvarname = "pctlowinc"))
+  ))
+  expect_identical(bybg, before)
+})

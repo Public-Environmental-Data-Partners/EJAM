@@ -645,9 +645,11 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     warning( "Note the distance for proximity score might need to get adjusted to be the minimum possible value of 0.9 * effective radius of block_radius_miles which is no longer done by default in getblocksnearby() and 1/d is wrong if distance unadjusted is 0, e.g.")
     sites2blocks[, `:=`(
       proximityscore =  1 / distance,  # score here is for only 1 site per block. summed later across all sites near a given block, then get popwtd mean of block prox scores.
-      sitecount = .N,   # but that is done again below, right?
-      # How far is closest site, for each unique block (resident, essentially, or actually avg resident in the block)? # distance_min = collapse::fmin(distance) #,
-      distance_min = distance[1]   # temporarily use first distance among sites near this block to see if essential and how much does this slow it down?
+      sitecount = .N,   # how many sites are near this block
+      # How far is the closest site, for each unique block (resident, essentially, or actually avg resident in the block)?
+      # Must be min(), not distance[1]: sites2blocks is keyed by ejam_uniq_id first, so distance[1] is the distance to the
+      # lowest-numbered nearby site, not the nearest one (EJAM#56). data.table GForce makes min() here as fast as distance[1].
+      distance_min = min(distance)
     ),
     by = "blockid"]
     if (anyNA(sites2blocks$proximityscore)) {message("Proximity scores were requested but set to Inf where distance=0 as when analyzing unbuffered polygons or FIPS or using unadjusted small distances that can equal zero")}
@@ -655,9 +657,11 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
   } else {
 
     sites2blocks[, `:=`(
-      sitecount = .N,  # but that is done again below, right?
-      # How far is closest site, for each unique block (resident, essentially, or actually avg resident in the block)?  # distance_min = collapse::fmin(distance) #,
-      distance_min = distance[1] # temporarily use first distance among sites near this block to see if essential and how much does this slow it down?
+      sitecount = .N,  # how many sites are near this block
+      # How far is the closest site, for each unique block (resident, essentially, or actually avg resident in the block)?
+      # Must be min(), not distance[1]: sites2blocks is keyed by ejam_uniq_id first, so distance[1] is the distance to the
+      # lowest-numbered nearby site, not the nearest one (EJAM#56). data.table GForce makes min() here as fast as distance[1].
+      distance_min = min(distance)
     ),
     by = "blockid"]
   }
@@ -1173,13 +1177,16 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
   # [5] "distance_min"  "distance_min_avgperson"
   # [7] "sitecount_avg"  "sitecount_max"  "sitecount_unique"
 
+  # Averages are weighted by bgwt * pop, the residents of each blockgroup who are inside the buffer,
+  # as for every other average in doaggregate(). Weighting by pop alone (the whole blockgroup) gave
+  # blockgroups barely inside the buffer, at its far edge, as much weight as those fully inside (EJAM#56).
   results_bysite_minmax <- sites2bgs_plusblockgroupdata_bysite[ , .(
     distance_min = collapse::fmin(distance_min),
-    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = pop),   # distance_min_avgperson = weighted.mean(distance_min_avgperson, w= pop, na.rm=TRUE),
+    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = bgwt * pop),
     sitecount_max    = collapse::fmax(sitecount_max ) ,
 
-    sitecount_unique = collapse::fnunique(ejam_uniq_id), ######## CHECK THIS
-    sitecount_avg    = collapse::fmean(sitecount_avg, w = pop)  # sitecount_avg     =weighted.mean(sitecount_avg, w= pop, na.rm=TRUE)
+    sitecount_unique = collapse::fnunique(ejam_uniq_id), # always 1 here, at a single site
+    sitecount_avg    = collapse::fmean(sitecount_avg, w = bgwt * pop)
 
   ), by = .(ejam_uniq_id) ]
   #
@@ -1188,13 +1195,16 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     boldtext <- paste0('Joining blockgroups to EJScreen indicators')
     updateProgress(message_main = boldtext, value = as.numeric(difftime(Sys.time(), start_time, units = "secs"))) #value was 0.6 in non timer approach
   }
-  results_overall_minmax <- sites2bgs_plusblockgroupdata_bysite[ , .(
+  # Overall stats use the _overall table, which counts each resident once and gives each one the
+  # distance to the NEAREST site. The _bysite table counts a resident near 2 sites twice, once
+  # at each site's distance, which overstated the avg person's distance to the closest site (EJAM#56).
+  results_overall_minmax <- sites2bgs_plusblockgroupdata_overall[ , .(
     distance_min = collapse::fmin(distance_min),
-    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = pop),   # distance_min_avgperson = weighted.mean(distance_min_avgperson, w= pop, na.rm=TRUE),
+    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = bgwt * pop),
     sitecount_max    = collapse::fmax(sitecount_max ) ,
 
-    sitecount_unique = collapse::fnunique(ejam_uniq_id), ######## CHECK THIS
-    sitecount_avg     = collapse::fmean(sitecount_avg, w = pop)   # sitecount_avg     =weighted.mean(sitecount_avg, w= pop, na.rm=TRUE)
+    sitecount_unique = collapse::fnunique(sites2bgs_plusblockgroupdata_bysite$ejam_uniq_id), # sites with any residents nearby
+    sitecount_avg     = collapse::fmean(sitecount_avg, w = bgwt * pop)
   ) ]
   results_overall <- cbind(results_overall, results_overall_minmax) # cbind not merge, since only 1 row
 
