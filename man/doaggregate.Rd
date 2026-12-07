@@ -249,6 +249,25 @@ For Census units such as counties or states, units that contain any of the same 
 overlap, such as a county and the state it is in.
 }
 
+\section{\strong{Distance to closest site:}}{
+"Distance to closest site" (\code{distance_min}) is calculated as the minimum distance from any resident
+(actually from their block's internal point) to the analyzed site.
+For a single site, it is the distance from that site to the closest resident analyzed there.
+In the overall results, it is the shortest distance from any resident to any of the analyzed sites.
+It is meant to indicate approximately how close the sites are to at least some residents.
+The exact distance from some residences will be even shorter than the estimate, and longer from others.
+Since the distance is measured from Census block points not every individual residence,
+(& to site points, for sites defined that way), it is an approximation.
+The approximation becomes less realistic for shorter distances at larger sites or larger census blocks.
+Actual sites and residences and their Census blocks are, of course, not actual points,
+so any reported distance that is not much larger than the size of the residential Census block
+or the analyzed site should be interpreted very cautiously.
+This is true for all the reported distances but is especially relevant for a "minimum" distance indicator.
+
+For sites that are polygons or Census units such as counties, residents inside the site have a distance of 0.
+Currently, \code{distance_min} uses the closest Census block whether or not anyone lives in it.
+}
+
 \examples{
 EJAM:::structure.of.output.list(testoutput_doaggregate_10pts_1miles)
 
