@@ -52,6 +52,42 @@ test_that("build_community_report() derives totalpop from output_df$pop when not
   expect_match(as.character(returned), expected_popstr, fixed = TRUE)
 })
 
+test_that("Community Report shows state ratios before US ratios in both tables", {
+  out <- as.data.frame(testoutput_ejamit_10pts_1miles$results_overall)
+  out$ratio.to.state.avg.pm <- 3.2
+  out$ratio.to.avg.pm <- 1.5
+  out$pctunder5 <- 0.05
+  out$ratio.to.state.avg.pctunder5 <- 1.6
+  out$ratio.to.avg.pctunder5 <- 2.4
+  flagged <- data.frame(
+    Indicator = "Residents with a school in their blockgroup",
+    Percent_of_these_People = 25,
+    ratio_to_state_avg = 2.1,
+    ratio = 0.8
+  )
+
+  html <- build_community_report(
+    output_df = out,
+    show_ratios_in_report = TRUE,
+    extratable_show_ratios_in_report = TRUE,
+    extratable_list_of_sections = list(Age = "pctunder5"),
+    flagged_areas_df = flagged
+  )
+  tables <- xml2::xml_find_all(xml2::read_html(as.character(html)),
+                               "//table[@id='data-indicators-table']")
+  expect_length(tables, 2L)
+  for (tbl in tables) {
+    headers <- tail(xml2::xml_find_all(tbl, "./thead/tr/th"), 2)
+    expect_identical(xml2::xml_text(headers, trim = TRUE),
+                     c("RATIO TO STATE AVG", "RATIO TO US AVG"))
+  }
+  pm_ratios <- tail(xml2::xml_find_all(tables[[1]],
+    "./tbody/tr[td[@headers='data-indicators-table-pm']]/td"), 2)
+  expect_equal(as.numeric(xml2::xml_text(pm_ratios)), c(3.2, 1.5))
+  extra_ratios <- xml2::xml_find_all(tables[[2]], "./tbody/tr[td]/td[position() > 2]")
+  expect_equal(as.numeric(xml2::xml_text(extra_ratios)), c(1.6, 2.4, 2.1, 0.8))
+})
+
 test_that("build_community_report(filename=) errors clearly when the folder does not exist", {
   badpath <- file.path(tempdir(), "no_such_subfolder_for_test", "report.html")
   expect_error(

@@ -31,12 +31,12 @@ fill_tbl_row <- function(output_df, Rname, longname, show_ratios_in_report) {
     hdr_names <- c('value',
                    'state-average','percentile-in-state',
                    'usa average','percentile-in-usa',
-                   'ratio-to-us-avg', 'ratio-to-state-avg') #ADDED FOR RATIO COL
+                   'ratio-to-state-avg', 'ratio-to-us-avg') #ADDED FOR RATIO COL
 
     Rnames <- paste0(c('',
                        'state.avg.', 'state.pctile.',
                        'avg.', 'pctile.',
-                       'ratio.to.avg.', 'ratio.to.state.avg.'), #ADDED FOR RATIO COL
+                       'ratio.to.state.avg.', 'ratio.to.avg.'), #ADDED FOR RATIO COL
                      Rname)
   }
   cur_vals <- if ('data.table' %in% class(output_df)) {
@@ -127,8 +127,8 @@ fill_tbl_full <- function(output_df,
 
   if (show_ratios_in_report) {
     tbl_head <- paste0(tbl_head, '
-<th id=\"data-indicators-table-ratio-to-us-avg\"    scope=\"col\">RATIO TO<br> US AVG</th>
 <th id=\"data-indicators-table-ratio-to-state-avg\" scope=\"col\">RATIO TO<br> STATE AVG</th>
+<th id=\"data-indicators-table-ratio-to-us-avg\"    scope=\"col\">RATIO TO<br> US AVG</th>
 ')
     # Edited colspan FOR RATIO COL to make colspan 8 from 7, it doesnt seem to matter how large the number is, it will fit to any below the number but not above
   }
@@ -379,9 +379,9 @@ fill_tbl_row_subgroups <- function(output_df, Rname, longname, extratable_show_r
     Rnames <- Rname
   } else {
     hdr_names <- c('value',
-                   'ratio-to-us-avg', 'ratio-to-state-avg') # ADDED FOR RATIO COL
+                   'ratio-to-state-avg', 'ratio-to-us-avg') # ADDED FOR RATIO COL
     Rnames <- paste0(c('',
-                       'ratio.to.avg.', 'ratio.to.state.avg.'), # ADDED FOR RATIO COL
+                       'ratio.to.state.avg.', 'ratio.to.avg.'), # ADDED FOR RATIO COL
                      Rname)
   }
 
@@ -587,8 +587,8 @@ fill_tbl_full_subgroups <- function(output_df,
     if (extratable_show_ratios_in_report) {
       tbl_head <- paste0(
         tbl_head, '
-<th id=\"data-indicators-table-ratio-to-us-avg\"    scope=\"col\">RATIO TO<br> US AVG</th>
-<th id=\"data-indicators-table-ratio-to-state-avg\" scope=\"col\">RATIO TO<br> STATE AVG</th>')
+<th id=\"data-indicators-table-ratio-to-state-avg\" scope=\"col\">RATIO TO<br> STATE AVG</th>
+<th id=\"data-indicators-table-ratio-to-us-avg\"    scope=\"col\">RATIO TO<br> US AVG</th>')
     }
 
     end_head = paste0('
@@ -677,8 +677,8 @@ fill_tbl_flagged_areas_section <- function(flagged_areas_df,
   }
   vals     <- suppressWarnings(as.numeric(getcol("Percent_of_these_People")))
   # ratios display with 1 decimal place, like the other ratio columns in this table
-  ratio_us <- round(suppressWarnings(as.numeric(getcol("ratio"))), 1)
   ratio_st <- round(suppressWarnings(as.numeric(getcol("ratio_to_state_avg"))), 1)
+  ratio_us <- round(suppressWarnings(as.numeric(getcol("ratio"))), 1)
 
   # report-section-page-break starts this section on a fresh page in the PDF
   # (the row order changed in #444, so the old breaks fell mid-section) - see
@@ -693,8 +693,8 @@ fill_tbl_flagged_areas_section <- function(flagged_areas_df,
     cells <- paste0('<td>', valtxt, '</td>')
     if (extratable_show_ratios_in_report) {
       cells <- paste0(cells,
-                      '\n', ratio_td_html(ratio_us[i]),
-                      '\n', ratio_td_html(ratio_st[i]))
+                      '\n', ratio_td_html(ratio_st[i]),
+                      '\n', ratio_td_html(ratio_us[i]))
     }
     paste0(
       "<tr>",
