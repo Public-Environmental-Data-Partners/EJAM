@@ -114,6 +114,12 @@
 #' since some residents at this site may be near one other site while other residents here
 #' may be near a different other site, for a collective total of 2 other sites."
 #'
+#' If proximity to the analyzed sites is an indication of "impacts"
+#' (e.g., potential environmental stressors like sources of pollutant exposure or risk),
+#' these counts of other nearby sites are an indication of cumulative impacts.
+#' In other words, the numbers reveal places where residents actually have
+#' two or more of these sites near their residence.
+#'
 #' Only blocks with residents count as shared. Two sites that share only blocks with no residents
 #' do not count as overlapping, although `sitecount_max` does count those blocks.
 #' The "block centroid" here is the internal point that the Census Bureau provides for each block.
