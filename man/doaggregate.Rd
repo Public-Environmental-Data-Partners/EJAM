@@ -278,7 +278,7 @@ so any reported distance that is not much larger than the size of the residentia
 or the analyzed site should be interpreted very cautiously.
 This is true for all the reported distances but is especially relevant for a "minimum" distance indicator.
 
-Currently, \code{distance_min} uses the closest Census block whether or not anyone lives in it.
+Only Census blocks where people live count, so \code{distance_min} is blank for a site where no one lives.
 }
 
 \examples{

@@ -192,7 +192,7 @@ from_datasets_add = sort(setdiff(from_datasets, from_varlist_add))
     "count_city_state_matched", "countyfips", "countyname",
     "countyname_ST", "custom_index", "disab_universe", "disability",
     "distance", "distance.km", "distance_avg", "distance_min",
-    "distance_min_avgperson", "distance_unadjusted", "drinking",
+    "distance_min_avgperson", "distance_unadjusted", "distance_if_residents", "drinking",
     "ejam_uniq_id", "ejscreen_indicator", "ejscreen_version_global", "eparegion", "estimate",
     "extratable_stuff", "failed", "failed_byfile", "failed_bygroup",
     "fips", "fips12", "i.fips", "i.n_input", "len", "n_input",

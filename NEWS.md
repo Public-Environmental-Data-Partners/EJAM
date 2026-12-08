@@ -6,6 +6,7 @@ It was left as-is when it appears as all caps in repository names (EJSCREEN-Data
 - `ejam2barplot_areafeatures()` now uses shorter and smaller x axis labels.
 - Ratio barplots show an infinite ratio as a zero-height bar with the note "Avg is zero".
 - Fixed "Distance to Closest Site for Avg Person" and "Number of Sites Nearby (avg)": both now count only residents inside each circle, and the overall value counts each resident once, at the nearest site. Reported distances were too long, by about 0.05 to 0.07 miles on average in 1-mile test analyses (#31, #56).
+- "Distance to Closest Site" now counts only Census blocks where people live. It often came from a closer block with no residents, at about a third of sites in a 1-mile test analysis. It is blank for a site with no residents (#56).
 - `distance_by_group()`, `plot_distance_mean_by_group()`, `distance_by_group_plot()` and `distance_cdf_by_group_plot()` now use each blockgroup's nearest site and no longer change the `results_bybg_people` table passed to them (#31).
 - New column `sitecount_overlapping` ("Number of Overlapping Sites") counts, at each site, the other analyzed sites that share residents with it, and is shown in the app's table of sites. Per-site `sitecount_unique` is now that count plus 1, not always 1 (#56).
 

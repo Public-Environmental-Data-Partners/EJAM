@@ -156,7 +156,7 @@
 #' or the analyzed site should be interpreted very cautiously.
 #' This is true for all the reported distances but is especially relevant for a "minimum" distance indicator.
 #'
-#' Currently, `distance_min` uses the closest Census block whether or not anyone lives in it.
+#' Only Census blocks where people live count, so `distance_min` is blank for a site where no one lives.
 #'
 #'
 #' @param sites2blocks table in [data.table](https://r-datatable.com) format,
@@ -790,6 +790,14 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     ),
     by = "blockid"]
   }
+  # Distance to the closest site counts only blocks where people live (EJAM#56), so the overall and
+  # per-blockgroup distance_min skip blocks with no residents. distance_min_avgperson already gives them no weight.
+  sites2blocks_overall[!(blockwt > 0), distance_min := NA_real_]
+  # At each site, distance_min is the distance to that site, again only for blocks where people live.
+  # This column takes the place of distance_min, which sites2blocks no longer needs. That is faster than
+  # picking out blocks with residents within each group below, and uses no more memory.
+  sites2blocks[, distance_if_residents := data.table::fifelse(blockwt > 0, distance, NA_real_)]
+  sites2blocks[, distance_min := NULL]
   #  length(testoutput_getblocksnearby_10pts_1miles$blockid) [1] 11567
   #  length(unique(testoutput_getblocksnearby_10pts_1miles$blockid)) [1] 11334
 
@@ -843,7 +851,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
       .(bgwt = sum(blockwt, na.rm = TRUE),     # 550 msec ??
 
         proximityscore = collapse::fmean(proximityscore,   w = blockwt),
-        distance_min   = collapse::fmin(distance),  # already did min or else do only here but not both
+        distance_min   = collapse::fmin(distance_if_residents), # closest block where people live (EJAM#56)
         distance_min_avgperson   = collapse::fmean(distance, w = blockwt), # na.rm = T is default
         sitecount_avg    = collapse::fmean(sitecount, w = blockwt),
         sitecount_max    = collapse::fmax(sitecount ),
@@ -881,7 +889,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
       .(bgwt = sum(blockwt, na.rm = TRUE),     # 550 msec ??
 
         # proximityscore = collapse::fmean(proximityscore,   w = blockwt),
-        distance_min     = collapse::fmin(distance),
+        distance_min     = collapse::fmin(distance_if_residents), # closest block where people live (EJAM#56)
         distance_min_avgperson   = collapse::fmean(distance, w = blockwt), # na.rm = T is default
         sitecount_avg    = collapse::fmean(sitecount, w = blockwt),
         sitecount_max    = collapse::fmax(sitecount ),

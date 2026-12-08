@@ -943,7 +943,7 @@ test_that("distance and site count stats use nearest site and residents inside t
                blocks[, sum(dmin * blockwt * pop) / sum(blockwt * pop)])
   expect_equal(out$results_overall$sitecount_avg,
                blocks[, sum(n * blockwt * pop) / sum(blockwt * pop)])
-  expect_equal(out$results_overall$distance_min, min(s2b$distance))
+  expect_equal(out$results_overall$distance_min, min(s2b[blockwt > 0]$distance)) # closest block where people live
   expect_equal(out$results_overall$sitecount_max, 2)
   expect_equal(out$results_overall$sitecount_unique, 2)
   # at each site, every resident inside that site's circle, at the distance to that site
@@ -953,7 +953,7 @@ test_that("distance and site count stats use nearest site and residents inside t
     got <- out$results_bysite[ejam_uniq_id == id]
     expect_equal(got$distance_min_avgperson, one[, sum(distance * blockwt * pop) / sum(blockwt * pop)])
     expect_equal(got$sitecount_avg, one[, sum(n * blockwt * pop) / sum(blockwt * pop)])
-    expect_equal(got$distance_min, min(one$distance))
+    expect_equal(got$distance_min, min(one[blockwt > 0]$distance))
     expect_equal(got$sitecount_unique, 2) # this site and the other one it overlaps
     expect_equal(got$sitecount_overlapping, 1)
   }
@@ -996,6 +996,24 @@ test_that("sites that share only blocks with no residents do not count as overla
   expect_equal(out$results_bysite$sitecount_unique, c(1, 1))
   expect_equal(out$results_bysite$sitecount_overlapping, c(0, 0))
   expect_equal(out$results_overall$sitecount_overlapping, 0)
+})
+
+test_that("distance_min skips blocks with no residents", {
+  blocks <- testoutput_getblocksnearby_1000pts_1miles[, .(blockid, bgid, blockwt)]
+  blocks <- unique(blocks, by = "blockid")
+  empty <- blocks[blockwt == 0][1:2]
+  full  <- blocks[blockwt > 0][1:2]
+  s2b <- data.table::rbindlist(list(
+    empty[1][, .(ejam_uniq_id = 1L, blockid, distance = 0.1, blockwt, bgid)], # closest block, but no one lives there
+    full[1][,  .(ejam_uniq_id = 1L, blockid, distance = 0.4, blockwt, bgid)],
+    full[2][,  .(ejam_uniq_id = 1L, blockid, distance = 0.7, blockwt, bgid)],
+    empty[2][, .(ejam_uniq_id = 2L, blockid, distance = 0.2, blockwt, bgid)]  # site 2 has no residents at all
+  ))
+  out <- suppressMessages(suppressWarnings(doaggregate(s2b, radius = 1, silentinteractive = TRUE)))
+  got <- out$results_bysite[order(ejam_uniq_id)]
+  expect_equal(got$distance_min[1], 0.4)
+  expect_true(is.na(got$distance_min[2]))
+  expect_equal(out$results_overall$distance_min, 0.4)
 })
 
 test_that("sitecount_unique is right when many sites share many blocks (sparse matrix method)", {
