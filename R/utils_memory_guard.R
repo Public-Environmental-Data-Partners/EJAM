@@ -103,7 +103,7 @@ memory_cap_for_app <- function(cap_gb = NULL, reserve_gb = 3, limit_bytes = memo
 #'
 analysis_error_message <- function(e) {
   msg <- conditionMessage(e)
-  if (grepl("vector memory limit|cannot allocate vector|memory exhausted", msg, ignore.case = TRUE)) {
+  if (usage_error_reason(e) == "memory_limit") {
     paste0("This analysis needs more memory than this server allows, so it was stopped. ",
            "Please try fewer places or a smaller radius, or split the places into a few smaller analyses.")
   } else {
@@ -132,6 +132,7 @@ analysis_step_in_app <- function(expr, step = "ejamit()") {
   tryCatch(expr, error = function(e) {
     if (inherits(e, "shiny.silent.error")) {stop(e)} # from validate() or req()
     message(step, " stopped with an error in the web app: ", conditionMessage(e))
-    structure(list(message = analysis_error_message(e)), class = "analysis_failed")
+    structure(list(message = analysis_error_message(e), reason = usage_error_reason(e)),
+              class = "analysis_failed")
   })
 }

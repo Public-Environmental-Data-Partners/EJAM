@@ -1620,10 +1620,10 @@ golem_add_external_resources <- function() {
 #'
 #' @noRd
 #'
-posthog_script <- function(key = global_or_param("posthog_key") %||% Sys.getenv("EJAM_POSTHOG_KEY")) {
+posthog_script <- function(key = usage_key()) {
 
   if (length(key) != 1 || is.na(key) || !nzchar(key)) {return(NULL)}
-  if (!grepl("^phc_[A-Za-z0-9]+$", key)) {
+  if (!usage_enabled(key)) {
     warning("PostHog analytics not added: the key must be a PostHog project key starting with 'phc_'")
     return(NULL)
   }
@@ -1634,9 +1634,15 @@ posthog_script <- function(key = global_or_param("posthog_key") %||% Sys.getenv(
     "posthog.init('", key, "', {",
     "api_host: 'https://us.i.posthog.com', ",
     "defaults: '2026-05-30', ",
-    "person_profiles: 'identified_only'", # or 'always' to create profiles for anonymous users as well
+    "autocapture: false, capture_pageview: false, capture_pageleave: false, ",
+    "disable_session_recording: true, capture_exceptions: false, ",
+    "save_referrer: false, save_campaign_params: false, ",
+    "before_send: window.EJAMUsage.beforeSend, person_profiles: 'identified_only'", # or 'always' to create profiles for anonymous users as well
     "});"
   )
-  tags$script(HTML(paste(loader, init, sep = "\n")))
+  tags$script(HTML(paste(
+    paste(readLines(app_sys("app/analytics/usage.js"), warn = FALSE), collapse = "\n"),
+    loader, init, "window.EJAMUsage.start();", sep = "\n"
+  )))
 }
 ########################################################################### #

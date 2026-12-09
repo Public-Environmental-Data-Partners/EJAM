@@ -20,6 +20,26 @@
 #'
 app_server <- function(input, output, session) {
 
+  usage <- new_usage_session(session)
+  if (usage$enabled) {
+    shiny::onUnhandledError(function(e) {
+      if (inherits(e, "shiny.silent.error")) return()
+      usage_event(usage, "server_error", stage = usage$stage, run_number = usage$number,
+                  reason = usage_error_reason(e), fatal = inherits(e, "shiny.error.fatal"),
+                  diagnostic = TRUE)
+    }, session = session)
+
+    # fileInput reaches R after the complete upload, including drag-and-drop.
+    uploads <- c(ss_upload_latlon = "latlon", ss_upload_shp = "SHP", ss_upload_fips = "FIPS",
+                 ss_upload_frs = "FRS", ss_upload_program = "EPA_PROGRAM_up")
+    lapply(names(uploads), function(id) {
+      observeEvent(input[[id]], {
+        usage_event(usage, "upload_received", method = uploads[[id]],
+                    bytes = sum(input[[id]]$size), file_count = nrow(input[[id]]))
+      }, priority = 100)
+    })
+  }
+
   # Key reactives include these:
   ##  data_uploaded   reactive holds selected latlon points or shapefiles. It is defined later.
   ##  data_processed  reactive holds results of analysis, like output of doaggregate(getblocksnearby(points)), or a subset of output of ejamit()
@@ -1751,6 +1771,17 @@ app_server <- function(input, output, session) {
   observe({
     req(data_uploaded())
     an_map_text_pts[[current_upload_method()]] <- build_sitecount_text(current_upload_method(), data_uploaded())
+    if (usage$enabled) {
+      method <- current_upload_method()
+      # Use the counts already calculated by the selected input's validation.
+      count <- NROW(data_uploaded())
+      invalid <- isolate(invalid_alert[[method]]) %||% 0
+      if (isFALSE(isolate(disable_buttons[[method]])) && count > invalid) {
+        launch_value <- switch(method, latlon = url_sitepoints(), FIPS = url_fips(), SHP = url_shapefile())
+        usage_event(usage, "sites_available", method = method, site_count = count - invalid,
+                    source = if (is.null(launch_value)) "app" else "launch")
+      }
+    }
   })
 
   ## Which points are valid?(and  how many; warn if 0) ####
@@ -2275,7 +2306,14 @@ app_server <- function(input, output, session) {
   # launch: someone only browsing should not start an API container.
   ejamapi_wake_sent <- FALSE
 
-  observeEvent(input$bt_get_results, {  # (button is pressed)
+  observeEvent(input$bt_get_results, withCallingHandlers({  # (button is pressed)
+    if (usage$enabled) {
+      usage$number <- as.integer(input$bt_get_results)
+      usage$method <- current_upload_method()
+      usage$started <- proc.time()[["elapsed"]]
+      usage$active <- TRUE
+      usage_stage(usage, "prepare_sites")
+    }
 
     if (!ejamapi_wake_sent) {
       ejamapi_wake_sent <<- TRUE
@@ -2337,6 +2375,7 @@ app_server <- function(input, output, session) {
     ## if a step of the analysis stopped with an error (see analysis_step_in_app()):
     ## close progress bars, tell the user why, and end this analysis quietly
     stop_failed_analysis <- function(failed, ...) {
+      usage_finish(usage, "failed", failed$reason)
       for (p in list(progress_all, ...)) {try(p$close(), silent = TRUE)}
       if (!is.null(ejamitRunTimeNotification)) {removeNotification(ejamitRunTimeNotification)}
       invisible(gc()) # free what the stopped analysis had allocated
@@ -2364,6 +2403,7 @@ app_server <- function(input, output, session) {
         analysis_subtype = speed_fips_analysis_subtype(fips_for_prediction)
       )
 
+      usage_stage(usage, "analyze_fips")
       out <- analysis_step_in_app(ejamit(fips = data_uploaded(),              # unlike for SHP or latlon cases, this could include invalid FIPS!
                     updateProgress_getblocks = NULL, # differs in shp vs latlon cases, unused in fips case.
                     in_shiny = TRUE, # used only in fips case, passed to getblocksnearby_from_fips()
@@ -2413,6 +2453,7 @@ app_server <- function(input, output, session) {
       ## note which FIPS dropped by ejamit() (i.e., in getting step or doagg step) as invalid,
       ## and add those back into results as mostly empty rows (which non-FIPS cases do later)
       if (is.null(out)) {
+        usage_finish(usage, "failed", "no_matching_blockgroups")
         validate('No valid blockgroups found matching these FIPS codes.')
       }
       # end of ejamit() for FIPS
@@ -2430,6 +2471,7 @@ app_server <- function(input, output, session) {
           # if (!silentinteractive) {
           cat('Adding buffer around each polygon.\n')
           # }
+          usage_stage(usage, "buffer_shapes")
           shp <- analysis_step_in_app(shape_buffered_from_shapefile(
             shapefile = data_uploaded(),
             radius.miles =  rad_buff
@@ -2457,6 +2499,7 @@ app_server <- function(input, output, session) {
           progress_getblocks_shp$set(value = value, message = message_main, detail = message_detail)
         }
 
+        usage_stage(usage, "analyze_shapes")
         out <- analysis_step_in_app(ejamit(shapefile = shp,
                       updateProgress_getblocks = updateProgress_getblocks_shp, # differs in shp vs latlon cases, unused in fips case.
                       in_shiny = TRUE, # used only in fips case, passed to getblocksnearby_from_fips()
@@ -2529,6 +2572,7 @@ app_server <- function(input, output, session) {
           progress_getblocks$set(value = value, message = message_main, detail = message_detail)
         }
 
+        usage_stage(usage, "analyze_points")
         out <-  analysis_step_in_app(ejamit(sitepoints = data_uploaded(),
                        updateProgress_getblocks = updateProgress_getblocks, # differs in shp vs latlon cases, unused in fips case.
                        in_shiny = TRUE, # used only in fips case, passed to getblocksnearby_from_fips()
@@ -2575,6 +2619,7 @@ app_server <- function(input, output, session) {
         ## stop and return NULL if no valid sites left after doaggregate
         if (all(!out$results_bysite$valid)) {
           message('No valid sites remaining. Quitting analysis')
+          usage_finish(usage, "failed", "no_valid_sites")
           data_processed(NULL)
 
           #progress_doagg$close()
@@ -2590,6 +2635,7 @@ app_server <- function(input, output, session) {
     # done with all ways of analyzing ...  latlon, Shapefiles, and FIPS codes
 
     ## assign doaggregate output to data_processed reactive
+    usage_stage(usage, "summarize")
     data_processed(out)
 
     ## update overall progress bar
@@ -2618,7 +2664,11 @@ app_server <- function(input, output, session) {
     updateTabsetPanel(session = session, inputId = "all_tabs",     selected = "See Results")
     updateTabsetPanel(session = session, inputId = 'results_tabs', selected = 'Community Report')
     analysis_complete(TRUE)
-  })  # end of observeEvent based on Start analysis button called input$bt_get_results
+    usage_finish(usage, "success", site_count = NROW(out$results_bysite) - num_invalid_sites)
+    if (usage$enabled) usage$stage <- "results"
+  }, error = function(e) {
+    usage_finish(usage, "failed", usage_error_reason(e))
+  }))  # end Start Analysis observer
 
   #############################################################################  #
   # if (input$calculate_ratios) {  ## ratios can be dropped from output table of results but are used by summary report, plots, etc. so simplest is to still calculate them
@@ -2723,7 +2773,11 @@ app_server <- function(input, output, session) {
     download_ready_for_report_header_and_tables(TRUE)
 
     ## return generated HTML of logo/header plus tables of results overall
-    full_page
+    if (usage$enabled) {
+      tagList(tags$span(hidden = NA, `data-ejam-report-run` = usage$number), full_page)
+    } else {
+      full_page
+    }
     # Map, plot, and footer are added later, in UI, in this case
   })
   # end of comm_report_html sent to UI
@@ -3217,7 +3271,8 @@ app_server <- function(input, output, session) {
         basename(html_path)
       }
     },
-    content = function(file) {
+    content = function(file) usage_download(usage, "community_report",
+        if (isTRUE(input$fileextension %in% "pdf")) "pdf" else "html", file, {
       html_path <- downloadable_file_report_multisite()
 
       if (!file.exists(html_path)) {
@@ -3255,7 +3310,7 @@ app_server <- function(input, output, session) {
         }
       }
 
-    }
+    })
   )
   #############################################################################  #
   # .  ####
@@ -3287,7 +3342,8 @@ app_server <- function(input, output, session) {
         ext = ifelse(input$fileextension %in% 'pdf', '.pdf', '.html') # had been input$format_report_multisite
       )
     },
-    content = function(file) {
+    content = function(file) usage_download(usage, "single_site_report",
+        if (isTRUE(input$fileextension %in% "pdf")) "pdf" else "html", file, {
       # rather than happening here, a separate observer of the 1-site buttons does the work
       src <- temp_file_path()
       req(src)
@@ -3300,7 +3356,7 @@ app_server <- function(input, output, session) {
         msg <- paste0("download_report_single_site: file.copy failed.", "\nfrom: ", src, "\nto: ", file)
         shiny::validate(msg)
       }
-    }
+    })
   )
   ###############  #
   ### observe 1-site-report buttons ####
@@ -3541,7 +3597,8 @@ app_server <- function(input, output, session) {
     filename = function() {
       basename(downloadable_file_excel())
     },
-    content = function(file) {
+    content = function(file) usage_download(usage, "detailed_excel",
+        "xlsx", file, {
 
       showModal(
         modalDialog(title = 'Downloading',
@@ -3562,12 +3619,13 @@ app_server <- function(input, output, session) {
         progress_xl$set(value = value, message = message_main, detail = message_detail)
       }
 
-      file.copy(from = downloadable_file_excel(), to = file, overwrite = TRUE)
+      copied <- file.copy(from = downloadable_file_excel(), to = file, overwrite = TRUE)
 
       progress_xl$close()
       removeModal()
 
-    } # end excel download contents
+      validate(need(isTRUE(copied), "Could not prepare the Excel download."))
+    }) # end excel download contents
 
   ) # end download handler
   #############################################################################  #
@@ -3789,7 +3847,8 @@ app_server <- function(input, output, session) {
                         with_datetime = TRUE,
                         ext = '.doc')
       },
-      content = function(file) {
+      content = function(file) usage_download(usage, "written_report",
+        "docx", file, {
 
         # Copy the report file to a temporary directory before processing it, in
         # case we don't have write permissions to the current working dir (which
@@ -3912,7 +3971,7 @@ app_server <- function(input, output, session) {
                           envir = new.env(parent = globalenv()),
                           intermediates_dir = tempdir()
         )
-      } # end of download function
+      }) # end of download function
     ) # end of long report download handler
   } # end of code folding for long report chunk
 
