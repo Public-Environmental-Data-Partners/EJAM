@@ -112,7 +112,7 @@ The environmental burden indicator for traffic proximity measures the count of
 vehicles per day (average annual daily traffic- AADT) divided by distance.
 EJScreen presents traffic proximity using percentile rank, ranging from 0
 (lowest) to 100 (highest). 
-Source: [U.S. Department of Transportation National Transportation Atlas Database, Highway Performance Monitoring System.](https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-b7a2f)
+Source: [U.S. Department of Transportation National Transportation Atlas Database, Highway Performance Monitoring System.](https://web.archive.org/web/20250109011154/https://catalog.data.gov/dataset/highway-performance-monitoring-system-hpms-b7a2f)
 
 For more details on the traffic proximity indicator, including why it is
 important and what you can do moving forward, please visit the 
@@ -1106,4 +1106,4 @@ at the national and state level.
  _About this page:_
 
 - _This page is a simplified version of the original saved by archive.org. It was adapted from [an archived copy](https://web.archive.org/web/20250123161322/https://www.epa.gov/ejscreen/ejscreen-map-descriptions) that captured the version that had been last updated on December 19, 2024._
-- _**[Fast-loading simplified versions of key webpages and reference documents](ejscreen.html){target="_blank"}** are available for EJSCREEN users (because [the complete archived EPA EJSCREEN website pages](https://web.archive.org/web/20250121194018/https://www.epa.gov/ejscreen){target="_blank"} load very slowly)._
+- _**[Fast-loading simplified versions of key webpages and reference documents](ejscreen.html){target="_blank"}** are available for EJScreen users (because [the complete archived EPA EJScreen website pages](https://web.archive.org/web/20250121194018/https://www.epa.gov/ejscreen){target="_blank"} load very slowly)._

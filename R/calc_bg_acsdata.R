@@ -3,7 +3,7 @@
 #' Calculate the ACS-derived blockgroup pipeline stage
 #'
 #' @details This is the first step in the reusable ACS pipeline for annual
-#' EJSCREEN/EJAM data updates. It downloads blockgroup-resolution ACS tables via
+#' EJScreen/EJAM data updates. It downloads blockgroup-resolution ACS tables via
 #' [calc_blockgroupstats_acs()], apportions tract-resolution-only ACS
 #' tables to blockgroups with [calc_blockgroupstats_from_tract_data()], merges
 #' those ACS-derived indicators, and can save the validated `bg_acsdata` stage.
@@ -14,13 +14,13 @@
 #' `bg_envirodata` and extra indicators have been joined, because the
 #' supplemental demographic index needs `lowlifex` which is not from the ACS.
 #'
-#' When Island Areas rows are requested, the default EJSCREEN-compatible path
+#' When Island Areas rows are requested, the default EJScreen-compatible path
 #' appends AS/GU/MP/VI rows from the archived EPA EJScreen ACS2022 reference
 #' without using the optional 2020 Island Areas Census DHC demographics. Those
 #' DHC values can be saved and reviewed separately, and are used here only when
 #' `use_islandareas_demographics = TRUE`.
 #' In the annual/release runner, Island Area placeholder rows are enabled by
-#' default so those areas can appear in blockgroup datasets, EJSCREEN exports,
+#' default so those areas can appear in blockgroup datasets, EJScreen exports,
 #' and maps. This does not add point-buffer/radius support, because Island Area
 #' blocks are not added to the block helper datasets.
 #'
@@ -35,7 +35,7 @@
 #' @param tract_formulas formulas used for tract-resolution ACS indicators.
 #'   Defaults to [calc_blockgroupstats_from_tract_data()] defaults.
 #' @param tract_weight_source source for tract-to-blockgroup apportionment
-#'   weights. `"decennial2020"` matches the legacy EJSCREEN method by using
+#'   weights. `"decennial2020"` matches the legacy EJScreen method by using
 #'   2020 Decennial Census blockgroup population weights. `"acs"` uses
 #'   same-vintage ACS blockgroup population weights.
 #' @param dropMOE logical, whether to drop ACS margin-of-error columns.
@@ -53,7 +53,7 @@
 #' @param islandareas_tables Island Areas Census DHC tables to download if `include_islandareas_data` is TRUE
 #'   and `islandareas_raw` is not supplied.
 #' @param use_islandareas_demographics logical. Defaults to FALSE so that the
-#'   EJSCREEN-compatible pipeline appends Island Areas blockgroup rows without
+#'   EJScreen-compatible pipeline appends Island Areas blockgroup rows without
 #'   using mixed-source Island Areas Census demographics in `bg_acsdata`.
 #'   Set TRUE only for a supplemental mixed-source dataset.
 #' @param acs_raw_stage optional stage name to read from `pipeline_dir`.

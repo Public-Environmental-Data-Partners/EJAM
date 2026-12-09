@@ -1,8 +1,8 @@
 ################################################# ################################### #
 
-#' Build the EJSCREEN web-app "thresholds" layers (P1..P100 hit counts)
+#' Build the EJScreen web-app "thresholds" layers (P1..P100 hit counts)
 #'
-#' Produces the four "threshold map widget" layers requested for the EJSCREEN web
+#' Produces the four "threshold map widget" layers requested for the EJScreen web
 #' app in issue #395: `us_ejindexes`, `state_ejindexes`, `us_supplemental`, and
 #' `state_supplemental`. Each layer has one row per block group containing the
 #' per-index percentile ranks plus 100 columns `P1`..`P100` giving, for that block
@@ -127,7 +127,7 @@ calc_ejscreen_threshold_layers <- function(
 }
 ################################################# ################################### #
 
-#' Build the four EJSCREEN threshold layers from the national + state exports
+#' Build the four EJScreen threshold layers from the national + state exports
 #'
 #' Convenience wrapper used by the pipeline's `ejscreen_export` stage: it builds
 #' the four web-app threshold layers (issue #395 part b) directly from the

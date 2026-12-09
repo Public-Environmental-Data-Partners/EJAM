@@ -14,7 +14,7 @@
 #' dat <- bgpts[fips2stateabbrev(substr(bgfips,1,2)) == myst, ]
 #' mapfast(dat, radius = 0.1)
 #'
-#' # same but popups have all the indicators from EJSCREEN
+#' # same but popups have all the indicators from EJScreen
 #' myst <- "NY"
 #' dat <- data.table::copy(blockgroupstats[ST == myst, ])
 #' # add latlon cols by reference:

@@ -81,7 +81,7 @@ report_setup_temp_files <- function(Rmd_name = 'community_report_template.Rmd',
 #' @param logo_html optional HTML for img of logo for the upper right of the overall header.
 #'   If specified, it overrides logo_path. If omitted, gets created based on logo_path.
 #' @param report_title generic name of the report type, to be shown in the header,
-#'   like "EJSCREEN Multisite Summary" or "EJSCREEN Community Report"
+#'   like "EJScreen Multisite Summary" or "EJScreen Community Report"
 #' @param analysis_title optional, title to use in header of report,
 #'   default shows name of place if FIPS code report on 1 site.
 #' @param totalpop total population included in location(s) analyzed

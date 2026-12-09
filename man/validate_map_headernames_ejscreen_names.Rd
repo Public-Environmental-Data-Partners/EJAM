@@ -2,7 +2,7 @@
 % Please edit documentation in R/ejscreen_names.R
 \name{validate_map_headernames_ejscreen_names}
 \alias{validate_map_headernames_ejscreen_names}
-\title{Validate EJSCREEN name columns in map_headernames}
+\title{Validate EJScreen name columns in map_headernames}
 \usage{
 validate_map_headernames_ejscreen_names(
   mapping_for_names = map_headernames,
@@ -24,14 +24,14 @@ The input as a plain data.frame. No metadata rows or columns are
 added, removed, or changed.
 }
 \description{
-Validate EJSCREEN name columns in map_headernames
+Validate EJScreen name columns in map_headernames
 }
 \details{
 \code{map_headernames} has historically kept several naming systems:
 \code{rname} for EJAM, \code{acsname} for ACS-derived variables,
-\code{ejscreen_apinames_old} for the old offline EJSCREEN report/API names, and
-\code{csvname} for the older EJSCREEN staff CSV/FTP-style download fields. Current
-EJSCREEN map services use geodatabase/download field names for numeric
+\code{ejscreen_apinames_old} for the old offline EJScreen report/API names, and
+\code{csvname} for the older EJScreen staff CSV/FTP-style download fields. Current
+EJScreen map services use geodatabase/download field names for numeric
 fields, plus related \code{P_}, \code{B_}, and \code{T_} fields for percentiles, map bins,
 and popup text. Percentile, map-bin, and popup-text fields are represented as
 their own rows, with \code{rname} values such as \code{pctile.pm}, \code{bin.pm}, and
@@ -44,7 +44,7 @@ code. This validator exists to keep export code explicit about the metadata
 it requires; it should not be used as a hidden augmentation step.
 
 The \code{ejscreen_ftp_names} values are intended to preserve the field names used
-in EPA's old EJSCREEN FTP/download CSV and geodatabase files, such as the
+in EPA's old EJScreen FTP/download CSV and geodatabase files, such as the
 archived 2024 v2.32 block-group files and the accompanying
 \code{EJScreen_2024_BG_Percentiles_Columns.xlsx} and
 \code{EJScreen_2024_BG_State_Percentiles_Columns.xlsx} column dictionaries. Those

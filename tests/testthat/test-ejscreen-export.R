@@ -180,7 +180,7 @@ test_that("calc_ejscreen_export adds EJ percentile and map helper fields from lo
   expect_equal(out$T_D2_PM25, c("50 %ile", "100 %ile"))
 })
 
-test_that("calc_ejscreen_export uses EJSCREEN-compatible unemployment zero-denominator values", {
+test_that("calc_ejscreen_export uses EJScreen-compatible unemployment zero-denominator values", {
   blockgroupstats <- data.frame(
     bgfips = c("100010001001", "100010001002", "100010001003"),
     pctunemployed = c(NA_real_, NA_real_, NA_real_),
@@ -683,7 +683,7 @@ test_that("ejscreen_dataset_creator_input_fields matches dataset-creator column 
   ))
 })
 
-test_that("EJSCREEN map helper fields use historical bins and current text", {
+test_that("EJScreen map helper fields use historical bins and current text", {
   expect_equal(
     EJAM:::calc_ejscreen_map_bin(c(NA, -1, 0, 9, 10, 89, 90, 94, 95, 100, 101)),
     c(NA_integer_, NA_integer_, 1L, 1L, 2L, 9L, 10L, 10L, 11L, 11L, NA_integer_)
@@ -790,13 +790,26 @@ test_that("barplots use shared ratio colors through their existing wrappers", {
     ejam2barplot(out, varnames = labels, shortlabels = labels)
   )
   for (p in plots) {
-    expect_identical(as.character(p$data$color), c("gray", "yellow", "orange", "red", "red"))
     built <- ggplot2::ggplot_build(p)
     expect_identical(built$data[[1]]$fill, c("gray", "yellow", "orange", "red", "red"))
   }
   p <- plot_barplot_ratios(ratios, shortlabels = labels,
                           mycolorsavailable = c("red", "orange", "yellow", "gray"))
-  expect_identical(as.character(p$data$color), c("red", "orange", "yellow", "gray", "gray"))
+  expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("red", "orange", "yellow", "gray", "gray"))
+  p <- plot_barplot_ratios(ratios, shortlabels = labels, mycolorsavailable = 1:4)
+  expect_identical(ggplot2::ggplot_build(p)$data[[1]]$fill, c("1", "2", "3", "4", "4"))
+})
+
+test_that("an infinite ratio keeps a zero-height bar with a note", {
+  ratios <- c(a = 0.5, b = Inf, c = 3, d = NA)
+  for (x in list(ratios, as.data.frame(as.list(ratios)))) {
+    built <- ggplot2::ggplot_build(plot_barplot_ratios(x, shortlabels = names(ratios)))
+    expect_equal(built$data[[1]]$y, c(0.5, 0, 3))
+    expect_identical(built$data[[3]]$label, "Avg is zero")
+    expect_equal(as.numeric(built$data[[3]]$x), 2)
+  }
+  p <- plot_barplot_ratios(c(a = 0.5, c = 3), shortlabels = c("a", "c"))
+  expect_length(p$layers, 2L)
 })
 
 test_that("Excel and county-map defaults retain their existing argument names and values", {

@@ -1,6 +1,6 @@
 ###################################################### #
 
-#' Validate one pipeline stage before saving dataset at that stage, for EJSCREEN/EJAM data updates pipeline
+#' Validate one pipeline stage before saving dataset at that stage, for EJScreen/EJAM data updates pipeline
 #'
 #' @details These checks are intentionally lightweight. They catch structural
 #' problems that would make the next stage fail or make a saved checkpoint
@@ -155,7 +155,7 @@ ejscreen_pipeline_validate <- function(x, stage, strict = TRUE) {
       any(!is.na(vals) & (vals < 0 | vals > 100))
     }, logical(1))]
     if (length(bad_pctile) > 0) {
-      add_error(paste0("EJSCREEN percentile columns have values outside 0-100: ",
+      add_error(paste0("EJScreen percentile columns have values outside 0-100: ",
                        paste(bad_pctile, collapse = ", ")))
     }
 
@@ -164,7 +164,7 @@ ejscreen_pipeline_validate <- function(x, stage, strict = TRUE) {
       any(!is.na(vals) & (vals < 0 | vals > 11 | abs(vals - round(vals)) > .Machine$double.eps^0.5))
     }, logical(1))]
     if (length(bad_bins) > 0) {
-      add_error(paste0("EJSCREEN map-bin columns have values outside integer bins 0-11: ",
+      add_error(paste0("EJScreen map-bin columns have values outside integer bins 0-11: ",
                        paste(bad_bins, collapse = ", ")))
     }
 
@@ -173,7 +173,7 @@ ejscreen_pipeline_validate <- function(x, stage, strict = TRUE) {
       is.character(x[[col]]) || is.factor(x[[col]])
     }, logical(1))]
     if (length(non_text) > 0) {
-      add_warning(paste0("EJSCREEN popup-text columns are not character/factor: ",
+      add_warning(paste0("EJScreen popup-text columns are not character/factor: ",
                          paste(non_text, collapse = ", ")))
     }
 

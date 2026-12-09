@@ -14,7 +14,8 @@ plot_barplot_sites(
   ylab = NULL,
   sortby = NULL,
   topn = 5,
-  ...
+  ...,
+  style = c("ggplot", "base")
 )
 }
 \arguments{
@@ -36,22 +37,53 @@ that provides the sort order}
 
 \item{topn}{optional, show only the top n sites}
 
-\item{...}{passed to graphics::barplot()}
+\item{...}{Arguments passed to \code{\link[graphics:barplot]{graphics::barplot()}} with \code{style = "base"}.
+Customize the ggplot by adding ggplot2 layers to the returned object.
+Use \code{ggplot2::coord_cartesian(ylim = ...)} to zoom. Adding a new y scale
+replaces the built-in limits and axis formatting.}
+
+\item{style}{\code{"ggplot"} (default) returns a
+ggplot with the styling used by \code{\link[=ejam2barplot]{ejam2barplot()}}. US and state ratios
+use the configured ratio colors and a reference line at one. Percentiles
+use the configured percentile colors. Other numeric columns use one fill.
+Indicators stored as fractional percentages have percentage axis labels.
+The ggplot ranks finite values (percentiles must also be in 0 to 100).
+An infinite ratio means the average is zero. Its bar has zero height
+and the note "Avg is zero".
+Use \code{style = "base"} for base graphics arguments or bar midpoints.}
 }
 \value{
-same as \code{\link[graphics:barplot]{graphics::barplot()}}
+A ggplot object by default. With \code{style = "base"}, the bar midpoints
+from \code{\link[graphics:barplot]{graphics::barplot()}}.
 }
 \description{
 barplot comparing sites on 1 indicator, based on table of site data
 a quick way to plot a calculated variable at each site, which ejam2barplot_sites() can't
 }
 \examples{
+out <- testoutput_ejamit_100pts_1miles
+
+# Rank by ratio to average. A traffic ratio of 2 means twice the US average.
+ejam2barplot_sites(out, "ratio.to.avg.traffic.score", topn = 30)
+
+# Rank by percentile, using the US or the state as the reference.
+ejam2barplot_sites(out, "pctile.traffic.score", topn = 30)
+ejam2barplot_sites(out, "state.pctile.traffic.score", topn = 30)
+
+# Rank by the percentage of nearby residents with low income.
+# pctlowinc is stored as a fraction. The axis displays 0.35 as 35\%.
+ejam2barplot_sites(out, "pctlowinc", topn = 30,
+                   ylab = "Residents with low income (\%)")
+
+# Rank by the traffic score in its original units.
+ejam2barplot_sites(out, "traffic.score", topn = 30)
+
 # Quickly compare top few sites by population count nearby
 out <- data.table::copy(testoutput_ejamit_10pts_1miles)
 ejam2barplot_sites(out, "pop")
 
-# Show all 10,
-ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8)
+# Use base graphics to set the site label size.
+ejam2barplot_sites(out, "traffic.score", topn = 10, cex.names = 0.8, style = "base")
 
 # Sort by site id
 ejam2barplot_sites(out, "blockcount_near_site", topn = 10,
@@ -63,7 +95,7 @@ sites$log_traffic = log10(sites$traffic.score)
 plot_barplot_sites(sites, "log_traffic", ylab = "Traffic Score (log10 scale)", topn = 10)
 
 # On a large monitor, 100 sites with legible labels if the window is wide enough
-ejam2barplot_sites(testoutput_ejamit_100pts_1miles, topn = 100, cex.names = 0.4)
+ejam2barplot_sites(testoutput_ejamit_100pts_1miles, topn = 100, cex.names = 0.4, style = "base")
 
 }
 \seealso{

@@ -1,6 +1,6 @@
 ---
 title: "Releasing a New Version of EJAM"
-description: "How to prepare, test, and cut an EJAM package release, and the matching ejamdata, web app, EJAM-API, and EJSCREEN updates"
+description: "How to prepare, test, and cut an EJAM package release, and the matching ejamdata, web app, EJAM-API, and EJScreen updates"
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -48,7 +48,7 @@ Related articles:
 - [Updating datasets](dev-update-datasets.html), including the `ejamdata` Arrow
   release assets and [refreshing FRS
   data](dev-update-datasets.html#refreshing-frs-for-a-data-release)
-- [Updating EJSCREEN datasets annually (via the
+- [Updating EJScreen datasets annually (via the
   pipeline)](dev-update-ejscreen-datasets-yearly.html)
 - [Updating documentation](dev-update-documentation.html)
 - [GitHub Actions install tests](dev-github-actions-install-tests.html)
@@ -68,10 +68,10 @@ one of several things that carry the version number and have to move together:
 | Large datasets | `r data_reponame_with_owner` GitHub Release assets (11 `.arrow` files) | A new data release only if `bgej`, FRS, or block geography data change | [Updating datasets](dev-update-datasets.html) |
 | EJAM web app (dev and production) | `dev-deploy` and `prod-deploy` branches of the EJAM repo (AWS ECS Fargate) | Dockerfile pins `EJAM_VERSION` and `EJAMDATA_VERSION` | [Deploying to AWS](dev-deployment.html) |
 | EJAM-API | Public-Environmental-Data-Partners/EJAM-API (Google Cloud Run) | Dockerfile default `EJAM_VERSION`, then a manual image build and deploy | EJAM-API `README.md` |
-| EJSCREEN web app | Public-Environmental-Data-Partners/EJScreen (Azure) | The displayed version number, then a manual deploy | EJScreen `README.md` |
+| EJScreen web app | Public-Environmental-Data-Partners/EJScreen (Azure) | The displayed version number, then a manual deploy | EJScreen `README.md` |
 | Documentation site | GitHub Pages, built by pkgdown | Rebuilt automatically from `main` when the Release is published | [Updating documentation](dev-update-documentation.html) |
 
-The web app, EJAM-API, and EJSCREEN each install or display a *specific* EJAM
+The web app, EJAM-API, and EJScreen each install or display a *specific* EJAM
 version. Nothing updates them automatically when the package is released; each
 one needs its own small change and deploy.
 
@@ -151,7 +151,7 @@ The release sequence:
 4. **Merge the release pull request** into `main`, then **tag and publish** with
    the release workflow.
 5. **Deploy and update the related repositories**: web app (dev, then
-   production), ejamdata "Latest" flag if needed, EJAM-API, EJSCREEN.
+   production), ejamdata "Latest" flag if needed, EJAM-API, EJScreen.
 6. **Back-merge** `main` into `development` and clean up.
 
 Two rules make this work:
@@ -184,7 +184,7 @@ before the version bump, because the tests and example outputs depend on it.
 
 **Packaged datasets** (`data/*.rda`, installed with the package):
 
-- For an annual ACS/EJSCREEN update, follow [Updating EJSCREEN datasets
+- For an annual ACS/EJScreen update, follow [Updating EJScreen datasets
   annually](dev-update-ejscreen-datasets-yearly.html) and copy the accepted
   pipeline outputs into the package (`blockgroupstats`, `usastats`,
   `statestats`, and `avg.in.us`, which is derived from `usastats` by
@@ -509,7 +509,7 @@ release](#data-changes-and-the-ejamdata-release)).
 ### EJAM-API
 
 EJAM-API (Public-Environmental-Data-Partners/EJAM-API, deployed on Google Cloud
-Run behind api.ejanalysis.com) serves the community reports used by EJSCREEN and
+Run behind api.ejanalysis.com) serves the community reports used by EJScreen and
 by links from the web app. After the tag exists:
 
 1. Update the default `EJAM_VERSION` in the EJAM-API `Dockerfile` to the new tag,
@@ -527,9 +527,9 @@ The EJAM package keeps a byte-for-byte copy of the production API code in
 locally. If EJAM-API's code changed since the last release, re-sync the copy
 following `inst/plumber/ejam-api/SYNC.md`.
 
-### EJSCREEN
+### EJScreen
 
-The EJSCREEN web app (Public-Environmental-Data-Partners/EJScreen, deployed on
+The EJScreen web app (Public-Environmental-Data-Partners/EJScreen, deployed on
 Azure behind ejscreen.ejanalysis.com) gets its reports from EJAM-API, so those
 update with the API. Its own displayed version number is set by hand. See
 "Updating the version number" in the EJScreen `README.md`: it is the
@@ -540,13 +540,19 @@ then deploy to Azure.
 ### Two data vintages at once
 
 When a new ACS vintage becomes the live line while the previous one stays
-available (frozen), the web app, EJAM-API, and EJSCREEN each need a second
+available (frozen), the web app, EJAM-API, and EJScreen each need a second
 deployment for the frozen version, with its own address. That is
 infrastructure work (for example, another ECS service and Terraform environment
 for the web app, another Cloud Run service for the API, another Azure app for
-EJSCREEN), plus Cloudflare configuration for the addresses. Plan it before the
+EJScreen), plus Cloudflare configuration for the addresses. Plan it before the
 new vintage replaces what the current addresses serve. The new vintage's
 *package* release does not depend on it.
+
+The addresses, which version each one serves before and after the cutover, the
+archive app's build and settings, the frozen documentation folder, and what the
+cutover changes are described in
+[Two data vintages](dev-deployment.html#two-data-vintages-the-current-and-archive-apps)
+in the deployment article.
 
 ## After the release
 
@@ -574,7 +580,7 @@ new vintage replaces what the current addresses serve. The new vintage's
   all 11 files.
 - Merging into `dev-deploy` or `prod-deploy` deploys immediately, and deploys
   don't queue.
-- The web app, EJAM-API, and EJSCREEN don't follow a release automatically.
+- The web app, EJAM-API, and EJScreen don't follow a release automatically.
 - `--match-head-commit` needs the pull request's current full commit SHA.
 - Edit `README.Rmd`, never `README.md`, and knit `README.md` in the same pull
   request, with `devtools::build_readme()` rather than the installed EJAM.

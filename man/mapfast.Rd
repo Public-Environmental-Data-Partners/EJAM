@@ -34,7 +34,7 @@ e.g., as from \code{names2fips('DE')} or \code{ejamit(fips='01')$results_bysite}
 \item{radius}{in miles, converted to meters and passed to \code{\link[leaflet:addCircles]{leaflet::addCircles()}} if appropriate.
 If not provided, function tries to find it in mydf (in case that is output of ejamit() for example)}
 
-\item{column_names}{If "ej" then nice popup made based on just key EJSCREEN
+\item{column_names}{If "ej" then nice popup made based on just key EJScreen
 indicators. If "all" then every column in the entire mydf table is shown
 in the popup. If a vector of colnames, only those are shown in popups.}
 

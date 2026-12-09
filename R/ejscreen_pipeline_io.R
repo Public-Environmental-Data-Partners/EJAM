@@ -1,6 +1,6 @@
 ################################################### #
 
-# Helpers for file-backed EJSCREEN/EJAM data update pipeline stages
+# Helpers for file-backed EJScreen/EJAM data update pipeline stages
 # see also calc_ejscreen_dataset()
 
 ################################################### #
@@ -11,7 +11,7 @@
 # wraps / uses ejscreen_pipeline_load()
 
 
-#' Helpers for file-backed EJSCREEN/EJAM data update pipeline stages
+#' Helpers for file-backed EJScreen/EJAM data update pipeline stages
 #'
 #' @details These helpers are intended for annual update functions that should be
 #' usable either as in-memory calculations or as resumable file-backed pipeline
@@ -452,7 +452,7 @@ ejscreen_pipeline_stage_names <- function(canonical_only = FALSE) {
     ejscreen_us_pctile_lookup =    "ejscreen_us_pctile_lookup", # canonical
     ejscreen_state_pctile_lookup = "ejscreen_state_pctile_lookup", # canonical
 
-    # EJSCREEN web-app extra layers (issue #395), produced by the ejscreen_export stage:
+    # EJScreen web-app extra layers (issue #395), produced by the ejscreen_export stage:
     acs_by_blockgroup = "acs_by_blockgroup", # canonical
     acs_by_tract =      "acs_by_tract",      # canonical
     acs_by_county =     "acs_by_county",     # canonical

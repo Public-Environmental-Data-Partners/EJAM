@@ -1,7 +1,7 @@
-# EJSCREEN Technical Documentation reference inventory
+# EJScreen Technical Documentation reference inventory
 
 Source-file locations in EJAM to review before changing references to the
-EJSCREEN Technical Documentation (v2.3). This inventory includes source
+EJScreen Technical Documentation (v2.3). This inventory includes source
 references to both the PDF and the archived EPA technical-information page,
 since some source files point to the page rather than directly to the PDF.
 Line numbers are a guide and may shift as files change.
@@ -36,8 +36,8 @@ technical-information page that presented the document.
 | `data-raw/EJSCREEN_archived_pages/ejscreen-indicators-overview-particulate-matter-25-pm25.Rmd` | 38 | Archived-page source; links to the archived technical-information page and PDF. |
 | `data-raw/EJSCREEN_archived_pages/ejscreen-indicators-overview-diesel-particulate-matter.Rmd` | 31 | Archived-page source; links to the local archived technical-information page. |
 | `R/doaggregate.R` | 48–50 | Roxygen documentation points to a GitHub HTML preview of the archived page and its Wayback version, in the context of the nearby-residents methodology. |
-| `inst/report/written_report/report.Rmd` | 269–270 | Written report refers readers to the archived EJSCREEN technical-documentation page for technical details. |
-| `inst/report/written_report/long_report_template_2-10-25.Rmd` | 447, 457–458, 505 | Report template cites the archived EJSCREEN methodology / technical-information page in methodology and buffering discussions. |
+| `inst/report/written_report/report.Rmd` | 269–270 | Written report refers readers to the archived EJScreen technical-documentation page for technical details. |
+| `inst/report/written_report/long_report_template_2-10-25.Rmd` | 447, 457–458, 505 | Report template cites the archived EJScreen methodology / technical-information page in methodology and buffering discussions. |
 
 ## Methodology mentions without a direct document link
 
@@ -46,8 +46,8 @@ changing URLs.
 
 | Source file | Lines | Reference / context |
 | --- | ---: | --- |
-| `R/calc_blockgroup_demog_index.R` | 96 | Attributes the final adjustment that makes demographic-index values nonnegative to the EJSCREEN Tech Doc. |
-| `R/doaggregate.R` | 48, 63 | Refers to EJSCREEN technical documentation for the nearby-residents approach and formulas; the linked page is listed above. |
+| `R/calc_blockgroup_demog_index.R` | 96 | Attributes the final adjustment that makes demographic-index values nonnegative to the EJScreen Tech Doc. |
+| `R/doaggregate.R` | 48, 63 | Refers to EJScreen technical documentation for the nearby-residents approach and formulas; the linked page is listed above. |
 | `R/getblocksnearbyviaQuadTree.R` | 209 | Cites the document's discussion of proximity-analysis rationale. |
 | `R/getblocksnearbyviaQuadTree2-DRAFT.R` | 238 | Draft implementation comment cites the same proximity-analysis discussion. |
 | `R/getpointsnearbyviaQuadTree.R` | 236 | Cites the same proximity-analysis discussion. |

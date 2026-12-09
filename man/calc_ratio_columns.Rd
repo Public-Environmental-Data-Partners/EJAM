@@ -39,11 +39,11 @@ Calculate ratios to US and State average for each indicator in each place
 \details{
 For examples, see \code{\link[=calc_pctile_columns]{calc_pctile_columns()}}
 
-Note how averages (or percentiles) are defined in EJSCREEN data --
+Note how averages (or percentiles) are defined in EJScreen data --
 technically it has been defined as average blockgroup (or percentile across blockgroups) in US or State,
 not average resident in US or State, but those are in most cases almost the same.
 Average resident and average blockgroup can be very different for a single analyzed site, however, or for the
-overall aggregate of several analyzed sites, and in those situations EJSCREEN calculates the average local resident's
+overall aggregate of several analyzed sites, and in those situations EJScreen calculates the average local resident's
 blockgroup score, not the average blockgroup score. In reporting ratios,
 those local average resident's values are still compared to the US or State "average" that is
 the average blockgroup in the US or State, so technically they are not exactly comparable, but in practice the ratio

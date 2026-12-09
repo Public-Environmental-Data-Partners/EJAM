@@ -123,7 +123,7 @@ cat("saving in package in data folder\n")
 #'   Source: ", baseurl, "                   "))
 
 ################################################################### #
-## alternative way, from EJSCREENbatch   (format differs)
+## alternative way, from the old "EJSCREENbatch"   (format differs)
 # library # ( # tigris)
 # library(sf)
 # states_shapefile2 <- tigris # :: # states() %>% sf::st_as_sf() %>%

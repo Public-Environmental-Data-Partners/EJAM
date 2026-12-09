@@ -1,6 +1,6 @@
 ###################################################### #
 #
-# Compatibility runner for the staged EJSCREEN/EJAM dataset pipeline.
+# Compatibility runner for the staged EJScreen/EJAM dataset pipeline.
 #
 # Preferred entry points for routine work are the recipe scripts:
 #   source("data-raw/run_ejscreen_pipeline_annual.R")
@@ -38,7 +38,7 @@
 #   EJAM_STAGE_FORMAT: primary stage format used for loading/validation, usually csv.
 #   EJAM_STAGE_FORMATS: comma-separated formats to save for table stages, usually csv,rda.
 #   EJAM_BLOCKGROUP_UNIVERSE_SOURCE: acs or union. acs is recommended and means the ACS tabulated blockgroup rows define the final blockgroupstats universe.
-#   EJAM_TRACT_WEIGHT_SOURCE: decennial2020 or acs. decennial2020 matches legacy EJSCREEN tract-to-blockgroup apportionment.
+#   EJAM_TRACT_WEIGHT_SOURCE: decennial2020 or acs. decennial2020 matches legacy EJScreen tract-to-blockgroup apportionment.
 #   EJAM_DECENNIAL_BGWTS_CACHE: optional local .rds cache path for 2020 Decennial blockgroup-to-tract weights.
 #   EJAM_REFRESH_DECENNIAL_BGWTS: TRUE to redownload and overwrite cached decennial weights.
 
@@ -53,7 +53,7 @@
 #      in blockgroupstats, ejscreen_export, ejscreen_export_statepct, and
 #      map-ready outputs. These rows are not ACS rows. By default, DHC
 #      demographics are NOT used in
-#      bg_acsdata or downstream EJSCREEN-compatible outputs, because the
+#      bg_acsdata or downstream EJScreen-compatible outputs, because the
 #      legacy EPA/EJScreen Island Areas rows had no usable ACS demographic
 #      values. Row IDs, area fields, and available environmental fields come
 #      from the archived EPA EJScreen ACS2022 reference file named by
@@ -65,10 +65,10 @@
 #      for Island Areas row IDs, area fields, and available environmental fields.
 #   EJAM_USE_ISLANDAREAS_DEMOGRAPHICS: TRUE to opt into using the 2020 Island
 #      Areas Census DHC demographics in bg_acsdata. This creates a mixed-source
-#      supplemental dataset and is not the default EJSCREEN replication path.
+#      supplemental dataset and is not the default EJScreen replication path.
 
 #   EJAM_USE_PROVISIONAL_BG_ENVIRODATA: TRUE means reuse envt data still in EJAM::blockgroupstats. FALSE to require bg_envirodata.csv or .xyz file.
-#   EJAM_BG_ENVIRODATA_REFERENCE_PATH: optional EJSCREEN-style reference CSV
+#   EJAM_BG_ENVIRODATA_REFERENCE_PATH: optional EJScreen-style reference CSV
 #      used only when deliberately creating or repairing a bg_envirodata source
 #      stage. Normal annual and replication runs should use bg_envirodata as-is
 #      after that source stage has been corrected. Missing values in the
@@ -76,7 +76,7 @@
 #      This is important for drinking water: EJAM versions after v2.32.8.001
 #      should not convert missing drinking-water scores to zero unless the
 #      source explicitly reports zero.
-#   EJAM_BG_ENVIRODATA_REFERENCE_VARS: comma-separated rname or EJSCREEN field
+#   EJAM_BG_ENVIRODATA_REFERENCE_VARS: comma-separated rname or EJScreen field
 #      names to replace from EJAM_BG_ENVIRODATA_REFERENCE_PATH, e.g. "drinking"
 #      or "DWATER".
 
@@ -84,7 +84,7 @@
 #   EJAM_INCLUDE_EJSCREEN_EXPORT_STATEPCT: TRUE to create
 #      ejscreen_export_statepct.csv, an EPA StatePct-style export where state
 #      raw scores and state percentiles are written into the ordinary EPA field
-#      names, matching files like EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv.
+#      names, matching files like "EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv".
 #   EJAM_INCLUDE_EJSCREEN_PCTILE_LOOKUP_EXPORTS: TRUE to create
 #      ejscreen_us_pctile_lookup.csv and ejscreen_state_pctile_lookup.csv,
 #      EJScreen-style lookup tables corresponding to usastats/statestats and
@@ -102,10 +102,10 @@
 #   EJAM_PRIOR_PIPELINE_DIR: optional explicit prior version folder/S3 prefix. If unset, constructed from EJAM_PIPELINE_ROOT and EJAM_PRIOR_PIPELINE_YR.
 #   EJAM_PRIOR_PACKAGE_REF: optional explicit Git ref/tag/SHA holding a prior package blockgroupstats.rda, such as development or v2.32.8.001.
 #   EJAM_PRIOR_PACKAGE_PATH: optional path within EJAM_PRIOR_PACKAGE_REF. Defaults to data/blockgroupstats.rda.
-#   EJAM_EJSCREEN_EXPORT_REFERENCE_PATH: optional EPA-style EJSCREEN export CSV to compare with the ejscreen_export stage. For yr 2022, the default is the S3 copy of EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv, which is based on ACS 2018-2022.
+#   EJAM_EJSCREEN_EXPORT_REFERENCE_PATH: optional EPA-style EJScreen export CSV to compare with the ejscreen_export stage. For yr 2022, the default is the S3 copy of "EJSCREEN_2024_BG_with_AS_CNMI_GU_VI.csv", which is based on ACS 2018-2022.
 #   EJAM_EJSCREEN_EXPORT_STATEPCT_REFERENCE_PATH: optional EPA-style StatePct
 #      export CSV to compare with ejscreen_export_statepct. For yr 2022, the
-#      default is the S3 copy of EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv.
+#      default is the S3 copy of "EJSCREEN_2024_BG_StatePct_with_AS_CNMI_GU_VI.csv".
 #   EJAM_VALIDATE_EJSCREEN_EXPORT_REFERENCE: TRUE to create prior_validation_ejscreen_export_vs_epa_2024_acs2022* reports when a reference path is available.
 #   EJAM_VALIDATE_VS_PRIOR_WALDO: TRUE to include optional waldo::compare() output in prior validation detail files.
 

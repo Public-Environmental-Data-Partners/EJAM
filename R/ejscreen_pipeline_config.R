@@ -1113,7 +1113,7 @@ ejscreen_pipeline_export_reference_validations <- function(outputs,
       output_prefix = ejscreen_export_reference_prefix,
       write_files = TRUE
     )
-    message("EJSCREEN export reference validation summary:")
+    message("EJScreen export reference validation summary:")
     print_fun(validations$ejscreen_export_reference_validation$summary)
   }
 
@@ -1146,7 +1146,7 @@ ejscreen_pipeline_export_reference_validations <- function(outputs,
       output_prefix = ejscreen_export_statepct_reference_prefix,
       write_files = TRUE
     )
-    message("EJSCREEN StatePct export reference validation summary:")
+    message("EJScreen StatePct export reference validation summary:")
     print_fun(validations$ejscreen_export_statepct_reference_validation$summary)
   }
 
@@ -2263,11 +2263,11 @@ ejscreen_pipeline_stage_bg_envirodata <- function(pipeline_yr,
       stop(
         "EJAM_BG_ENVIRODATA_REFERENCE_PATH was provided, but ",
         "EJAM_BG_ENVIRODATA_REFERENCE_VARS is empty. Specify the selected ",
-        "rname or EJSCREEN field names to replace, such as drinking or DWATER."
+        "rname or EJScreen field names to replace, such as drinking or DWATER."
       )
     }
     message_fun(
-      "Applying selected EJSCREEN reference values to bg_envirodata: ",
+      "Applying selected EJScreen reference values to bg_envirodata: ",
       paste(bg_envirodata_reference_vars, collapse = ", ")
     )
     bg_envirodata_reference <- load_stage_fun(
@@ -2283,7 +2283,7 @@ ejscreen_pipeline_stage_bg_envirodata <- function(pipeline_yr,
     reference_adjustment <- attr(bg_envirodata, "ejscreen_reference_adjustment", exact = TRUE)
     write_text_fun(
       lines = c(
-        "EJSCREEN reference adjustment applied to bg_envirodata.",
+        "EJScreen reference adjustment applied to bg_envirodata.",
         "Use this only when the reference file is the intended authoritative source for the selected fields.",
         "Missing reference values are preserved as NA values, not converted to zero.",
         paste("Reference path:", bg_envirodata_reference_path),

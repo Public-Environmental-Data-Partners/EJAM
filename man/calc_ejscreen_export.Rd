@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_export.R
 \name{calc_ejscreen_export}
 \alias{calc_ejscreen_export}
-\title{Combine EJAM blockgroup datasets and rename fields for EJSCREEN}
+\title{Combine EJAM blockgroup datasets and rename fields for EJScreen}
 \usage{
 calc_ejscreen_export(
   blockgroupstats = NULL,
@@ -67,7 +67,7 @@ stage.}
 EPA field names, matching EPA's archived \code{StatePct} files.}
 
 \item{usastats_ej, statestats_ej}{EJ-index percentile lookup tables. These
-are used to add \code{P_D2_...}/\code{P_D5_...} fields before creating EJSCREEN map
+are used to add \code{P_D2_...}/\code{P_D5_...} fields before creating EJScreen map
 helper fields. EPA-style state-percentile exports use \code{statestats_ej}.}
 
 \item{pipeline_dir}{folder for reading saved pipeline stages.}
@@ -100,7 +100,7 @@ percentile export, or \code{"state"} for the EPA \code{StatePct} convention wher
 state raw scores and state percentiles are written into the same generic
 output field names used by the national export.}
 
-\item{required_output_names}{optional final EJSCREEN field names that must be
+\item{required_output_names}{optional final EJScreen field names that must be
 present after renaming.}
 
 \item{include_ej_percentiles}{logical. If TRUE, add missing national EJ-index
@@ -115,11 +115,11 @@ variables and corresponding percentile variables to add.}
 \item{ej_state_percentile_vars, ej_state_percentile_output_vars}{raw state
 EJ-index variables and corresponding percentile variables to add.}
 
-\item{include_ejscreen_map_fields}{logical. If TRUE, create EJSCREEN app
+\item{include_ejscreen_map_fields}{logical. If TRUE, create EJScreen app
 \code{B_...} map color-bin columns and \code{T_...} popup-text columns from exported
 \code{P_...} percentile columns.}
 
-\item{map_field_pctile_names}{optional final EJSCREEN percentile field names
+\item{map_field_pctile_names}{optional final EJScreen percentile field names
 to use when creating map helper fields. Defaults to all exported \code{P_...}
 fields known to \code{mapping_for_names}, plus any other exported fields whose
 names start with \code{P_}.}
@@ -127,13 +127,13 @@ names start with \code{P_}.}
 \item{overwrite_ejscreen_map_fields}{logical. If TRUE, recalculate existing
 \code{B_...} and \code{T_...} fields from the matching percentile fields.}
 
-\item{feature_server_fields}{optional final EJSCREEN FeatureServer field
+\item{feature_server_fields}{optional final EJScreen FeatureServer field
 names. When supplied, missing schema fields are added when possible and the
 export is returned in exactly this field order.}
 
 \item{ejscreen_reference_pctile_signif_digits}{optional named integer vector
 that gives raw EJAM indicator names and significant digits to use when
-looking up EJSCREEN export percentiles. The default applies 12 significant
+looking up EJScreen export percentiles. The default applies 12 significant
 digits to \code{pctdisability}, which avoids tiny floating-point boundary
 differences seen when replicating EPA's archived ACS22 \code{P_DISABILITYPCT}
 fields. Set to NULL to use ordinary lookup precision for all fields.}
@@ -146,33 +146,33 @@ Supported values are \code{"csv"}, \code{"rds"}, \code{"rda"}, and \code{"arrow"
 \item{overwrite}{logical. If FALSE, refuse to overwrite \code{save_path}.}
 }
 \value{
-data.frame with EJSCREEN-ready column names.
+data.frame with EJScreen-ready column names.
 }
 \description{
-Combine EJAM blockgroup datasets and rename fields for EJSCREEN
+Combine EJAM blockgroup datasets and rename fields for EJScreen
 }
 \details{
 This helper prepares a tabular export by merging a
 \code{blockgroupstats}-like table with a \code{bgej}-like table and renaming available
 columns through \link{map_headernames}. By default it uses \code{ejscreen_indicator}, which
-is the column intended to represent the current EJSCREEN app/export numeric
-field name. It also creates EJSCREEN app map helper fields from exported
+is the column intended to represent the current EJScreen app/export numeric
+field name. It also creates EJScreen app map helper fields from exported
 percentile fields: \code{B_...} map color-bin columns and \code{T_...} popup-text
-columns. The \code{B_...} bins use the historical EJSCREEN/ejanalysis cutpoints:
+columns. The \code{B_...} bins use the historical EJScreen/ejanalysis cutpoints:
 0-9th percentile is bin 1, 10-19 is bin 2, ..., 80-89 is bin 9,
 90-94 is bin 10, and 95-100 is bin 11. Missing or out-of-range percentiles
 are left missing in \code{B_...} fields and blank in \code{T_...} fields. The \code{T_...}
-fields use the current EJSCREEN service text style, such as \code{"95 \%ile"}.
+fields use the current EJScreen service text style, such as \code{"95 \%ile"}.
 
 \code{blockgroupstats} keeps \code{pctunemployed} as \code{NA} where the civilian labor
-force denominator is zero. For EJSCREEN app/export compatibility, this helper
+force denominator is zero. For EJScreen app/export compatibility, this helper
 reports those zero-denominator cases as \code{0} only when the broader
 unemployment-base denominator is also zero, then builds matching percentile
 values from those export-compatible values. Rows where unemployment is
 missing for other reasons remain \code{NA}.
 
 \code{blockgroupstats} keeps \code{pctnohealthinsurance} on the Census-defined B27010
-civilian noninstitutionalized population universe. If EJSCREEN requires a
+civilian noninstitutionalized population universe. If EJScreen requires a
 legacy-compatible health-insurance field for a specific export target, that
 compatibility adjustment belongs in this export stage rather than in the
 EJAM ACS indicator formula.

@@ -4,7 +4,7 @@
 # to calculate and add columns for the Demog.Index (and related supplemental/State versions)
 ########################################################### #
 
-#' utility to calculate annually for EJSCREEN the updated Demographic Indexes per blockgroup from ACS data
+#' utility to calculate annually for EJScreen the updated Demographic Indexes per blockgroup from ACS data
 #'
 #' @param bgstats a data.frame or data.table like [blockgroupstats], with one row
 #'   per blockgroup and the columns used in the demographic index formulas.
@@ -93,7 +93,7 @@ x <- calc_ejam(bg = bg_usa,
 
 )
 
-## after those formulas are used, a final separate adjustment must be made per the EJSCREEN Tech Doc:
+## after those formulas are used, a final separate adjustment must be made per the EJScreen Tech Doc:
 # "After calculation, the absolute value of
 # the smallest demographic index value was added to individual demographic indexes to make them non-
 #   negative. This shift was applied to national and state levels."

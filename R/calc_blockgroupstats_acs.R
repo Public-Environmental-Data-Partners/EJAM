@@ -35,7 +35,7 @@ acs_table_info <- function(yr, tables_acs, dataset = 'acs5') {
 ################################################# ################################################### #
 
 
-#' Calculate the ACS-derived blockgroup stage for EJSCREEN annual updates
+#' Calculate the ACS-derived blockgroup stage for EJScreen annual updates
 #'
 #' @details
 #' This lower-level helper calculates ACS-derived blockgroup indicators from

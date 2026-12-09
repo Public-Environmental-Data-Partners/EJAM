@@ -13,7 +13,7 @@
 #' from the saved ACS stage before this function is called.
 #'
 #' `pctunemployed` stays missing in `blockgroupstats` when the civilian labor
-#' force denominator is zero. For EJSCREEN-compatible percentile lookups, this
+#' force denominator is zero. For EJScreen-compatible percentile lookups, this
 #' helper treats those values as zero only when the broader unemployment-base
 #' denominator is also zero.
 #'
@@ -28,7 +28,7 @@
 #' @param yr optional ACS end year used to set metadata on saved R-native
 #'   pipeline stages.
 #' @param acs_vars variables to include in the ACS-only lookup stages. Defaults
-#'   to current EJSCREEN/EJAM ACS indicators found in `bgstats`.
+#'   to current EJScreen/EJAM ACS indicators found in `bgstats`.
 #' @param enviro_vars variables to include in the environmental lookup stages.
 #'   Defaults to current environmental, health, site, climate, and feature
 #'   variables found in `bgstats`.

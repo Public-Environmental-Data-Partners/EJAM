@@ -26,7 +26,7 @@
 #'   `tidycensus::census_api_key("YOUR KEY", install = TRUE)` (stores envt var CENSUS_API_KEY),
 #'   then restart R. See [tidycensus package help](https://walker-data.com/tidycensus/) and ?tidycensus::census_api_key.
 #'
-#' NOTES ON KEY TABLES IN ACS THAT ARE RELEVANT TO EJSCREEN:
+#' NOTES ON KEY TABLES IN ACS THAT ARE RELEVANT TO EJScreen:
 #' ```
 #' x <- tidycensus::load_variables(acs_endyear(guess_census_has_published = TRUE), "acs5")
 #'   ## tables_ejscreen_acs
@@ -51,7 +51,7 @@
 #' @param variables Vector of variables - see [tidycensus::get_acs()]
 #' @param table  see [tidycensus::get_acs()]
 #'
-#'   EJSCREEN-relevant key tables are listed in the details section here.
+#'   EJScreen-relevant key tables are listed in the details section here.
 #'
 #' @param year optional, e.g., 2024 means ACS5 data covering 2020-2024.
 #'   Tries to use the most recent available if not specified.
@@ -117,7 +117,7 @@
 #'              fixcolnames(colnames(newvars), 'r', 'long'))))
 #'
 #'
-#' ## ACS tables and variables most relevant to EJSCREEN
+#' ## ACS tables and variables most relevant to EJScreen
 #'
 #' acsinfo <- tidycensus::load_variables(acs_endyear(guess_census_has_published = TRUE), "acs5")
 #' # or x = EJAM:::acs_table_info()
@@ -182,7 +182,7 @@ acs_bybg <- function(
   if (tolower(geography) %in% c("blockgroup", "blockgroups", "block groups")) {geography <- "block group"}
   if (tolower(geography) %in% c("tract", "tracts")) {geography <- "tract"}
   if (missing(year) || is.null(year)) {
-    year <- acs_endyear(guess_as_of = Sys.Date(), guess_always = TRUE, # to get the latest published by census bureau which may be newer than what is in latest release of EJSCREEN/EJAM
+    year <- acs_endyear(guess_as_of = Sys.Date(), guess_always = TRUE, # to get the latest published by census bureau which may be newer than what is in latest release of EJScreen/EJAM
                        guess_census_has_published = TRUE)
   }
   # Block only years the Census Bureau has not published yet -- a year newer than

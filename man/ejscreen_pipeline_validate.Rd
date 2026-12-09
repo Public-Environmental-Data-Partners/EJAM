@@ -2,7 +2,7 @@
 % Please edit documentation in R/ejscreen_pipeline_validate.R
 \name{ejscreen_pipeline_validate}
 \alias{ejscreen_pipeline_validate}
-\title{Validate one pipeline stage before saving dataset at that stage, for EJSCREEN/EJAM data updates pipeline}
+\title{Validate one pipeline stage before saving dataset at that stage, for EJScreen/EJAM data updates pipeline}
 \usage{
 ejscreen_pipeline_validate(x, stage, strict = TRUE)
 }
@@ -20,7 +20,7 @@ emitted as warnings.}
 invisibly returns a list with \code{errors} and \code{warnings}.
 }
 \description{
-Validate one pipeline stage before saving dataset at that stage, for EJSCREEN/EJAM data updates pipeline
+Validate one pipeline stage before saving dataset at that stage, for EJScreen/EJAM data updates pipeline
 }
 \details{
 These checks are intentionally lightweight. They catch structural

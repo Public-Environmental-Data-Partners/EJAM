@@ -64,8 +64,8 @@ global_defaults_package$app_title = as.vector(desc::desc_get("Title", file = sys
 
 # report_title is used in header of summary /community report page.
 
-global_defaults_package$report_title_multisite = "EJSCREEN Multisite Summary"
-global_defaults_package$report_title           = "EJSCREEN Community Report"
+global_defaults_package$report_title_multisite = "EJScreen Multisite Summary"
+global_defaults_package$report_title           = "EJScreen Community Report"
 ############################### #
 
 # REPORT FORMAT ####
@@ -221,7 +221,7 @@ global_defaults_package$default_reports =  list(
 
   list(header = "EJAM Report",     text = "EJAM Site Report",   FUN = url_ejamapi)   # EJAM summary report (HTML via API)
 
-  , list(header = "EJSCREEN Map",  text =  "EJSCREEN", FUN = url_ejscreenmap)        # EJSCREEN site, zoomed to the location
+  , list(header = "EJScreen Map",  text =  "EJScreen", FUN = url_ejscreenmap)        # EJScreen site, zoomed to the location
 
   # , list(header = "ECHO Report",          text = "ECHO",          FUN = url_echo_facility) # if regid provided # e.g., browseURL(url_echo_facility(regid = 110070874073))
   # , list(header = "FRS Report",           text =  "FRS",          FUN = url_frs_facility)  # if regid provided # e.g., browseURL(url_frs_facility(regid = testinput_registry_id[1]))
@@ -249,7 +249,7 @@ global_defaults_package$default_hyperlink_colnames <- sapply(global_defaults_pac
 #
 ##      header                text           params
 ## [1,] "EJAM Report"         "Report"       "sitepoints,radius,fips,shapefile,baseurl,linktext,as_html,..."
-## [2,] "EJSCREEN Map"        "EJSCREEN"     "sitepoints,lat,lon,as_html,linktext,wherestr,fips,shapefile,baseurl,..."
+## [2,] "EJScreen Map"        "EJScreen"     "sitepoints,lat,lon,as_html,linktext,wherestr,fips,shapefile,baseurl,..."
 ## [3,] "ECHO Report"         "ECHO"         "regid,as_html,linktext,validate_regids,..."
 ## [4,] "FRS Report"          "FRS"          "regid,as_html,linktext,validate_regids,..."
 ## [5,] "EnviroMapper Report" "EnviroMapper" "sitepoints,lon,lat,as_html,linktext,shapefile,fips,zoom,..."

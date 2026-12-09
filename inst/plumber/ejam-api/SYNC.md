@@ -7,7 +7,9 @@ The files in this folder are byte-for-byte copies from
 - `query_pagination.R`   — /query pagination helpers, `source()`d by rest_controller.r
 - `assets/`              — static files served at `/assets`
 
-**Synced from commit:** `193a65b5497fb57be9a6a03d2ecdb71cf805e17f` (2026-11-30)
+**Synced from commit:** `2ff0ad216b65d88cb285151ad70cfecb5f89b8d0` (2026-12-06)
+
+**Upstream wording:** [EJAM-API#74](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/74) (the spelling "EJScreen" and the current docs address in the API title and description) merged into `main` on 2026-12-06; only `rest_controller.r` changed among the mirrored files.
 
 **Upstream ZIP support:** [EJAM-API#61](https://github.com/Public-Environmental-Data-Partners/EJAM-API/pull/61) merged into `main`; the four mirrored files above were re-exported from that merge commit and verified byte-for-byte.
 

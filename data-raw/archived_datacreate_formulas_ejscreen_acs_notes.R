@@ -15,7 +15,7 @@ stop("this is no longer used but might have useful notes on history of early wor
 #  List of relevant ACS tables ####
 # ######################### ## ######################### ## ######################### #
 
-# tables_ejscreen_acs is this package's list of the ACS tables that are used to create EJSCREEN indicators, and thus are the tables that need to be downloaded and processed to create the EJSCREEN indicators.
+# tables_ejscreen_acs is this package's list of the ACS tables that are used to create EJScreen indicators, and thus are the tables that need to be downloaded and processed to create the EJScreen indicators.
 {
   # > cbind(tables_ejscreen_acs)
   # tables_ejscreen_acs
@@ -99,7 +99,7 @@ stop("this is no longer used but might have useful notes on history of early wor
   #   "C16002", # (language category and) % of households limited English speaking (lingiso) "https://data.census.gov/table/ACSDT5Y2024.C16002"
   #   "B16004", # (language category and) % of residents (not hhlds) speak no English at all "https://data.census.gov/table/ACSDT5Y2024.B16004"
   #   ####### TRACT ONLY:
-  #   #   Note some tables used by EJSCREEN are only available at tract resolution, namely
+  #   #   Note some tables used by EJScreen are only available at tract resolution, namely
   #   #   C16001 for detailed specific languages as % of residents, and B18101 for % with disability
   #   "C16001", # languages detailed list: % of residents (not hhlds) IN TRACT speak Chinese, etc.  "https://data.census.gov/table/ACSDT5Y2024.C16001"
   #   "B18101" # disability -- at tract resolution only ########### #
@@ -758,7 +758,7 @@ cbind(x, duplicated(x))
   cbind(t(bg[bg$bgfips == "440030205001", varnames]),
         varinfo(  varnames)$varlist)
 
-  ## compare random blockgroup - data from census vs from EJAM/EJSCREEN dataset
+  ## compare random blockgroup - data from census vs from EJAM/EJScreen dataset
   if (FALSE) {
     fips = blockgroupstats$bgfips[sample(1:NROW(blockgroupstats), 1)]
     browseURL(paste0("https://data.census.gov/table?q=B01001&g=1500000US", fips, "&y=2024"))
@@ -777,7 +777,7 @@ cbind(x, duplicated(x))
   # hhlds               "732"          "names_d_other_count" # matches count in C16002 from https://data.census.gov/table?q=C16002:+Household+Language+by+Household+Limited+English+Speaking+Status&g=1500000US040131042124&y=2022&d=ACS+5-Year+Estimates+Detailed+Tables
 
   # bgfips              "040131042124" NA
-  # lan_universe        "5733"         "names_d_language_count" EJSCREEN dataset had total count in TRACT, for each blockgroup entry in given tract. confirmed matches C16001_001
+  # lan_universe        "5733"         "names_d_language_count" EJScreen dataset had total count in TRACT, for each blockgroup entry in given tract. confirmed matches C16001_001
 
   # lan_nonenglish      "1844"         "names_d_language_count"
   # pctlan_nonenglish   "0.3216466"    "names_d_language"
@@ -1128,7 +1128,7 @@ varnames = c("pop", "hhlds",  "bgfips", varnames)
 cbind(t(bg[bg$bgfips == "440030205001", varnames]),
       varinfo(  varnames)$varlist)
 
-## compare random blockgroup - data from census vs from EJAM/EJSCREEN dataset
+## compare random blockgroup - data from census vs from EJAM/EJScreen dataset
 if (FALSE) {
   fips = blockgroupstats$bgfips[sample(1:NROW(blockgroupstats), 1)]
   browseURL(paste0("https://data.census.gov/table?q=B01001&g=1500000US", fips, "&y=2022"))
@@ -1147,7 +1147,7 @@ if (FALSE) {
 # hhlds               "732"          "names_d_other_count" # matches count in C16002 from https://data.census.gov/table?q=C16002:+Household+Language+by+Household+Limited+English+Speaking+Status&g=1500000US040131042124&y=2022&d=ACS+5-Year+Estimates+Detailed+Tables
 
 # bgfips              "040131042124" NA
-# lan_universe        "5733"         "names_d_language_count" EJSCREEN dataset had total count in TRACT, for each blockgroup entry in given tract. confirmed matches C16001_001
+# lan_universe        "5733"         "names_d_language_count" EJScreen dataset had total count in TRACT, for each blockgroup entry in given tract. confirmed matches C16001_001
 
 # lan_nonenglish      "1844"         "names_d_language_count"
 # pctlan_nonenglish   "0.3216466"    "names_d_language"

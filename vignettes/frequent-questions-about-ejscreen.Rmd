@@ -110,8 +110,8 @@ Analysis Multisite tool (EJAM) lets you easily and quickly see residential
 population and environmental information aggregated within and across hundreds
 or thousands of places, all at the same time.
 
-EJSCREEN and EJAM are highly interconnected tools using the same data, while
-offering complementary strengths. EJSCREEN is widely recognized, excels in 
+EJScreen and EJAM are highly interconnected tools using the same data, while
+offering complementary strengths. EJScreen is widely recognized, excels in 
 mapping, and offered many data layers. EJAM, on the other hand, was optimized 
 to analyze lists of locations. EJAM can identify residential areas near certain 
 kinds of EPA-regulated facilities (by industry type, facility ID, etc.) and 
@@ -394,12 +394,12 @@ allocation of government resources when awarding grants.
 ### What is the difference in EJScreen and CEJST? {#q23}
 
 The [Climate and Economic Justice Screen Tool
-(CEJST)](https://screeningtool.geoplatform.gov/en/#3/33.47/-97.5) was
+(CEJST)](https://web.archive.org/web/20250116093400/https://screeningtool.geoplatform.gov/en) was
 purpose-built by the [Council on Environmental Quality
 (CEQ)](https://www.whitehouse.gov/ceq/) to identify \"disadvantaged
 communities\" that have been historically marginalized, underserved, and
 overburdened by pollution for purposes of
-[Justice40](https://www.whitehouse.gov/environmentaljustice/justice40/).\
+[Justice40](https://web.archive.org/web/20250115223818/https://www.whitehouse.gov/environmentaljustice/justice40/).\
 EJScreen, on the other hand, was created by EPA and does not identify
 areas as disadvantaged or \"EJ communities\" but rather enables users to
 identify communities based on socioeconomic and environmental factors.

@@ -231,7 +231,7 @@ if (FALSE) {
         })
 
       }
-      cat(paste0("As of ", as.character(asof), " latest published by Census is ACS ", endyr_PUBLISHED, ". EJSCREEN probably has ACS ", endyr_in_ejscreen, "."),  "\n")
+      cat(paste0("As of ", as.character(asof), " latest published by Census is ACS ", endyr_PUBLISHED, ". EJScreen probably has ACS ", endyr_in_ejscreen, "."),  "\n")
       if (!quiet) {
         cat("------------------------- ", captured, "\n")
         # cat(" ", captured2, "\n")
@@ -250,13 +250,13 @@ if (FALSE) {
   #      out = check_acs_endyear()
 
   out <- check_acs_endyear(fromdate = "2023-01-01", todate = "2026-12-01")
-  cbind(out, EJSCREEN_has_latest_available_from_Census = ifelse(
+  cbind(out,EJSCREEN_has_latest_available_from_Census = ifelse(
     out$published_acs_endyr == out$ejscreen_has_acs_endyr, "yes",
     paste0("No, lags behind Census Bureau by ",
            as.numeric(out$published_acs_endyr) - as.numeric(out$ejscreen_has_acs_endyr),
            " years")))
 }
-#          asof published_acs_endyr ejscreen_has_acs_endyr EJSCREEN_has_latest_available_from_Census
+#          asof published_acs_endyr ejscreen_has_acs_endyr "EJSCREEN_has_latest_available_from_Census"
 
 # 1  2023-01-01                2021                   2020  No, lags behind Census Bureau by 1 years
 # 2  2023-02-01                2021                   2020  No, lags behind Census Bureau by 1 years

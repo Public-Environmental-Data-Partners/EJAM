@@ -249,7 +249,7 @@ importFrom(graphics,
   points,
   text
 )
-importFrom(magrittr,'%>%')
+importFrom(magrittr,"%>%")
 importFrom(methods,
   Summary,
   as,

@@ -252,7 +252,7 @@ msg <- utils::capture.output({
     # retain_unadjusted_distance TRUE   ** shiny default NOT specified here
     # updateProgress             NULL   ** shiny default NOT specified here
 
-    default_avoidorphans        = FALSE, # seems like EJSCREEN itself essentially uses FALSE? not quite clear
+    default_avoidorphans        = FALSE, # seems like EJScreen itself essentially uses FALSE? not quite clear
     default_maxradius =  31.06856,  # max search dist if no block within radius # 50000 / meters_per_mile #, # 31.06856 miles !!
     # also used as the maxmax allowed
 
@@ -295,7 +295,7 @@ msg <- utils::capture.output({
     # this sets the default in the web app only, not in functions doaggregate() and ejamit() and plot_distance_mean_by_group() etc.,
     # if used outside web app app_server and app_ui code, as in using datacreate_testpoints_testoutputs.R
     # "nh" for non-hispanic race subgroups as in Non-Hispanic White Alone, nhwa and others in names_d_subgroups_nh;
-    # "alone" for EJSCREEN v2.2 style race subgroups as in    White Alone, wa and others in names_d_subgroups_alone;
+    # "alone" for EJScreen v2.2 style race subgroups as in    White Alone, wa and others in names_d_subgroups_alone;
     # "both" for both versions.
 
 
@@ -692,17 +692,17 @@ aboutpage_texts <- list(
           target = "_blank", rel = "noreferrer noopener") ),
 
     p('EJAM is what provides community reports for ',
-      a(href = url_package("ejscreen"), "EJSCREEN",
+      a(href = url_package("ejscreen"), "EJScreen",
         target = "_blank", rel = "noreferrer noopener"),
-      ', and is also known as "EJSCREEN\'s multisite tool."'),
-    p("EJAM is a tool that makes it easy to see residential population and environmental information summarized in and across any list of places in the nation. Using this tool is like getting EJSCREEN reports for hundreds or thousands of places, all at the same time."),
+      ', and is also known as "EJScreen\'s multisite tool."'),
+    p("EJAM is a tool that makes it easy to see residential population and environmental information summarized in and across any list of places in the nation. Using this tool is like getting EJScreen reports for hundreds or thousands of places, all at the same time."),
     p("This provides interactive results and a formatted, ready-to-share report with tables, graphics, and a map. The report can provide information about communities near any of the industrial facilities on a list, for example."),
 
     p(paste0('This version of the ', EJAM:::global_or_param("app_title"),
              ' (EJAM) is not associated with the United States Environmental Protection Agency (US EPA), but has its roots in open source code that was originally developed at EPA.')),
 
     h4("For more information about ",
-       a(href = "https://www.ejanalysis.org/status", "the evolving status of EJSCREEN & EJAM since early 2025",
+       a(href = "https://www.ejanalysis.org/status", "the evolving status of EJScreen & EJAM since early 2025",
          target = "_blank", rel = "noreferrer noopener"),
        ", see ",
        a(href = "https://www.ejanalysis.org", "ejanalysis.org",
@@ -1024,7 +1024,7 @@ AIR,	IL000031012ACJ<br>
         tags$script(src = 'https://cdnjs.cloudflare.com/ajax/libs/uswds/3.0.0-beta.3/js/uswds.min.js')
       ),
       ######################################################################## #
-      
+
       ## RELEASE BANNER ##
       HTML(paste0('
       <section id = "versionBanner" class = "pedp-alert pedp-alert--info" aria-label = "Site version announcement">
@@ -1037,15 +1037,15 @@ AIR,	IL000031012ACJ<br>
             <h2 class="pedp-alert__heading">New release in January 2027 - Partially Updated Datasets</h2>
                  <p class="pedp-alert__text">
                      This new version of EJAM (<span id="banner-version-number">v', EJAM:::global_or_param("app_version"), '</span>) makes all updated demographic and some environmental data available. To view
-                     and use the version removed by the Environmental Protection Agency (EPA) in February 2025, visit our 
+                     and use the version removed by the Environmental Protection Agency (EPA) in February 2025, visit our
                      <a id="banner-frozen-url" href="https://ejam-archive.publicenvirodata.org" target="_blank" rel="noopener" title="This link opens a new webpage.">archive</a> (v3.2022.3).
                  </p>
              </div>
          </div>
      </section>
      ')),
-      
-      
+
+
       ## THIN HEADER ROW ####
 
       if (!global_defaults_shiny$default_show_full_header_footer) {
@@ -1102,11 +1102,11 @@ AIR,	IL000031012ACJ<br>
                 border-bottom-color: #ffffff; border-top-color: #ffffff; border-left-color: #ffffff; border-right-color: #ffffff";>
           <span id="homelinks">
 
-<!--      <a href="https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen/overview-socioeconomic-indicators-ejscreen" alt="Go to glossary page" title="Go to EJSCREEN glossary page" target="_blank">Glossary</a> | -->
+<!--      <a href="https://web.archive.org/web/20250118193121/https://www.epa.gov/ejscreen/overview-socioeconomic-indicators-ejscreen" alt="Go to glossary page" title="Go to EJScreen glossary page" target="_blank">Glossary</a> | -->
 <!--     <a href="www/user-guide-2025-02.pdf" alt="Go to help document" title="Go to help document" target="_blank">Help</a> | -->
 
 <!--      /articles/ejscreen.html would be a more direct link than  /articles/index.html -->
-<a href="', EJAM::url_package("docs"), '/articles/index.html" target="_blank" rel="noreferrer">EJSCREEN/EJAM Help</a>
+<a href="', EJAM::url_package("docs"), '/articles/index.html" target="_blank" rel="noreferrer">EJScreen/EJAM Help</a>
 
 <!--     <a href="mailto:ejam@ejanalysis.com?subject=EJAM%20Multisite%20Tool%20Question" id="emailLink" alt="Contact Us" title="Contact Us">Contact Us</a> | -->
 
@@ -1188,7 +1188,7 @@ AIR,	IL000031012ACJ<br>
     target="_blank"
     rel="noopener noreferrer"
   >
-    Help improve the tool 
+    Help improve the tool
     <img
       class="cejst-launch-icon"
       src="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' height=\'24\' viewBox=\'0 0 24 24\' width=\'24\'%3E%3Cpath d=\'M0 0h24v24H0z\' fill=\'none\'/%3E%3Cpath d=\'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z\' fill=\'%230050d8\'/%3E%3C/svg%3E"

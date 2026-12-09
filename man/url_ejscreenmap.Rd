@@ -2,7 +2,7 @@
 % Please edit documentation in R/URL_FUNCTIONS_part2.R
 \name{url_ejscreenmap}
 \alias{url_ejscreenmap}
-\title{Get URL(s) for (new) EJSCREEN app with the given place(s) selected on the map}
+\title{Get URL(s) for (new) EJScreen app with the given place(s) selected on the map}
 \usage{
 url_ejscreenmap(
   sitepoints = NULL,
@@ -12,7 +12,7 @@ url_ejscreenmap(
   fips = NULL,
   wherestr = NULL,
   as_html = FALSE,
-  linktext = "EJSCREEN",
+  linktext = "EJScreen",
   ifna = NULL,
   baseurl = NULL,
   ...,
@@ -114,7 +114,7 @@ site, with a warning.}
 URL(s), or a single URL if combined = TRUE
 }
 \description{
-Get URL(s) for (new) EJSCREEN app with the given place(s) selected on the map
+Get URL(s) for (new) EJScreen app with the given place(s) selected on the map
 }
 \details{
 These are deep links into the EJScreen map app. For county, tract, or

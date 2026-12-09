@@ -36,7 +36,7 @@ proximities.
   low-birthweight infants), childhood leukemia, lung cancer in adults,
   and premature death.
 - More than [72 million
-  people](https://www.epa.gov/mobile-source-pollution/environmental-justice-and-transportation#hd-phase3)
+  people](https://web.archive.org/web/20250122221913/https://www.epa.gov/mobile-source-pollution/environmental-justice-and-transportation#hd-phase3)
   live near major truck routes in the United States and are more likely
   to be people of color or low-income.
 
@@ -61,4 +61,4 @@ proximities.
   effects and exposure to mobile source
   pollution](https://www.epa.gov/regulations-emissions-vehicles-and-engines). Learn more
   about [environmental justice work in
-  transportation](https://www.epa.gov/mobile-source-pollution/environmental-justice-and-transportation).
+  transportation](https://web.archive.org/web/20250122221913/https://www.epa.gov/mobile-source-pollution/environmental-justice-and-transportation).

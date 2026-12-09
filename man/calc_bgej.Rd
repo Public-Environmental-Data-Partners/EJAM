@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_bgej.R
 \name{calc_bgej}
 \alias{calc_bgej}
-\title{recalculate EJSCREEN EJ Indexes for all US blockgroups, as for an annual data update}
+\title{recalculate EJScreen EJ Indexes for all US blockgroups, as for an annual data update}
 \usage{
 calc_bgej(
   bgstats,
@@ -63,6 +63,6 @@ environmental percentiles. Defaults to \link{statestats}.}
 data.table like \link{bgej}
 }
 \description{
-recalculate EJSCREEN EJ Indexes for all US blockgroups, as for an annual data update
+recalculate EJScreen EJ Indexes for all US blockgroups, as for an annual data update
 }
 \keyword{internal}

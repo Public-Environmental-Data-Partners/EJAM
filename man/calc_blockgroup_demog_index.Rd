@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_blockgroup_demog_index.R
 \name{calc_blockgroup_demog_index}
 \alias{calc_blockgroup_demog_index}
-\title{utility to calculate annually for EJSCREEN the updated Demographic Indexes per blockgroup from ACS data}
+\title{utility to calculate annually for EJScreen the updated Demographic Indexes per blockgroup from ACS data}
 \usage{
 calc_blockgroup_demog_index(bgstats, formulas = formulas_ejscreen_demog_index)
 }
@@ -16,6 +16,6 @@ per blockgroup and the columns used in the demographic index formulas.}
 data.table, one row per blockgroup, columns bgfips, etc.
 }
 \description{
-utility to calculate annually for EJSCREEN the updated Demographic Indexes per blockgroup from ACS data
+utility to calculate annually for EJScreen the updated Demographic Indexes per blockgroup from ACS data
 }
 \keyword{internal}

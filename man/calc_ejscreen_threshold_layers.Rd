@@ -2,7 +2,7 @@
 % Please edit documentation in R/calc_ejscreen_threshold_layers.R
 \name{calc_ejscreen_threshold_layers}
 \alias{calc_ejscreen_threshold_layers}
-\title{Build the EJSCREEN web-app "thresholds" layers (P1..P100 hit counts)}
+\title{Build the EJScreen web-app "thresholds" layers (P1..P100 hit counts)}
 \usage{
 calc_ejscreen_threshold_layers(
   pctiles,
@@ -40,7 +40,7 @@ A named list of data.frames, one per requested layer (the id column +
 the percentile-rank columns + \code{P1}..\code{P100}).
 }
 \description{
-Produces the four "threshold map widget" layers requested for the EJSCREEN web
+Produces the four "threshold map widget" layers requested for the EJScreen web
 app in issue #395: \code{us_ejindexes}, \code{state_ejindexes}, \code{us_supplemental}, and
 \code{state_supplemental}. Each layer has one row per block group containing the
 per-index percentile ranks plus 100 columns \code{P1}..\code{P100} giving, for that block

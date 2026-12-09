@@ -66,7 +66,7 @@ Superfund proximity using percentile rank, ranging from 0 (lowest) to
 - Get involved and get support through the EPA's [Superfund Community
   Involvement Program](https://www.epa.gov/superfund/superfund-community-involvement).
   - [Environmental Justice and
-    Superfund](https://www.epa.gov/superfund/supporting-environmental-justice-superfund-sites)
+    Superfund](https://web.archive.org/web/20250118123836/https://www.epa.gov/superfund/supporting-environmental-justice-superfund-sites)
   - [Success Stories](https://www.epa.gov/superfund/superfund-success-stories)
 - [Search for Superfund sites where you
   live](https://www.epa.gov/superfund/search-superfund-sites-where-you-live).

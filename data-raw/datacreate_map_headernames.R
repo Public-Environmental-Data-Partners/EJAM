@@ -4,7 +4,7 @@ if (!exists("rawdir")) {rawdir <- "./data-raw"}
 # Rebuild map_headernames from the authoritative CSV source.
 #
 # data-raw/map_headernames.csv is the editable source of truth. This script
-# must not add metadata rows, change names, infer EJSCREEN helper fields, or
+# must not add metadata rows, change names, infer EJScreen helper fields, or
 # apply one-off upserts after reading the CSV. If metadata is wrong or missing,
 # fix the CSV itself and rerun this script.
 

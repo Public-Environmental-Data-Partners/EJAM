@@ -32,7 +32,7 @@ or extra geography keys.
 \description{
 Checks the blockgroup- and block-level Arrow datasets that support proximity
 analysis against a reference blockgroup universe. This is used during the
-annual EJSCREEN data update to decide whether geography-coupled Arrow files
+annual EJScreen data update to decide whether geography-coupled Arrow files
 are still compatible with the current \code{blockgroupstats} data.
 }
 \keyword{internal}

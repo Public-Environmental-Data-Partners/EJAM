@@ -760,7 +760,7 @@ shapes_counties_from_countyfips <- function(countyfips = '10001', outFields = c(
 #' Get tract boundaries, via API, to map them
 #'
 #' @details This is useful mostly for small numbers of tracts.
-#'   The EJSCREEN map services provide other ways to map tracts and see EJSCREEN data.
+#'   The EJScreen map services provide other ways to map tracts and see EJScreen data.
 #' @param fips one or more FIPS codes as 11-character strings in a vector
 #' @param outFields can be "*" for all, or can be
 #'   just a vector of variables that particular service provides, like FIPS, SQMI, POPULATION_2020, etc.
@@ -866,7 +866,7 @@ shapes_tract_from_tractfips <- function(fips, outFields = c("FIPS", "STATE_ABBR"
 #'   "https://services.arcgis.com/cJ9YHowT8TU7DUyn/ArcGIS/rest/services/
 #'   EJScreen_2_21_US_Percentiles_Block_Groups/FeatureServer/0/query"
 #'
-#'   for example provides EJSCREEN indicator values, NPL_CNT, TSDF_CNT, EXCEED_COUNT_90, etc.
+#'   for example provides EJScreen indicator values, NPL_CNT, TSDF_CNT, EXCEED_COUNT_90, etc.
 #' @param year Boundary year for the tigris options; NULL uses [acs_endyear()].
 #'   Ignored for service URLs, whose vintage is controlled by the service.
 #' @seealso [shapes_from_fips()]

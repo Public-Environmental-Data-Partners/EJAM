@@ -81,6 +81,8 @@ plot_barplot_ratios_ez = function(out,
 #'   just ratios to average in US or just ratios to average in State.
 #' @param ratio.to.us.d.overall named list of a few ratios to plot, but see [ejam2barplot()]
 #'   for an easier way to specify which indicator to show.
+#'   An infinite ratio means the average is zero. Its bar has zero height
+#'   and the note "Avg is zero".
 #' @param shortlabels optional, names to use for plot - should be same length as named list ratio.to.us.d.overall
 #' @param mycolorsavailable One color per ratio bin. The default bins are
 #'   below 1.05, from 1.05 to below 2, from 2 to below 3, and at least 3.
@@ -176,76 +178,42 @@ plot_barplot_ratios <- function(ratio.to.us.d.overall,
     warning("Some shortlabels are not unique, so they will be made unique by adding a number suffix.")
     names(ratio.to.us.d.overall) <- make.unique(names(ratio.to.us.d.overall), sep = " ")
   }
-  if (any(sapply(ratio.to.us.d.overall, is.infinite))) {
-    ratio.to.us.d.overall[, sapply(ratio.to.us.d.overall, is.infinite)] <- 0
-  }
-  # Shared ratio cutoffs, retaining the existing customizable palette.
-  colorbins <- ejscreen_color_defaults("ratio")$colorbins
-  mycolors <- ratio2color(ratio.to.us.d.overall, colorbins = colorbins,
-                          colorfills = mycolorsavailable)
+  if (isTRUE(getOption("shiny.testmode"))) set.seed(12345)
+  values <- unlist(ratio.to.us.d.overall, use.names = FALSE)
+  # Keep infinite ratios (the average is zero). The renderer draws them as
+  # zero-height bars with a note. Drop only missing values.
+  keep <- !is.na(values)
+  plot_barplot_helper(
+    values[keep], names(ratio.to.us.d.overall)[keep], main = main, ylab = ylab,
+    vartype = paste0(vs, "ratio"), caption = caption, colorfills = mycolorsavailable
+  )
+}
 
-  # barplot(ratio.to.us.d.overall,
-  #         main = 'Ratio vs. US Average for Residential Population Indicators',
-  #         cex.names = 0.7,
-  #         col = mycolors)
-  # abline(h=1, col="gray")
-
-  thisdata <-  data.frame(name = factor(names(ratio.to.us.d.overall),levels = names(ratio.to.us.d.overall)),
-                          value = as.vector(unlist(ratio.to.us.d.overall)),
-                          color =  factor(
-                            mycolors,
-                            levels = rev(unique(mycolorsavailable)) # highest bin first
-                          )) %>%
-    ## drop any indicators with Inf or NaNs
-    dplyr::filter(is.finite(.data$value))
-
-  thisdata$name <- factor(thisdata$name) # factor(thisdata$name, levels = thisdata$name)
-
-  #Dynamically generate the color legend based on title
-  if (isTRUE(getOption("shiny.testmode"))) {
-    set.seed(12345)
-  }
-  reference <- if (identical(vs, "state")) "State Average" else "US Average"
-  if (length(colorbins) > 0) {
-    color_labels <- paste0(
-      c(paste0("Below ", colorbins[1]),
-        if (length(colorbins) > 1) {
-          paste0(head(colorbins, -1), "-<", tail(colorbins, -1))
-        } else {character()},
-        paste0("At least ", tail(colorbins, 1))),
-      "x ", reference
-    )
+# Draw ordered bars. Callers choose the observations, labels and comparison basis.
+plot_barplot_helper <- function(value, labels, main, ylab, xlab = NULL, caption = NULL,
+                              vartype = "raw", colorfills = NULL) {
+  labels <- as.character(labels)
+  labels[is.na(labels)] <- ""
+  keys <- make.unique(labels)
+  # A ratio is infinite when the average it is compared with is zero.
+  # Keep that bar at zero height and say why.
+  avg_is_zero <- vartype %in% c("usratio", "stateratio") & is.infinite(value)
+  value[avg_is_zero] <- 0
+  bars <- data.frame(name = factor(keys, levels = keys), value = value)
+  p <- ggplot2::ggplot(bars, ggplot2::aes(x = .data$name, y = .data$value))
+  if (vartype %in% c("usratio", "stateratio", "uspctile", "statepctile")) {
+    p <- add_barplot_bins(p, vartype, colorfills)
   } else {
-    color_labels <- paste0("All ratios vs ", reference)
+    p <- p + ggplot2::geom_col(fill = "steelblue")
   }
-  names(color_labels) <- mycolorsavailable
-  legendTitle <- paste("Ratio vs", reference)
+  if (any(avg_is_zero)) {
+    p <- p + ggplot2::geom_text(data = bars[avg_is_zero, , drop = FALSE], label = "Avg is zero",
+                                angle = 90, hjust = -0.1, size = 3.5)
+  }
 
-  thisplot <- thisdata %>%
-    ggplot2::ggplot(ggplot2::aes(x = name, y = value, fill = color)) +
-    ggplot2::geom_bar(stat = 'identity', show.legend = TRUE) +
-    ## Legend for colors of bars
-    ggplot2::scale_fill_manual(
-      values = setNames(mycolorsavailable, mycolorsavailable),
-      labels = color_labels,
-      name = legendTitle,
-      drop = FALSE
-    ) +
+  p + ggplot2::scale_x_discrete(labels = stats::setNames(labels, keys)) +
+    ggplot2::labs(x = xlab, y = ylab, title = main, caption = caption) +
     ggplot2::theme_bw() +
-    ggplot2::labs(
-      x = NULL,
-      y = ylab,
-      title = main,
-      caption = caption
-    ) +
-    #scale_x_discrete(labels = scales::label_wrap(7)) +    # requires scales package
-    #scale_x_discrete(labels = function(x) str_wrap(x, width = 10)) +
-    #scale_x_discrete(guide = guide_axis(n.dodge = 2)) +
-
-    # add horizontal line at ratio = 1
-    ggplot2::geom_hline(ggplot2::aes(yintercept = 1)) +
-
-    ggplot2::scale_y_continuous(limits = c(0, NA), expand = ggplot2::expansion(mult = c(0, 0.05), add = c(0, 0))) +
     ggplot2::theme(
       plot.title = ggplot2::element_text(size = 14, hjust = 0.5),
       axis.text.x = ggplot2::element_text(size = 12, angle = 45, hjust = 1, vjust = 1),
@@ -254,17 +222,41 @@ plot_barplot_ratios <- function(ratio.to.us.d.overall,
       legend.title = ggplot2::element_text(size = 12),
       legend.text = ggplot2::element_text(size = 10),
       legend.position = "bottom"
-    )  + ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2)) # was done by ejam2report
+    ) + ggplot2::guides(fill = ggplot2::guide_legend(nrow = 2))
+}
 
-  return(thisplot)
+# Apply the same bin assignments to bar fills and legend keys.
+add_barplot_bins <- function(p, vartype, colorfills) {
+  ratio <- vartype %in% c("usratio", "stateratio")
+  reference <- if (startsWith(vartype, "state")) "State" else "US"
+  scheme <- ejscreen_color_defaults(if (ratio) "ratio" else "pctile")
+  cuts <- scheme$colorbins
+  if (is.null(colorfills)) colorfills <- scheme$colorfills
+  # Keep the bin identity even if two bins use the same fill.
+  bin_ids <- as.character(seq_along(colorfills))
+  palette <- stats::setNames(as.character(colorfills), bin_ids)
+  if (ratio) {
+    fills <- ratio2color(p$data$value, colorbins = cuts, colorfills = palette)
+    reference <- paste(reference, "Average")
+    legend_title <- paste("Ratio vs", reference)
+    legend_labels <- paste("All ratios vs", reference)
+    if (length(cuts)) {
+      middle <- if (length(cuts) > 1L) paste0(head(cuts, -1), "-<", tail(cuts, -1))
+      legend_labels <- paste0(c(paste("Below", cuts[1]), middle,
+                                paste("At least", tail(cuts, 1))), "x ", reference)
+    }
+    limits <- c(min(0, p$data$value), NA)
+  } else {
+    fills <- pctile2color(p$data$value, colorbins = cuts, colorfills = palette)
+    legend_title <- paste(reference, "percentile")
+    legend_labels <- scheme$colorlabels
+    limits <- c(0, 100)
+  }
 
-  # ggplot2::ggplot(
-  #   ratio.to.us.d.overall,
-  #   ggplot2::aes(x = indicator, y = value)
-  # ) +
-  #   ggplot2::geom_boxplot() +
-  #   ggplot2::geom_hline(ggplot2::aes(yintercept = 1)) +
-  #   ggplot2::labs(x = "",
-  #        y = "Ratio of Indicator values for avg. person in selected locations\n vs. US average value",
-  #        title = 'Ratio vs. US Average for Residential Population Indicators')
+  p$data$bin <- factor(names(fills), levels = rev(bin_ids))
+  p <- p + ggplot2::geom_col(ggplot2::aes(fill = .data$bin), show.legend = TRUE) +
+    ggplot2::scale_fill_manual(values = palette, labels = stats::setNames(legend_labels, bin_ids),
+                               name = legend_title, drop = FALSE)
+  if (ratio) p <- p + ggplot2::geom_hline(yintercept = 1)
+  p + ggplot2::scale_y_continuous(limits = limits, expand = ggplot2::expansion(mult = c(0, 0.05)))
 }

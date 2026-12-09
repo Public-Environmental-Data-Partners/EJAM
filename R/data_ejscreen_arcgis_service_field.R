@@ -4,8 +4,8 @@
 
 #' @name ejscreen_arcgis_service_field
 #' @docType data
-#' @title EJSCREEN ArcGIS service field names
+#' @title EJScreen ArcGIS service field names
 #' @details A character vector of ArcGIS service geometry field names used in
-#'   EJSCREEN exports.
+#'   EJScreen exports.
 #' @keywords internal
 'ejscreen_arcgis_service_field'

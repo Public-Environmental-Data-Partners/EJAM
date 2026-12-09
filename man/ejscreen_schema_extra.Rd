@@ -3,7 +3,7 @@
 \docType{data}
 \name{ejscreen_schema_extra}
 \alias{ejscreen_schema_extra}
-\title{EJSCREEN schema-only extra field names}
+\title{EJScreen schema-only extra field names}
 \format{
 An object of class \code{character} of length 3.
 }
@@ -11,10 +11,10 @@ An object of class \code{character} of length 3.
 ejscreen_schema_extra
 }
 \description{
-EJSCREEN schema-only extra field names
+EJScreen schema-only extra field names
 }
 \details{
-A character vector of EJSCREEN export field names that are schema
+A character vector of EJScreen export field names that are schema
 extras rather than standard EJAM indicator rnames.
 }
 \keyword{internal}

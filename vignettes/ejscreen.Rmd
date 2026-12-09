@@ -13,17 +13,17 @@ editor_options:
     wrap: 80
 ---
 
-EJSCREEN originally provided extensive documentation and help through the
-EJSCREEN website (e.g., overviews and how to interpret reports) and documents
+EJScreen originally provided extensive documentation and help through the
+EJScreen website (e.g., overviews and how to interpret reports) and documents
 available for download, such as the User Guide (how to use the app) and the
 Technical Documentation (how indicators are calculated).
 
-In 2025, before EPA took down the EJSCREEN website and documents, they were
+In 2025, before EPA took down the EJScreen website and documents, they were
 archived by the Wayback Machine. The webpages and documents on archive.org load
 slowly, so copies of some key documents are also made available here, for easy
 access.
 
-Below are links to archived copies of selected publicly-available EJSCREEN
+Below are links to archived copies of selected publicly-available EJScreen
 webpages and documents from the U.S. Environmental Protection Agency (EPA) as of
 2025, when the EPA-hosted open source EJAM project was archived by the [Wayback
 Machine](https://web.archive.org) (an initiative of the Internet Archive) and by
@@ -31,15 +31,15 @@ EJAM-related repositories.
 
 # Selected Documents
 
-## Help with How to Use EJSCREEN
+## Help with How to Use EJScreen
 
--   EJSCREEN User Guides (.pdf docs)
+-   EJScreen User Guides (.pdf docs)
 
-    -   [EJSCREEN Overall User
-        Guide](`r paste0(EJAM::url_package(get_full_url = TRUE), "/blob/development/data-raw/user-guides/EJSCREEN-USER-GUIDE-2025-02.pdf")`){target="_blank"} (aka EJSCREEN walkthrough). Also [at
+    -   [EJScreen Overall User
+        Guide](`r paste0(EJAM::url_package(get_full_url = TRUE), "/blob/development/data-raw/user-guides/EJSCREEN-USER-GUIDE-2025-02.pdf")`){target="_blank"} (aka EJScreen walkthrough). Also [at
         archive.org](https://web.archive.org/web/20250203174905/https://ejscreen.epa.gov/mapper/help/ejscreen_help.pdf){target="_blank"}
 
-    -   [EJSCREEN Multisite Tool User
+    -   [EJScreen Multisite Tool User
         Guide](`r paste0(EJAM::url_package("ejam"), "/www/user-guide-2025-02.pdf")`){target="_blank"}
         (aka EJAM walkthrough). Also [saved in repo](`r paste0(EJAM::url_package(get_full_url = TRUE), "/blob/main/inst/app/www/user-guide-2025-02.pdf")`){target="_blank"}
 
@@ -47,7 +47,7 @@ EJAM-related repositories.
 
 -   Changes in 2025
 
-    -   EJSCREEN / EJAM [developments in
+    -   EJScreen / EJAM [developments in
         2025](https://ejanalysis.org/status){target="_blank"}
 
 -   Data Sources (2024 through 2025)
@@ -59,7 +59,7 @@ EJAM-related repositories.
 
     -   [Island Areas](island-areas.html){target="_blank"}:
         notes on AS/GU/MP/VI dataset visibility, missing ACS demographics,
-        block/radius limits, and live EJSCREEN layer availability observed in
+        block/radius limits, and live EJScreen layer availability observed in
         May 2026.
 
     -   [**Key environmental indicators with year and source of
@@ -72,13 +72,13 @@ EJAM-related repositories.
         Also [at
         archive.org](https://web.archive.org/web/20250102180705/https://www.epa.gov/ejscreen/overview-socioeconomic-indicators-ejscreen){target="_blank"}
 
-    -   [EJSCREEN Change Log (newest indicators,
+    -   [EJScreen Change Log (newest indicators,
         etc.)](https://web.archive.org/web/20250124090116/https://www.epa.gov/ejscreen/ejscreen-change-log){target="_blank"}
 
     -   [Old API-provided list of
         indicators](https://web.archive.org/web/20250131005731/https://ejscreen.epa.gov/mapper/ejsoefielddesc1.html){target="_blank"}
 
-    -   Raw Data Downloads -- EJSCREEN datasets as used by EJAM
+    -   Raw Data Downloads -- EJScreen datasets as used by EJAM
 
         -   Datasets stored in the EJAM repository (.rda files):
             [Documentation](`r paste0(EJAM::url_package("docs"), "/reference/index.html#datasets-with-indicators-raw-data-means-percentiles-")`){target="_blank"}
@@ -92,12 +92,12 @@ EJAM-related repositories.
 -   Methods (development of indicators, calculations for community reports,
     etc.)
 
-    -   [**EJSCREEN Technical Doc. (as saved for
+    -   [**EJScreen Technical Doc. (as saved for
         EJAM)**](`r EJAM::url_ejscreentechdoc()`){target="_blank"}:
-        Detailed documentation of EJSCREEN methods (2024) for Version 2.3 (7/31/2024), .pdf manual (also 
+        Detailed documentation of EJScreen methods (2024) for Version 2.3 (7/31/2024), .pdf manual (also 
         [at archive.org](https://web.archive.org/web/20250929044644/https://www.epa.gov/system/files/documents/2024-07/ejscreen-tech-doc-version-2-3.pdf){target="_blank"})
 
-    -   Documentation of EJAM software that generates EJSCREEN reports
+    -   Documentation of EJAM software that generates EJScreen reports
         (from 2025 on):
         [EJAM documentation](`r EJAM::url_package("docs")`){target="_blank"}
 
@@ -198,9 +198,9 @@ kable(links_table,  col.names = NULL, label = NA)
         API](https://web.archive.org/web/20250121194640/https://www.epa.gov/ejscreen/ejscreen-api){target="_blank"}
     -   [Updates and
         Changes](https://web.archive.org/web/20250121194640/https://www.epa.gov/ejscreen/ejscreen-updates-and-changes){target="_blank"}
-    -   [**EJSCREEN Technical Doc. (as saved for
+    -   [**EJScreen Technical Doc. (as saved for
         EJAM)**](`r EJAM::url_ejscreentechdoc()`){target="_blank"}:
-        Detailed documentation of EJSCREEN methods (2024) - EJScreen Technical
+        Detailed documentation of EJScreen methods (2024) - EJScreen Technical
         Documentation for Version 2.3 from 7/31/2024, pdf-format manual (also
         archived [at
         archive.org](https://web.archive.org/web/20250929044644/https://www.epa.gov/system/files/documents/2024-07/ejscreen-tech-doc-version-2-3.pdf){target="_blank"})
