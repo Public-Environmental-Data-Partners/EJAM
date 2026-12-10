@@ -20,27 +20,11 @@
 #'
 app_server <- function(input, output, session) {
 
-  usage <- new_usage_session(session)
-  upload_inputs <- c(latlon = "ss_upload_latlon", SHP = "ss_upload_shp", FIPS = "ss_upload_fips",
-                     FRS = "ss_upload_frs", EPA_PROGRAM_up = "ss_upload_program")
-  if (usage$enabled) {
-    shiny::onUnhandledError(function(e) {
-      if (inherits(e, "shiny.silent.error")) return()
-      usage_event(usage, "server_error", stage = usage$stage, run_number = usage$number,
-                  reason = usage_error_reason(e), fatal = inherits(e, "shiny.error.fatal"),
-                  diagnostic = TRUE)
-    }, session = session)
-
-    # fileInput reaches R after the complete upload, including drag-and-drop.
-    lapply(names(upload_inputs), function(method) {
-      id <- upload_inputs[[method]]
-      observeEvent(input[[id]], {
-        upload <- input[[id]]
-        usage_event(usage, "upload_received", method = method,
-                    bytes = sum(upload$size), file_count = nrow(upload))
-      }, priority = 100)
-    })
-  }
+  # Usage analytics (PostHog), only on a deploy that has a PostHog project key: see utils_usage_analytics.R.
+  # usage_track() sends one event; with no key it does nothing. The events are sent from the sections
+  # on site selection (search for "USAGE ANALYTICS"), the Start Analysis observer, and the downloads.
+  usage_on <- usage_analytics_on()
+  usage_track <- function(event, ...) {if (usage_on) {usage_event(session, event, ...)}}
 
   # Key reactives include these:
   ##  data_uploaded   reactive holds selected latlon points or shapefiles. It is defined later.
@@ -1773,19 +1757,119 @@ app_server <- function(input, output, session) {
   observe({
     req(data_uploaded())
     an_map_text_pts[[current_upload_method()]] <- build_sitecount_text(current_upload_method(), data_uploaded())
-    if (usage$enabled) {
-      method <- current_upload_method()
-      # Use the counts already calculated by the selected input's validation.
-      count <- NROW(data_uploaded())
-      invalid <- isolate(invalid_alert[[method]]) %||% 0
-      if (isFALSE(isolate(disable_buttons[[method]])) && count > invalid) {
-        launch_value <- switch(method, latlon = url_sitepoints(), FIPS = url_fips(), SHP = url_shapefile())
-        using_launch <- !is.null(launch_value) && is.null(input[[upload_inputs[[method]]]])
-        usage_event(usage, "sites_available", method = method, site_count = count - invalid,
-                    source = if (using_launch) "launch" else "app")
+  })
+
+  ## USAGE ANALYTICS: how the sites were selected ####
+  ## Only on a deploy with a PostHog key. Covers every site-selection method that
+  ## current_upload_method() can give, and where the sites came from:
+  ##   file upload (latlon, SHP, FIPS, FRS, EPA_PROGRAM_up), the launch URL or a ?handoff= token
+  ##   (latlon, FIPS, SHP), an ejamapp() parameter (latlon, FIPS, SHP), a menu (NAICS, SIC, MACT,
+  ##   EPA_PROGRAM_sel, FIPS_PLACE), the menu's unchanged starting choice, or clicks on the map (mapclick).
+  ## usage_selection_source() in utils_usage_analytics.R decides which.
+
+  usage_upload_ids <- c(latlon = "ss_upload_latlon", SHP = "ss_upload_shp", FIPS = "ss_upload_fips",
+                        FRS = "ss_upload_frs", EPA_PROGRAM_up = "ss_upload_program")
+  usage_last_selection <- NULL # the last selection reported, so each one is reported once
+  usage_run_number <- 0L       # analyses started in this session
+  usage_run_method <- NULL     # method of the analysis now running
+  usage_run_started <- NULL    # when it started; NULL when no analysis is running
+
+  if (usage_on) {
+    ## a file arrived (it may still be rejected; see sites_rejected below)
+    lapply(names(usage_upload_ids), function(method) {
+      observeEvent(input[[usage_upload_ids[[method]]]], {
+        f <- input[[usage_upload_ids[[method]]]]
+        usage_track("file_uploaded", method = method, file_count = NROW(f),
+                    file_bytes = sum(f$size), file_types = usage_codes(f$name, file_types = TRUE))
+      })
+    })
+  }
+
+  ## the current selection: which method, from where, and how many sites (or why it was refused)
+  usage_site_selection <- reactive({
+    method <- current_upload_method()
+    req(length(method) == 1)
+    picked <- switch(method,
+                     NAICS = input$ss_select_naics, SIC = input$ss_select_sic,
+                     MACT = input$ss_select_mact, EPA_PROGRAM_sel = input$ss_select_program, NULL)
+    sites <- tryCatch(data_uploaded(), shiny.silent.error = function(e) e)
+    rejected <- inherits(sites, "shiny.silent.error")
+    if (rejected) {
+      req(nzchar(conditionMessage(sites))) # req() with no message means nothing is selected yet
+      req(!(method %in% c("NAICS", "SIC", "MACT", "EPA_PROGRAM_sel")) || length(picked) > 0) # an empty menu is not a refusal
+    } else {
+      req(NROW(sites) > 0)
+    }
+    upload_id <- usage_upload_ids[method] # NA unless an upload method
+    file <- if (is.na(upload_id)) NULL else input[[upload_id]]
+    launch <- switch(method, latlon = url_sitepoints(), FIPS = url_fips(), SHP = url_shapefile(), NULL)
+    default_pick <- switch(method,
+                           NAICS = input$default_naics %||% global_or_param("default_naics"),
+                           SIC   = input$default_sic   %||% global_or_param("default_sic"),
+                           MACT  = input$default_mact  %||% global_or_param("default_mact"),
+                           EPA_PROGRAM_sel = global_or_param("default_epa_program_selected"),
+                           NULL)
+    via_handoff <- "handoff" %in% names(shiny::parseQueryString(isolate(session$clientData$url_search) %||% ""))
+    props <- list(
+      method = method,
+      method_category = input$ss_choose_method, # upload, dropdown, or mapclick
+      source = usage_selection_source(method, file_uploaded = !is.null(file), from_launch_url = !is.null(launch),
+                                      via_handoff = via_handoff, picked = picked, default_pick = default_pick)
+    )
+    if (rejected) {
+      props$reason <- substr(conditionMessage(sites), 1, 200) # the message the app showed
+      event <- "sites_rejected"
+    } else {
+      invalid <- invalid_alert[[method]] %||% 0
+      props$site_count <- max(NROW(sites) - invalid, 0)
+      props$invalid_count <- invalid
+      props$codes <- usage_codes(picked) # NAICS, SIC, MACT, or EPA program picked from the menu
+      if (method %in% c("FIPS", "FIPS_PLACE")) {
+        props$fips_type <- tryCatch(usage_codes(fipstype(as.character(sites), quiet = TRUE)), error = function(e) NULL)
+      }
+      event <- "sites_selected"
+      if (props$site_count == 0) { # such as a file of FRS IDs that are all invalid
+        props$reason <- "no valid sites"
+        event <- "sites_rejected"
       }
     }
+    list(event = event, properties = props,
+         key = paste(c(event, unlist(props), file$datapath), collapse = "|")) # datapath differs for each upload
   })
+  usage_report_selection <- function(selection) {
+    if (is.null(selection) || identical(selection$key, usage_last_selection)) {return(invisible(NULL))}
+    usage_last_selection <<- selection$key
+    do.call(usage_track, c(list(selection$event), selection$properties))
+  }
+  if (usage_on) {
+    # wait until the selection has stopped changing for 2 seconds, such as during map clicks or typing codes
+    usage_site_selection_settled <- debounce(usage_site_selection, 2000)
+    observe({
+      # analytics must never stop the app, so any error here only skips the report
+      selection <- tryCatch(usage_site_selection_settled(), error = function(e) NULL)
+      usage_report_selection(selection)
+    })
+  }
+
+  ## start and end of one analysis (called from the Start Analysis observer)
+  usage_run_begin <- function() {
+    if (!usage_on) {return(invisible(NULL))}
+    selection <- tryCatch(usage_site_selection(), error = function(e) NULL)
+    usage_report_selection(selection) # in case Start was clicked before the selection was reported
+    usage_run_number <<- usage_run_number + 1L
+    usage_run_method <<- submitted_upload_method()
+    usage_run_started <<- Sys.time()
+    usage_track("analysis_started", run_number = usage_run_number, method = usage_run_method,
+                source = selection$properties$source, site_count = selection$properties$site_count,
+                radius_miles = submitted_radius_val())
+  }
+  usage_run_finish <- function(outcome, reason = NULL, step = NULL, site_count = NULL) {
+    if (!usage_on || is.null(usage_run_started)) {return(invisible(NULL))} # report each analysis once
+    seconds <- round(as.numeric(difftime(Sys.time(), usage_run_started, units = "secs")), 1)
+    usage_run_started <<- NULL
+    usage_track("analysis_finished", run_number = usage_run_number, method = usage_run_method,
+                outcome = outcome, reason = reason, step = step, site_count = site_count, seconds = seconds)
+  }
 
   ## Which points are valid?(and  how many; warn if 0) ####
 
@@ -1867,12 +1951,14 @@ app_server <- function(input, output, session) {
   output$download_sites_before_analysis_xl <- downloadHandler(
     filename = 'epa_raw_data_download.xlsx',
     content = function(file) {
+      usage_track("download", kind = "site_list", format = "xlsx") # usage analytics, if on
       writexl::write_xlsx(data_preview(), file)
     }
   )
   output$download_sites_before_analysis_csv <- downloadHandler(
     filename = 'epa_raw_data_download.csv',
     content = function(file) {
+      usage_track("download", kind = "site_list", format = "csv") # usage analytics, if on
       ## shapefile is not of type data.table
       if (current_upload_method() == 'SHP') {
         readr::write_csv(data_preview(), file, append = F)
@@ -2310,13 +2396,6 @@ app_server <- function(input, output, session) {
   ejamapi_wake_sent <- FALSE
 
   observeEvent(input$bt_get_results, withCallingHandlers({  # (button is pressed)
-    if (usage$enabled) {
-      usage$number <- as.integer(input$bt_get_results)
-      usage$method <- NULL
-      usage$started <- proc.time()[["elapsed"]]
-      usage$active <- TRUE
-      usage$stage <- "prepare_sites"
-    }
 
     if (!ejamapi_wake_sent) {
       ejamapi_wake_sent <<- TRUE
@@ -2338,11 +2417,8 @@ app_server <- function(input, output, session) {
     # download_ready_for_report_footer_version_date(FALSE) # quick, assume ready
 
     submitted_upload_method(current_upload_method())
-    if (usage$enabled) {
-      usage$method <- submitted_upload_method()
-      usage_stage(usage, "prepare_sites")
-    }
     submitted_radius_val(current_slider_val[[submitted_upload_method()]])
+    usage_run_begin() # usage analytics, if on
 
     showNotification('Processing sites now!', type = 'message', duration = 1)
 
@@ -2382,7 +2458,7 @@ app_server <- function(input, output, session) {
     ## if a step of the analysis stopped with an error (see analysis_step_in_app()):
     ## close progress bars, tell the user why, and end this analysis quietly
     stop_failed_analysis <- function(failed, ...) {
-      usage_finish(usage, "failed", failed$reason)
+      usage_run_finish("failed", reason = failed$reason, step = failed$step)
       for (p in list(progress_all, ...)) {try(p$close(), silent = TRUE)}
       if (!is.null(ejamitRunTimeNotification)) {removeNotification(ejamitRunTimeNotification)}
       invisible(gc()) # free what the stopped analysis had allocated
@@ -2410,7 +2486,6 @@ app_server <- function(input, output, session) {
         analysis_subtype = speed_fips_analysis_subtype(fips_for_prediction)
       )
 
-      usage_stage(usage, "analyze_fips")
       out <- analysis_step_in_app(ejamit(fips = data_uploaded(),              # unlike for SHP or latlon cases, this could include invalid FIPS!
                     updateProgress_getblocks = NULL, # differs in shp vs latlon cases, unused in fips case.
                     in_shiny = TRUE, # used only in fips case, passed to getblocksnearby_from_fips()
@@ -2460,7 +2535,7 @@ app_server <- function(input, output, session) {
       ## note which FIPS dropped by ejamit() (i.e., in getting step or doagg step) as invalid,
       ## and add those back into results as mostly empty rows (which non-FIPS cases do later)
       if (is.null(out)) {
-        usage_finish(usage, "failed", "no_matching_blockgroups")
+        usage_run_finish("failed", reason = "no_valid_blockgroups")
         validate('No valid blockgroups found matching these FIPS codes.')
       }
       # end of ejamit() for FIPS
@@ -2478,7 +2553,6 @@ app_server <- function(input, output, session) {
           # if (!silentinteractive) {
           cat('Adding buffer around each polygon.\n')
           # }
-          usage_stage(usage, "buffer_shapes")
           shp <- analysis_step_in_app(shape_buffered_from_shapefile(
             shapefile = data_uploaded(),
             radius.miles =  rad_buff
@@ -2506,7 +2580,6 @@ app_server <- function(input, output, session) {
           progress_getblocks_shp$set(value = value, message = message_main, detail = message_detail)
         }
 
-        usage_stage(usage, "analyze_shapes")
         out <- analysis_step_in_app(ejamit(shapefile = shp,
                       updateProgress_getblocks = updateProgress_getblocks_shp, # differs in shp vs latlon cases, unused in fips case.
                       in_shiny = TRUE, # used only in fips case, passed to getblocksnearby_from_fips()
@@ -2579,7 +2652,6 @@ app_server <- function(input, output, session) {
           progress_getblocks$set(value = value, message = message_main, detail = message_detail)
         }
 
-        usage_stage(usage, "analyze_points")
         out <-  analysis_step_in_app(ejamit(sitepoints = data_uploaded(),
                        updateProgress_getblocks = updateProgress_getblocks, # differs in shp vs latlon cases, unused in fips case.
                        in_shiny = TRUE, # used only in fips case, passed to getblocksnearby_from_fips()
@@ -2626,7 +2698,7 @@ app_server <- function(input, output, session) {
         ## stop and return NULL if no valid sites left after doaggregate
         if (all(!out$results_bysite$valid)) {
           message('No valid sites remaining. Quitting analysis')
-          usage_finish(usage, "failed", "no_valid_sites")
+          usage_run_finish("failed", reason = "no_valid_sites")
           data_processed(NULL)
 
           #progress_doagg$close()
@@ -2642,7 +2714,6 @@ app_server <- function(input, output, session) {
     # done with all ways of analyzing ...  latlon, Shapefiles, and FIPS codes
 
     ## assign doaggregate output to data_processed reactive
-    usage_stage(usage, "summarize")
     data_processed(out)
 
     ## update overall progress bar
@@ -2671,11 +2742,11 @@ app_server <- function(input, output, session) {
     updateTabsetPanel(session = session, inputId = "all_tabs",     selected = "See Results")
     updateTabsetPanel(session = session, inputId = 'results_tabs', selected = 'Community Report')
     analysis_complete(TRUE)
-    usage_finish(usage, "success", site_count = NROW(out$results_bysite) - num_invalid_sites)
-    if (usage$enabled) usage$stage <- "results"
+    usage_run_finish("success", site_count = NROW(data_processed()$results_bysite) - num_invalid_sites)
   }, error = function(e) {
-    usage_finish(usage, "failed", usage_error_reason(e))
-  }))  # end Start Analysis observer
+    # usage analytics: an analysis stopped some other way (the error itself still stops it as before)
+    usage_run_finish("failed", reason = if (inherits(e, "shiny.silent.error")) "stopped" else analysis_error_reason(e))
+  }))  # end of observeEvent based on Start analysis button called input$bt_get_results
 
   #############################################################################  #
   # if (input$calculate_ratios) {  ## ratios can be dropped from output table of results but are used by summary report, plots, etc. so simplest is to still calculate them
@@ -2780,11 +2851,7 @@ app_server <- function(input, output, session) {
     download_ready_for_report_header_and_tables(TRUE)
 
     ## return generated HTML of logo/header plus tables of results overall
-    if (usage$enabled) {
-      tagList(tags$span(hidden = NA, `data-ejam-report-run` = usage$number), full_page)
-    } else {
-      full_page
-    }
+    full_page
     # Map, plot, and footer are added later, in UI, in this case
   })
   # end of comm_report_html sent to UI
@@ -3278,8 +3345,8 @@ app_server <- function(input, output, session) {
         basename(html_path)
       }
     },
-    content = function(file) usage_download(usage, "community_report",
-        if (isTRUE(input$fileextension %in% "pdf")) "pdf" else "html", file, {
+    content = function(file) {
+      usage_track("download", kind = "community_report", format = input$fileextension, run_number = usage_run_number) # usage analytics, if on
       html_path <- downloadable_file_report_multisite()
 
       if (!file.exists(html_path)) {
@@ -3317,7 +3384,7 @@ app_server <- function(input, output, session) {
         }
       }
 
-    })
+    }
   )
   #############################################################################  #
   # .  ####
@@ -3349,8 +3416,8 @@ app_server <- function(input, output, session) {
         ext = ifelse(input$fileextension %in% 'pdf', '.pdf', '.html') # had been input$format_report_multisite
       )
     },
-    content = function(file) usage_download(usage, "single_site_report",
-        if (isTRUE(input$fileextension %in% "pdf")) "pdf" else "html", file, {
+    content = function(file) {
+      usage_track("download", kind = "single_site_report", format = input$fileextension, run_number = usage_run_number) # usage analytics, if on
       # rather than happening here, a separate observer of the 1-site buttons does the work
       src <- temp_file_path()
       req(src)
@@ -3363,7 +3430,7 @@ app_server <- function(input, output, session) {
         msg <- paste0("download_report_single_site: file.copy failed.", "\nfrom: ", src, "\nto: ", file)
         shiny::validate(msg)
       }
-    })
+    }
   )
   ###############  #
   ### observe 1-site-report buttons ####
@@ -3604,8 +3671,8 @@ app_server <- function(input, output, session) {
     filename = function() {
       basename(downloadable_file_excel())
     },
-    content = function(file) usage_download(usage, "detailed_excel",
-        "xlsx", file, {
+    content = function(file) {
+      usage_track("download", kind = "results_table", format = "xlsx", run_number = usage_run_number) # usage analytics, if on
 
       showModal(
         modalDialog(title = 'Downloading',
@@ -3626,13 +3693,12 @@ app_server <- function(input, output, session) {
         progress_xl$set(value = value, message = message_main, detail = message_detail)
       }
 
-      copied <- file.copy(from = downloadable_file_excel(), to = file, overwrite = TRUE)
+      file.copy(from = downloadable_file_excel(), to = file, overwrite = TRUE)
 
       progress_xl$close()
       removeModal()
 
-      validate(need(isTRUE(copied), "Could not prepare the Excel download."))
-    }) # end excel download contents
+    } # end excel download contents
 
   ) # end download handler
   #############################################################################  #
@@ -3854,8 +3920,8 @@ app_server <- function(input, output, session) {
                         with_datetime = TRUE,
                         ext = '.doc')
       },
-      content = function(file) usage_download(usage, "written_report",
-        "docx", file, {
+      content = function(file) {
+        usage_track("download", kind = "written_report", format = "word", run_number = usage_run_number) # usage analytics, if on
 
         # Copy the report file to a temporary directory before processing it, in
         # case we don't have write permissions to the current working dir (which
@@ -3978,7 +4044,7 @@ app_server <- function(input, output, session) {
                           envir = new.env(parent = globalenv()),
                           intermediates_dir = tempdir()
         )
-      }) # end of download function
+      } # end of download function
     ) # end of long report download handler
   } # end of code folding for long report chunk
 

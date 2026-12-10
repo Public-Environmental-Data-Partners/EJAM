@@ -103,11 +103,30 @@ memory_cap_for_app <- function(cap_gb = NULL, reserve_gb = 3, limit_bytes = memo
 #'
 analysis_error_message <- function(e) {
   msg <- conditionMessage(e)
-  if (usage_error_reason(e) == "memory_limit") {
+  if (analysis_error_reason(e) == "memory_limit") {
     paste0("This analysis needs more memory than this server allows, so it was stopped. ",
            "Please try fewer places or a smaller radius, or split the places into a few smaller analyses.")
   } else {
     paste0("The analysis stopped because of an error: ", msg)
+  }
+}
+############################################################################### #
+
+#' Short category of an error that stopped an analysis in the web app
+#'
+#' @param e an error condition
+#'
+#' @return "memory_limit" if R ran out of memory (such as at the cap set by
+#'   [memory_cap_for_app()]), otherwise "error". Used for usage analytics,
+#'   which record why an analysis stopped without recording the error message.
+#'
+#' @noRd
+#'
+analysis_error_reason <- function(e) {
+  if (grepl("vector memory limit|cannot allocate vector|memory exhausted", conditionMessage(e), ignore.case = TRUE)) {
+    "memory_limit"
+  } else {
+    "error"
   }
 }
 ############################################################################### #
@@ -123,8 +142,9 @@ analysis_error_message <- function(e) {
 #' @param expr the code to run, such as a call to [ejamit()]
 #' @param step short name of the step, used in the log message
 #'
-#' @return the value of `expr`, or if it stopped with an error, a list with element `message`
-#'   (from [analysis_error_message()]) and class `"analysis_failed"`
+#' @return the value of `expr`, or if it stopped with an error, a list with elements `message`
+#'   (from [analysis_error_message()]), `reason` ("memory_limit" or "error") and `step`, and
+#'   class `"analysis_failed"`
 #'
 #' @keywords internal
 #'
@@ -132,7 +152,7 @@ analysis_step_in_app <- function(expr, step = "ejamit()") {
   tryCatch(expr, error = function(e) {
     if (inherits(e, "shiny.silent.error")) {stop(e)} # from validate() or req()
     message(step, " stopped with an error in the web app: ", conditionMessage(e))
-    structure(list(message = analysis_error_message(e), reason = usage_error_reason(e)),
+    structure(list(message = analysis_error_message(e), reason = analysis_error_reason(e), step = step),
               class = "analysis_failed")
   })
 }

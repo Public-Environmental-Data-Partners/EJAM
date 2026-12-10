@@ -1,4 +1,4 @@
-## tests for memory_container_limit_bytes(), memory_cap_for_app(), analysis_error_message(), analysis_step_in_app()
+## tests for memory_container_limit_bytes(), memory_cap_for_app(), analysis_error_message(), analysis_error_reason(), analysis_step_in_app()
 
 test_that("memory_container_limit_bytes() reads cgroup v2 and v1 limits", {
   v2 <- withr::local_tempfile(lines = "6442450944")
@@ -56,5 +56,9 @@ test_that("analysis_step_in_app() returns the value, or a plain-language failure
   )
   expect_s3_class(failed, "analysis_failed")
   expect_match(failed$message, "needs more memory than this server allows")
+  expect_equal(failed$reason, "memory_limit")
+  expect_equal(failed$step, "buffering")
+  expect_message(other <- analysis_step_in_app(stop("boom"), step = "ejamit()"), "boom")
+  expect_equal(other$reason, "error")
   expect_error(analysis_step_in_app(shiny::req(FALSE)), class = "shiny.silent.error")
 })

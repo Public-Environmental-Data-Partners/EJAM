@@ -1611,6 +1611,10 @@ golem_add_external_resources <- function() {
 #' `EJAM_POSTHOG_KEY` (e.g., `ENV EJAM_POSTHOG_KEY=phc_...` in the deploy
 #' Dockerfile), or by launching with `ejamapp(posthog_key = "phc_...")`.
 #'
+#' The script also passes on EJAM's own usage events, which the server sends
+#' on those deploys, such as how sites were selected and how each analysis
+#' ended. See usage_events_js() in utils_usage_analytics.R.
+#'
 #' @param key a PostHog project key, which starts with "phc_". Project keys are
 #'   public by design (every visitor's browser sees them) and can only send
 #'   events. Anything else, such as a personal API key ("phx_..."), which is a
@@ -1620,32 +1624,23 @@ golem_add_external_resources <- function() {
 #'
 #' @noRd
 #'
-posthog_script <- function(key = usage_key()) {
+posthog_script <- function(key = global_or_param("posthog_key") %||% Sys.getenv("EJAM_POSTHOG_KEY")) {
 
   if (length(key) != 1 || is.na(key) || !nzchar(key)) {return(NULL)}
-  if (!usage_enabled(key)) {
+  if (!grepl("^phc_[A-Za-z0-9]+$", key)) {
     warning("PostHog analytics not added: the key must be a PostHog project key starting with 'phc_'")
     return(NULL)
   }
   # loader stub as provided by PostHog (raw string, since the JS contains double quotes)
-  loader <- r"---(!function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.referrerPolicy="no-referrer",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="th ih nh sh ah init Lh Nh Ah Oh zh Gu Dh Hh Eh Zh Jh Kh Xh Yh td capture getExtension qh dr rd calculateEventProperties nd register register_once register_for_session unregister unregister_for_session ud Rh od getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync hd identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset dd shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty ad Vh createPersonProfile setInternalOrTestUser ld fh hh opt_in_capturing opt_out_capturing dh has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Uh debug Qu Os getPageViewId captureTraceFeedback captureTraceMetric Ch".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);)---"
+  loader <- r"---(!function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}p||((p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",p.onerror=function(){p=null},(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r));var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="th ih nh sh ah init Lh Nh Ah Oh zh Gu Dh Hh Eh Zh Jh Kh Xh Yh td capture getExtension qh dr rd calculateEventProperties nd register register_once register_for_session unregister unregister_for_session ud Rh od getFeatureFlag getFeatureFlagPayload getFeatureFlagResult getAllFeatureFlags isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys onActiveMatchingSurveysChanged renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync hd identify setPersonProperties unsetPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset dd shutdown setIdentity clearIdentity get_distinct_id getGroups get_session_id get_session_replay_url alias set_config captureException addExceptionStep captureLog startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty ad Vh createPersonProfile setInternalOrTestUser ld fh hh opt_in_capturing opt_out_capturing dh has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing Uh debug Qu Os getPageViewId captureTraceFeedback captureTraceMetric Ch".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);)---"
   # key is safe to paste into the JS because it was checked above to be only letters, digits, and _
   init <- paste0(
     "posthog.init('", key, "', {",
     "api_host: 'https://us.i.posthog.com', ",
     "defaults: '2026-05-30', ",
-    "autocapture: false, capture_pageview: false, capture_pageleave: false, ",
-    "disable_session_recording: true, capture_exceptions: false, ",
-    "capture_performance: false, capture_heatmaps: false, ",
-    "advanced_disable_flags: true, disable_external_dependency_loading: true, ",
-    "save_referrer: false, save_campaign_params: false, ",
-    "persistence: 'localStorage', cross_subdomain_cookie: false, ",
-    "before_send: window.EJAMUsage.beforeSend, person_profiles: 'identified_only'",
+    "person_profiles: 'identified_only'", # or 'always' to create profiles for anonymous users as well
     "});"
   )
-  tags$script(HTML(paste(
-    paste(readLines(app_sys("app/analytics/usage.js"), warn = FALSE), collapse = "\n"),
-    loader, init, "window.EJAMUsage.start();", sep = "\n"
-  )))
+  tags$script(HTML(paste(loader, init, usage_events_js(), sep = "\n")))
 }
 ########################################################################### #
