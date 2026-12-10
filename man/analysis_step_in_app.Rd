@@ -12,8 +12,9 @@ analysis_step_in_app(expr, step = "ejamit()")
 \item{step}{short name of the step, used in the log message}
 }
 \value{
-the value of \code{expr}, or if it stopped with an error, a list with element \code{message}
-(from \code{\link[=analysis_error_message]{analysis_error_message()}}) and class \code{"analysis_failed"}
+the value of \code{expr}, or if it stopped with an error, a list with elements \code{message}
+(from \code{\link[=analysis_error_message]{analysis_error_message()}}), \code{reason} ("memory_limit" or "error") and \code{step}, and
+class \code{"analysis_failed"}
 }
 \description{
 Run one step of an analysis in the web app, catching an error such as reaching the memory cap
