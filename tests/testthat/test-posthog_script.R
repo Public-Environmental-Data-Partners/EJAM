@@ -27,6 +27,8 @@ test_that("the deployed script protects URL and input data before initializing P
   expect_match(script, "before_send: window.EJAMUsage.beforeSend", fixed = TRUE)
   expect_match(script, "autocapture: false", fixed = TRUE)
   expect_match(script, "disable_session_recording: true", fixed = TRUE)
+  expect_match(script, "advanced_disable_flags: true", fixed = TRUE)
+  expect_match(script, "disable_external_dependency_loading: true", fixed = TRUE)
   expect_match(script, "window.EJAMUsage.start()", fixed = TRUE)
 })
 

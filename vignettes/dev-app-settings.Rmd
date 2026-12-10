@@ -418,5 +418,7 @@ distinguish a crash from a visitor closing the tab.
 For improvement work, compare recovery after failed runs and the share of
 completed computations whose reports appeared, by selection method and site
 count. The wait for an abandoned run is incomplete. These measurements collect
-bounded event fields, with session replay disabled. Filenames, uploaded data,
-locations, typed text, URL parameters and raw error messages are excluded.
+bounded event fields, with session replay, remote SDK configuration and
+optional SDK extensions disabled. The reported URL contains only the app's
+origin. Filenames, uploaded data, locations, typed text, URL parameters and raw
+error messages are excluded.

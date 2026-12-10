@@ -23,10 +23,12 @@ usage_event <- function(u, event, ..., diagnostic = FALSE) {
   # (e.g. a closed socket) must never affect the analysis or its error handling.
   fields <- list(...)
   if (diagnostic) {
-    visit <- shiny::isolate(u$session$input$ejam_usage_visit)
-    if (!is.character(visit) || length(visit) != 1L || !grepl("^[0-9a-f]{32}$", visit)) visit <- "unknown"
-    message("EJAM_USAGE ", jsonlite::toJSON(c(list(event = event, visit_id = visit), fields),
-                                            auto_unbox = TRUE, null = "null"))
+    tryCatch({
+      visit <- shiny::isolate(u$session$input$ejam_usage_visit)
+      if (!is.character(visit) || length(visit) != 1L || !grepl("^[0-9a-f]{32}$", visit)) visit <- "unknown"
+      message("EJAM_USAGE ", jsonlite::toJSON(c(list(event = event, visit_id = visit), fields),
+                                              auto_unbox = TRUE, null = "null"))
+    }, error = function(e) invisible(NULL))
   }
   tryCatch(u$session$sendCustomMessage("ejam_usage", c(list(event = event), fields)),
            error = function(e) invisible(NULL))

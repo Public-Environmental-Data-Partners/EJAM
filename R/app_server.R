@@ -21,6 +21,8 @@
 app_server <- function(input, output, session) {
 
   usage <- new_usage_session(session)
+  upload_inputs <- c(latlon = "ss_upload_latlon", SHP = "ss_upload_shp", FIPS = "ss_upload_fips",
+                     FRS = "ss_upload_frs", EPA_PROGRAM_up = "ss_upload_program")
   if (usage$enabled) {
     shiny::onUnhandledError(function(e) {
       if (inherits(e, "shiny.silent.error")) return()
@@ -30,12 +32,12 @@ app_server <- function(input, output, session) {
     }, session = session)
 
     # fileInput reaches R after the complete upload, including drag-and-drop.
-    uploads <- c(ss_upload_latlon = "latlon", ss_upload_shp = "SHP", ss_upload_fips = "FIPS",
-                 ss_upload_frs = "FRS", ss_upload_program = "EPA_PROGRAM_up")
-    lapply(names(uploads), function(id) {
+    lapply(names(upload_inputs), function(method) {
+      id <- upload_inputs[[method]]
       observeEvent(input[[id]], {
-        usage_event(usage, "upload_received", method = uploads[[id]],
-                    bytes = sum(input[[id]]$size), file_count = nrow(input[[id]]))
+        upload <- input[[id]]
+        usage_event(usage, "upload_received", method = method,
+                    bytes = sum(upload$size), file_count = nrow(upload))
       }, priority = 100)
     })
   }
@@ -1778,8 +1780,9 @@ app_server <- function(input, output, session) {
       invalid <- isolate(invalid_alert[[method]]) %||% 0
       if (isFALSE(isolate(disable_buttons[[method]])) && count > invalid) {
         launch_value <- switch(method, latlon = url_sitepoints(), FIPS = url_fips(), SHP = url_shapefile())
+        using_launch <- !is.null(launch_value) && is.null(input[[upload_inputs[[method]]]])
         usage_event(usage, "sites_available", method = method, site_count = count - invalid,
-                    source = if (is.null(launch_value)) "app" else "launch")
+                    source = if (using_launch) "launch" else "app")
       }
     }
   })
@@ -2309,10 +2312,10 @@ app_server <- function(input, output, session) {
   observeEvent(input$bt_get_results, withCallingHandlers({  # (button is pressed)
     if (usage$enabled) {
       usage$number <- as.integer(input$bt_get_results)
-      usage$method <- current_upload_method()
+      usage$method <- NULL
       usage$started <- proc.time()[["elapsed"]]
       usage$active <- TRUE
-      usage_stage(usage, "prepare_sites")
+      usage$stage <- "prepare_sites"
     }
 
     if (!ejamapi_wake_sent) {
@@ -2335,6 +2338,10 @@ app_server <- function(input, output, session) {
     # download_ready_for_report_footer_version_date(FALSE) # quick, assume ready
 
     submitted_upload_method(current_upload_method())
+    if (usage$enabled) {
+      usage$method <- submitted_upload_method()
+      usage_stage(usage, "prepare_sites")
+    }
     submitted_radius_val(current_slider_val[[submitted_upload_method()]])
 
     showNotification('Processing sites now!', type = 'message', duration = 1)

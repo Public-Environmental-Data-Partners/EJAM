@@ -86,13 +86,17 @@ test("map counts, downloads, error and disconnect events retain safe context", (
   f.input("bt_get_results", 1);
   f.display(1);
   f.listeners["shiny:value"]({name: "quick_view_map"});
-  f.gesture.zoomend(); // app fitBounds
+  const mapTarget = {closest: selector => selector === "#quick_view_map" ? {} : null};
+  f.listeners.pointerdown({type: "pointerdown", target: mapTarget, isTrusted: true});
+  f.gesture.zoomend(); // app fitBounds after an unrelated pointer gesture
+  f.listeners.wheel({type: "wheel", target: mapTarget, isTrusted: true});
+  f.gesture.zoomend();
   f.gesture.dragend();
   f.input("quick_view_map_shape_click", {lat: 11, lng: 22, id: "PRIVATE"});
   f.listeners["shiny:filedownload"]({name: "download_results_spreadsheet", href: "PRIVATE"});
   f.listeners["shiny:error"]({name: "PRIVATE", error: {message: "PRIVATE"}});
   f.listeners["shiny:disconnected"]();
-  assert.deepEqual(f.of("map_used").map(e => [e.zooms, e.pans, e.feature_clicks]), [[0, 1, 1]]);
+  assert.deepEqual(f.of("map_used").map(e => [e.zooms, e.pans, e.feature_clicks]), [[1, 1, 1]]);
   assert.equal(f.of("download_requested")[0].kind, "detailed_excel");
   assert.equal(f.of("output_error")[0].control, "other_output");
   assert.equal(f.of("disconnected").length, 1);
@@ -107,6 +111,18 @@ test("default, launch and manual selections have distinct origins", () => {
     assert.deepEqual(f.of("sites_specified").map(e => e.source),
       [source === "launch" ? "launch" : "accepted_default"]);
   }
+});
+
+test("changing the selection menu does not turn a default into a manual selection", () => {
+  const f = visitFixture();
+  const control = {querySelector: () => ({id: "ss_choose_method_drop"})};
+  const target = {closest: selector => selector === ".shiny-input-container" ? control : null};
+  f.listeners.pointerdown({type: "pointerdown", target, isTrusted: true});
+  f.input("ss_choose_method_drop", "NAICS");
+  f.send("sites_available", {method: "NAICS", site_count: 4, source: "app"});
+  assert.equal(f.of("menu_selected").length, 1);
+  assert.equal(f.of("selection_attempted").length, 0);
+  assert.equal(f.of("sites_specified").length, 0);
 });
 
 test("SDK enrichment, referrers, nested person properties and unexpected event types are dropped", () => {

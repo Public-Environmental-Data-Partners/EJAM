@@ -101,7 +101,7 @@ window.EJAMUsage = (() => {
     }
     function reportVisible() {
       const marker = report?.querySelector("[data-ejam-report-run]");
-      if (!marker || Number(marker.dataset.ejamReportRun) !== number || !number ||
+      if (!marker || Number(marker.dataset.ejamReportRun) !== number || !number || !onResults() ||
           document.hidden || !report.getClientRects().length) return;
       if (!rendered) {
         rendered = true;
@@ -153,7 +153,12 @@ window.EJAMUsage = (() => {
       if (id && (menus[id] || selection[id])) touched.set(id, now());
       if (el.closest("#quick_view_map")) {
         attachMap();
-        zoomIntent = now();
+        if (e.type === "wheel" || e.type === "dblclick" ||
+            (e.type === "keydown" && ["+", "=", "-", "Add", "Subtract"].includes(e.key)) ||
+            (e.type === "touchstart" && e.touches.length > 1) ||
+            (e.type === "pointerdown" && el.closest(".leaflet-control-zoom"))) {
+          zoomIntent = now();
+        }
       }
     }
     function recent(id) {
@@ -161,7 +166,7 @@ window.EJAMUsage = (() => {
       touched.delete(id);
       return when !== undefined && now() - when < 30000;
     }
-    for (const type of ["pointerdown", "keydown", "wheel", "dblclick", "touchend"]) {
+    for (const type of ["pointerdown", "keydown", "wheel", "dblclick", "touchstart"]) {
       document.addEventListener(type, remember, {capture: true, passive: true});
     }
     document.addEventListener("click", e => {
@@ -217,9 +222,6 @@ window.EJAMUsage = (() => {
       }
       if (menus[id]?.includes(value) && recent(id)) {
         capture("menu_selected", {control: id, choice: value}, number);
-        if (id === "ss_choose_method_drop" || (id === "ss_choose_method" && value === "dropdown")) {
-          attempt(method());
-        }
       }
       if (id === "an_leaf_map_click" && value && method() === "mapclick") attempt("mapclick");
       if (["quick_view_map_marker_click", "quick_view_map_shape_click"].includes(id) && value && rendered) featureClicks++;
@@ -269,8 +271,8 @@ window.EJAMUsage = (() => {
       if (event === "sites_available") {
         const m = props.method;
         available[m] = props;
-        if (attempts.has(m)) qualify(m, props.site_count, "user");
-        else if (props.source === "launch") qualify(m, props.site_count, "launch");
+        if (props.source === "launch") qualify(m, props.site_count, "launch");
+        else if (attempts.has(m)) qualify(m, props.site_count, "user");
         if (seenAvailable.has(m)) return;
         seenAvailable.add(m);
       }
