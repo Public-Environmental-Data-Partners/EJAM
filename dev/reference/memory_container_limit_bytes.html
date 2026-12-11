@@ -99,7 +99,8 @@
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">memory_container_limit_bytes</span><span class="op">(</span></span>
-<span>  files <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"/sys/fs/cgroup/memory.max"</span>, <span class="st">"/sys/fs/cgroup/memory/memory.limit_in_bytes"</span><span class="op">)</span></span>
+<span>  files <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"/sys/fs/cgroup/memory.max"</span>, <span class="st">"/sys/fs/cgroup/memory/memory.limit_in_bytes"</span><span class="op">)</span>,</span>
+<span>  ecs_metadata_uri <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"ECS_CONTAINER_METADATA_URI_V4"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,6 +111,11 @@
 <dl><dt id="arg-files">files<a class="anchor" aria-label="anchor" href="#arg-files"></a></dt>
 <dd><p>cgroup files to check, in order: cgroup v2 first, then cgroup v1.</p></dd>
 
+
+<dt id="arg-ecs-metadata-uri">ecs_metadata_uri<a class="anchor" aria-label="anchor" href="#arg-ecs-metadata-uri"></a></dt>
+<dd><p>address of the AWS ECS task metadata endpoint (version 4), which
+ECS puts in the environment variable ECS_CONTAINER_METADATA_URI_V4. Use "" to skip that step.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -118,12 +124,16 @@
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Reads the Linux "control group" (cgroup) memory limit that container platforms
-such as AWS ECS/Fargate and Docker set for a container. Returns NA when there is no
-limit, as on a laptop or on a server without a container memory limit.</p>
+such as Docker set for a container. If that shows no limit, asks the AWS ECS task
+metadata endpoint for the memory limit of the whole task, using
+<code><a href="memory_ecs_task_limit_bytes.html">memory_ecs_task_limit_bytes()</a></code>. That second step is needed on AWS ECS/Fargate when memory
+is set only for the task and not for the container, as for the hosted app: the container's
+own cgroup file then says there is no limit, although the task is stopped if it uses more
+than the task's memory. Returns NA when no limit is found, as on a laptop.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="memory_cap_for_app.html">memory_cap_for_app()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="memory_cap_for_app.html">memory_cap_for_app()</a></code> <code><a href="memory_ecs_task_limit_bytes.html">memory_ecs_task_limit_bytes()</a></code></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
