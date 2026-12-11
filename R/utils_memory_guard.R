@@ -1,30 +1,70 @@
 #' Find the memory limit of the container this R process runs in, if any
 #'
 #' @details Reads the Linux "control group" (cgroup) memory limit that container platforms
-#'   such as AWS ECS/Fargate and Docker set for a container. Returns NA when there is no
-#'   limit, as on a laptop or on a server without a container memory limit.
+#'   such as Docker set for a container. If that shows no limit, asks the AWS ECS task
+#'   metadata endpoint for the memory limit of the whole task, using
+#'   [memory_ecs_task_limit_bytes()]. That second step is needed on AWS ECS/Fargate when memory
+#'   is set only for the task and not for the container, as for the hosted app: the container's
+#'   own cgroup file then says there is no limit, although the task is stopped if it uses more
+#'   than the task's memory. Returns NA when no limit is found, as on a laptop.
 #'
 #' @param files cgroup files to check, in order: cgroup v2 first, then cgroup v1.
+#' @param ecs_metadata_uri address of the AWS ECS task metadata endpoint (version 4), which
+#'   ECS puts in the environment variable ECS_CONTAINER_METADATA_URI_V4. Use "" to skip that step.
 #'
 #' @return the limit in bytes, or NA if no limit was found
 #'
-#' @seealso [memory_cap_for_app()]
+#' @seealso [memory_cap_for_app()] [memory_ecs_task_limit_bytes()]
 #'
 #' @keywords internal
 #'
 memory_container_limit_bytes <- function(files = c("/sys/fs/cgroup/memory.max",
-                                                   "/sys/fs/cgroup/memory/memory.limit_in_bytes")) {
+                                                   "/sys/fs/cgroup/memory/memory.limit_in_bytes"),
+                                         ecs_metadata_uri = Sys.getenv("ECS_CONTAINER_METADATA_URI_V4")) {
   for (f in files) {
     if (!file.exists(f)) next
     x <- suppressWarnings(try(trimws(readLines(f, n = 1, warn = FALSE)), silent = TRUE))
     if (inherits(x, "try-error") || length(x) == 0) next
-    if (identical(x, "max")) return(NA_real_) # cgroup v2: no limit
+    if (identical(x, "max")) break # cgroup v2: no limit on the container itself
     bytes <- suppressWarnings(as.numeric(x))
     if (is.na(bytes) || bytes <= 0) next
-    if (bytes >= 2^60) return(NA_real_) # cgroup v1 reports about 9.2e18 when there is no limit
+    if (bytes >= 2^60) break # cgroup v1 reports about 9.2e18 when there is no limit
     return(bytes)
   }
-  NA_real_
+  memory_ecs_task_limit_bytes(ecs_metadata_uri)
+}
+############################################################################### #
+
+#' Find the memory limit of the AWS ECS task this R process runs in, if any
+#'
+#' @details On AWS ECS (including Fargate), the task metadata endpoint reports the memory set
+#'   for the whole task, in MiB, as `Limits$Memory` in the reply to `<uri>/task`. Returns NA
+#'   if not running on ECS, if the endpoint does not answer within `timeout_seconds`, or if
+#'   the task has no memory limit.
+#'
+#' @param uri address of the task metadata endpoint (version 4), which ECS puts in the
+#'   environment variable ECS_CONTAINER_METADATA_URI_V4
+#' @param timeout_seconds how long to wait for the endpoint
+#'
+#' @return the limit in bytes, or NA if no limit was found
+#'
+#' @seealso [memory_container_limit_bytes()]
+#'
+#' @keywords internal
+#'
+memory_ecs_task_limit_bytes <- function(uri = Sys.getenv("ECS_CONTAINER_METADATA_URI_V4"), timeout_seconds = 3) {
+  if (length(uri) != 1 || is.na(uri) || !nzchar(uri)) {return(NA_real_)}
+  # an explicit time limit, so that starting the app cannot hang here if the endpoint does not answer
+  reply <- try(curl::curl_fetch_memory(
+    paste0(sub("/+$", "", uri), "/task"),
+    handle = curl::new_handle(timeout = timeout_seconds, connecttimeout = timeout_seconds)
+  ), silent = TRUE)
+  if (inherits(reply, "try-error") || isTRUE(reply$status_code >= 400)) {return(NA_real_)}
+  task <- suppressWarnings(try(jsonlite::fromJSON(rawToChar(reply$content)), silent = TRUE))
+  if (inherits(task, "try-error") || !is.list(task)) {return(NA_real_)}
+  mib <- suppressWarnings(as.numeric(task[["Limits"]][["Memory"]]))
+  if (length(mib) != 1 || is.na(mib) || mib <= 0) {return(NA_real_)}
+  mib * 1024^2
 }
 ############################################################################### #
 
