@@ -9,6 +9,7 @@ It was left as-is when it appears as all caps in repository names (EJSCREEN-Data
 - "Distance to Closest Site" now counts only Census blocks where people live. It often came from a closer block with no residents, at about a third of sites in a 1-mile test analysis. It is blank for a site with no residents (#56).
 - `distance_by_group()`, `plot_distance_mean_by_group()`, `distance_by_group_plot()` and `distance_cdf_by_group_plot()` now use each blockgroup's nearest site and no longer change the `results_bybg_people` table passed to them (#31).
 - New column `sitecount_overlapping` ("Number of Overlapping Sites") counts, at each site, the other analyzed sites that share residents with it, and is shown in the app's table of sites. Per-site `sitecount_unique` is now that count plus 1, not always 1 (#56).
+- The hosted web app now finds its memory limit on AWS, so an analysis too large for the server stops with a message instead of the app being stopped (#504).
 
 # EJAM 4.2024.1 (December 2026)
 
