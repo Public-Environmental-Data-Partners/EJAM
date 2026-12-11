@@ -913,3 +913,161 @@ rm(
   pctile_from_raw_lookup ,
   state_from_sitetable
 )
+
+############################################################################## #
+# DISTANCE AND SITE COUNT SUMMARY STATS (EJAM#31, EJAM#56) ####
+# Uses 2 sites from the 1000-point test data whose 1-mile circles overlap,
+# so some residents are near both sites. Expected values are worked out here
+# block by block, independently of doaggregate().
+
+doaggregate_test_overlap_pair <- function() {
+  s2b <- data.table::copy(testoutput_getblocksnearby_1000pts_1miles)
+  shared <- s2b[, .(n = .N, ids = list(sort(ejam_uniq_id))), by = "blockid"][n == 2]
+  pair <- shared$ids[[1]]
+  s2b <- s2b[ejam_uniq_id %in% pair]
+  pts <- testpoints_1000[pair, ]
+  pts$ejam_uniq_id <- pair
+  list(s2b = s2b, pts = pts, pair = pair)
+}
+
+test_that("distance and site count stats use nearest site and residents inside the buffer", {
+  p <- doaggregate_test_overlap_pair()
+  s2b <- p$s2b
+  out <- suppressWarnings(doaggregate(data.table::copy(s2b), sites2states_or_latlon = p$pts,
+                                      radius = 1, silentinteractive = TRUE))
+  # each block's residents counted once, at the distance to the nearest site
+  blocks <- s2b[, .(dmin = min(distance), n = .N, bgid = bgid[1], blockwt = blockwt[1]), by = "blockid"]
+  blocks <- merge(blocks, blockgroupstats[, .(bgid, pop)], by = "bgid")
+  expect_true(any(blocks$n == 2))
+  expect_equal(out$results_overall$distance_min_avgperson,
+               blocks[, sum(dmin * blockwt * pop) / sum(blockwt * pop)])
+  expect_equal(out$results_overall$sitecount_avg,
+               blocks[, sum(n * blockwt * pop) / sum(blockwt * pop)])
+  expect_equal(out$results_overall$distance_min, min(s2b[blockwt > 0]$distance)) # closest block where people live
+  expect_equal(out$results_overall$sitecount_max, 2)
+  expect_equal(out$results_overall$sitecount_unique, 2)
+  # at each site, every resident inside that site's circle, at the distance to that site
+  for (id in p$pair) {
+    one <- merge(s2b[ejam_uniq_id == id], blockgroupstats[, .(bgid, pop)], by = "bgid")
+    one <- merge(one, blocks[, .(blockid, n)], by = "blockid")
+    got <- out$results_bysite[ejam_uniq_id == id]
+    expect_equal(got$distance_min_avgperson, one[, sum(distance * blockwt * pop) / sum(blockwt * pop)])
+    expect_equal(got$sitecount_avg, one[, sum(n * blockwt * pop) / sum(blockwt * pop)])
+    expect_equal(got$distance_min, min(one[blockwt > 0]$distance))
+    expect_equal(got$sitecount_unique, 2) # this site and the other one it overlaps
+    expect_equal(got$sitecount_overlapping, 1)
+  }
+  expect_equal(out$results_overall$sitecount_overlapping, 2) # both sites overlap another site
+})
+
+test_that("sitecount_unique and sitecount_overlapping count the sites sharing residents with each site", {
+  s2b <- data.table::copy(testoutput_getblocksnearby_1000pts_1miles)
+  out <- suppressWarnings(doaggregate(data.table::copy(s2b), sites2states_or_latlon = testpoints_1000,
+                                      radius = 1, silentinteractive = TRUE))
+  bysite <- out$results_bysite[!is.na(sitecount_unique)]
+  expect_true(all(bysite$sitecount_unique >= 1))
+  expect_equal(bysite$sitecount_overlapping, bysite$sitecount_unique - 1)
+  expect_true(all(bysite[sitecount_unique > 1, sitecount_max] > 1))
+  expect_true(any(bysite$sitecount_unique > 2))
+  # expected, site by site: every site found at any block with residents near this site
+  populated <- s2b[blockwt > 0]
+  overlapping <- bysite[sitecount_max > 1, ejam_uniq_id]
+  expected <- vapply(overlapping, function(id) {
+    data.table::uniqueN(populated[blockid %in% populated[ejam_uniq_id == id, blockid], ejam_uniq_id])
+  }, numeric(1))
+  expected[expected == 0] <- 1 # a site whose nearby blocks have no residents
+  expect_equal(bysite[match(overlapping, ejam_uniq_id), sitecount_unique], expected)
+  expect_equal(out$results_overall$sitecount_overlapping, sum(bysite$sitecount_overlapping > 0))
+})
+
+test_that("sites that share only blocks with no residents do not count as overlapping", {
+  blocks <- testoutput_getblocksnearby_1000pts_1miles[, .(blockid, bgid, blockwt)]
+  blocks <- unique(blocks, by = "blockid")
+  empty <- blocks[blockwt == 0][1]
+  full  <- blocks[blockwt > 0][1:2]
+  s2b <- data.table::rbindlist(list(
+    full[1][, .(ejam_uniq_id = 1L, blockid, distance = 0.5, blockwt, bgid)],
+    empty[,   .(ejam_uniq_id = 1L, blockid, distance = 0.5, blockwt, bgid)],
+    full[2][, .(ejam_uniq_id = 2L, blockid, distance = 0.5, blockwt, bgid)],
+    empty[,   .(ejam_uniq_id = 2L, blockid, distance = 0.5, blockwt, bgid)]
+  ))
+  out <- suppressMessages(suppressWarnings(doaggregate(s2b, radius = 1, silentinteractive = TRUE)))
+  expect_equal(out$results_bysite$sitecount_max, c(2, 2)) # the empty block is near both sites
+  expect_equal(out$results_bysite$sitecount_unique, c(1, 1))
+  expect_equal(out$results_bysite$sitecount_overlapping, c(0, 0))
+  expect_equal(out$results_overall$sitecount_overlapping, 0)
+})
+
+test_that("distance_min skips blocks with no residents", {
+  blocks <- testoutput_getblocksnearby_1000pts_1miles[, .(blockid, bgid, blockwt)]
+  blocks <- unique(blocks, by = "blockid")
+  empty <- blocks[blockwt == 0][1:2]
+  full  <- blocks[blockwt > 0][1:2]
+  s2b <- data.table::rbindlist(list(
+    empty[1][, .(ejam_uniq_id = 1L, blockid, distance = 0.1, blockwt, bgid)], # closest block, but no one lives there
+    full[1][,  .(ejam_uniq_id = 1L, blockid, distance = 0.4, blockwt, bgid)],
+    full[2][,  .(ejam_uniq_id = 1L, blockid, distance = 0.7, blockwt, bgid)],
+    empty[2][, .(ejam_uniq_id = 2L, blockid, distance = 0.2, blockwt, bgid)]  # site 2 has no residents at all
+  ))
+  out <- suppressMessages(suppressWarnings(doaggregate(s2b, radius = 1, silentinteractive = TRUE)))
+  got <- out$results_bysite[order(ejam_uniq_id)]
+  expect_equal(got$distance_min[1], 0.4)
+  expect_true(is.na(got$distance_min[2]))
+  expect_equal(out$results_overall$distance_min, 0.4)
+})
+
+test_that("sitecount_unique is right when many sites share many blocks (sparse matrix method)", {
+  # 70 sites that all share the same 5,000 blocks: the list of site pairs per block would have
+  # 70 * 70 * 5000 = 24.5 million rows, more than doaggregate() lists one by one.
+  blocks <- unique(testoutput_getblocksnearby_1000pts_1miles[blockwt > 0, .(blockid, bgid, blockwt)], by = "blockid")[1:5002]
+  dense <- data.table::rbindlist(c(
+    lapply(1:70, function(id) blocks[1:5000, .(ejam_uniq_id = id, blockid, distance = 0.5, blockwt, bgid)]),
+    list(blocks[c(1, 5001), .(ejam_uniq_id = 71L, blockid, distance = 0.5, blockwt, bgid)],  # shares block 1 with sites 1-70
+         blocks[5001,       .(ejam_uniq_id = 72L, blockid, distance = 0.5, blockwt, bgid)],  # shares a block only with site 71
+         blocks[5002,       .(ejam_uniq_id = 73L, blockid, distance = 0.5, blockwt, bgid)])  # shares nothing
+  ))
+  expect_gt(dense[, .N, by = "blockid"][N > 1, sum(as.numeric(N)^2)], 2e7)
+  out <- suppressMessages(suppressWarnings(doaggregate(dense, radius = 1, silentinteractive = TRUE)))
+  got <- out$results_bysite[order(ejam_uniq_id), sitecount_unique]
+  expect_equal(got, c(rep(71, 70), 72, 2, 1))
+  expect_equal(out$results_overall$sitecount_unique, 73)
+  expect_equal(out$results_overall$sitecount_overlapping, 72)
+})
+
+test_that("results_bybg_people keeps a separate distance for each site near a blockgroup (EJAM#31)", {
+  p <- doaggregate_test_overlap_pair()
+  out <- suppressWarnings(doaggregate(data.table::copy(p$s2b), sites2states_or_latlon = p$pts,
+                                      radius = 1, silentinteractive = TRUE))
+  bybg <- out$results_bybg_people
+  twosite_bgs <- bybg[, .N, by = "bgid"][N == 2, bgid]
+  expect_true(length(twosite_bgs) > 0)
+  dists <- bybg[bgid %in% twosite_bgs, .(differ = data.table::uniqueN(distance_min_avgperson) == 2), by = "bgid"]
+  expect_true(any(dists$differ))
+})
+
+test_that("distance by group functions use the nearest site and leave their input unchanged", {
+  p <- doaggregate_test_overlap_pair()
+  out <- suppressWarnings(doaggregate(data.table::copy(p$s2b), sites2states_or_latlon = p$pts,
+                                      radius = 1, silentinteractive = TRUE))
+  bybg <- out$results_bybg_people
+  before <- data.table::copy(bybg)
+
+  got <- distance_by_group1(bybg, demogvarname = "pctlowinc")
+  expect_identical(bybg, before)
+  nearest <- before[base::order(before$bgid, before$distance_min_avgperson, na.last = TRUE)][!duplicated(bgid)]
+  # a blockgroup with no residents inside the circle (bgwt 0) has NaN distance; it carries no weight
+  nearest <- nearest[!is.na(pctlowinc) & !is.na(distance_min_avgperson)]
+  expect_equal(got$avg_distance_for_group,
+               nearest[, sum(distance_min_avgperson * bgwt * pop * pctlowinc) / sum(bgwt * pop * pctlowinc)])
+
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  cdf <- suppressWarnings(distance_by_group_plot(bybg, demogvarname = "pctlowinc", demoglabel = "Low income"))
+  expect_identical(bybg, before)
+  expect_equal(NROW(cdf), data.table::uniqueN(before$bgid))
+  expect_equal(max(cdf$overall, na.rm = TRUE), 1)
+  invisible(utils::capture.output(
+    suppressWarnings(distance_cdf_by_group_plot(bybg, demogvarname = "pctlowinc"))
+  ))
+  expect_identical(bybg, before)
+})
