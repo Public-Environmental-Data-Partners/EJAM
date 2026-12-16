@@ -180,6 +180,17 @@ geocols = c("ejam_uniq_id", "pop", "ST", "statename", "REGION", "in_how_many_sta
 )
 summedcols <-  names(bgstats)[calctype(names(bgstats)) %in% 'sum of counts']
 summedcols <- setdiff(summedcols, "area") #
+summedcols <- setdiff(summedcols, "count.NPL") # withheld as NA in outputs (issue #653), tested below
+################### #
+test_that("count.NPL is NA in doaggregate outputs but kept in blockgroupstats (issue #653)", {
+  expect_true("count.NPL" %in% names(bysite))
+  expect_true(all(is.na(bysite$count.NPL)))
+  out <- suppressMessages(suppressWarnings(doaggregate(testoutput_getblocksnearby_10pts_1miles, silentinteractive = TRUE)))
+  expect_true(all(is.na(out$results_overall$count.NPL)))
+  expect_true(all(is.na(out$results_bysite$count.NPL)))
+  expect_true(all(is.na(out$results_bybg_people$count.NPL)))
+  expect_true(any(blockgroupstats$count.NPL > 0, na.rm = TRUE))
+})
 ################### #
 test_that("replicate geocols", {
 
