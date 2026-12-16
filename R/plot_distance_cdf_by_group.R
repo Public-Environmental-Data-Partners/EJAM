@@ -132,7 +132,22 @@ distance_by_group_plot <- function(
     return(x)
   }
 
-  x <- results_bybg_people # not a full slow copy... done by reference using data.table::
+  # One row per blockgroup: for a blockgroup near 2+ sites, keep the row for the nearest site (EJAM#31).
+  # Work on a new table, so the caller's results_bybg_people is not changed (it used to be
+  # re-sorted and have its per-site distances overwritten in place).
+  # If distance_min_avgperson is Inf or NA, use distance_min instead.
+  x <- data.table::as.data.table(results_bybg_people)
+  dist <- x$distance_min_avgperson
+  fixthese <- is.infinite(dist) | is.na(dist)
+  if (any(fixthese) && "distance_min" %in% names(x)) {
+    dist[fixthese] <- x$distance_min[fixthese]
+  }
+  dist[is.infinite(dist)] <- NA
+  cols <- intersect(c("bgid", "pop", "bgwt", demogvarname), names(x))
+  idx <- base::order(x$bgid, dist, na.last = TRUE)
+  x <- x[idx, ..cols]
+  x[ , distance_min_avgperson := dist[idx]]
+  x <- x[!duplicated(x$bgid)]
 
   # plot is too slow for huge datasets and can just plot a random sample of points if so huge:
   if (NROW(x) > 5000) {
@@ -140,40 +155,18 @@ distance_by_group_plot <- function(
     warning('plotting just a random sample of 5,000 of these blockgroups to show pattern quickly')
   }
 
-  # SHOULD IT USE distance_avg or distance_min_avgperson ?? ***
-# maybe should only work with x[, c(..demogvarname , 'distance_min_avgperson')]  not all columns now? ***
-  # if Inf distance in that min_avgperson column (not sure why it happens), just use distance_min which seems to have valid numbers.
-  fixthese = (is.infinite(x$distance_min_avgperson) | is.na(x$distance_min_avgperson))
-  if (any(fixthese)) {
-    x$distance_min_avgperson[fixthese  ]  <-  x$distance_min[fixthese]
-  }
-
-
-  # for a bg near 2+ sites, use the distance that is shorter (the distance to the closest of those sites)
-  x[ , distance_min_avgperson := min(distance_min_avgperson, na.rm = TRUE), by = "bgid"] #  very few duplicate bgid values should be here - just when 2 sites near a bg
-  # remove duplicated blockgroups now that you saved distance to closest site for each bg. since here we do not need stats site by site, so use shorter distance for any bg that is near 2+ sites.
-  x <- unique(x, by = "bgid")
-
   # specify residential population groups and reference (overall)
   x[ , overall := 1] # this represents the entire population, or 100 percent of the bg, to compare to x percent in any given subgroup of interest
   demogvarname <- c("overall", demogvarname)
-
-  # countvarname <- gsub("^min$","mins", gsub("pct","",demogvarname))
-  # this will not work for other indicator names, only those like pctlowinc as percentage and lowinc as count
-  # maybe instead use   names_d_count (but note none for Demog.Index, Demog.Index.Supp),   names_d_subgroups_count
-
-  x[ , overall := pop] # the count not the percent
   demoglabel <- c("Everyone", demoglabel)
 
-  # for each demog group, calculate the cumulative share of all people in the group, as distance increases among all the blockgroups
-  # what is the most efficient way to do this  ?
-  # we actually can just use counts that are in x, not calc counts from pop * pct
-  x[ , pop := as.numeric(pop)]
+  # weight = residents of the blockgroup inside the buffer (bgwt * pop), as in doaggregate()
+  if ("bgwt" %in% names(x)) {x[ , wt_people := as.numeric(bgwt * pop)]} else {x[ , wt_people := as.numeric(pop)]}
 
+  # for each demog group, calculate the cumulative share of all people in the group, as distance increases among all the blockgroups
   data.table::setorder(x, distance_min_avgperson)
 
-  # x[ , .SD := lapply(.SD, FUN = as.numeric), .SDcols = demogvarname]  ???
-  cumdata <- x[ , lapply(.SD, FUN = function(z) collapse::fcumsum(pop * z, fill = T) / sum(pop * z, na.rm = TRUE)),
+  cumdata <- x[ , lapply(.SD, FUN = function(z) collapse::fcumsum(wt_people * z, fill = T) / sum(wt_people * z, na.rm = TRUE)),
                 .SDcols = demogvarname]
   cumdata$dist <- x$distance_min_avgperson # has NA values
 
@@ -289,20 +282,25 @@ distance_cdf_by_group_plot <- function(
     setnames(x, c('dist', cnames))
     return(x)
   }
-  x <- results_bybg_people # not a full slow copy... done by reference using data.table::
+  # One row per blockgroup: for a blockgroup near 2+ sites, keep the row for the nearest site (EJAM#31).
+  # Work on a new table, so the caller's results_bybg_people is not changed (it used to be
+  # re-sorted and have its per-site distances overwritten in place).
+  x <- data.table::as.data.table(results_bybg_people)
+  dist <- x$distance_min_avgperson
+  dist[is.infinite(dist)] <- NA
+  cols <- intersect(c("bgid", "distance_min_avgperson", "pop", "bgwt", demogvarname), names(x))
+  x <- x[base::order(x$bgid, dist, na.last = TRUE), ..cols]
+  x <- x[!duplicated(x$bgid)]
+  x[is.infinite(distance_min_avgperson), distance_min_avgperson := NA]
   data.table::setorder(x, distance_min_avgperson)
 
-  # remove duplicated blockgroups, since here we do not need stats site by site, so use shorter distance for any bg that is near 2+ sites.
-  x[ , distance_min_avgperson := min(distance_min_avgperson, na.rm = TRUE), by = "bgid"]
-  x <- unique(x, by = "bgid")
-
-  # should recode this to use directly the counts of D instead of recreating them via pop * .SD
+  # weight = residents of the blockgroup inside the buffer (bgwt * pop), as in doaggregate()
+  if ("bgwt" %in% names(x)) {x[ , wt_people := as.numeric(bgwt * pop)]} else {x[ , wt_people := as.numeric(pop)]}
 
   cumdata <- x[ , .(
     dist = distance_min_avgperson,
-    # count_d = pop *   .SD,
-    cumall_d    = collapse::fcumsum(pop *   .SD,       fill = TRUE) / sum(pop *        .SD,  na.rm = TRUE) ,
-    cumall_nond = collapse::fcumsum(pop * (1 -   .SD), fill = TRUE) / sum(pop * (1 -   .SD), na.rm = TRUE)),
+    cumall_d    = collapse::fcumsum(wt_people *   .SD,       fill = TRUE) / sum(wt_people *        .SD,  na.rm = TRUE) ,
+    cumall_nond = collapse::fcumsum(wt_people * (1 -   .SD), fill = TRUE) / sum(wt_people * (1 -   .SD), na.rm = TRUE)),
     .SDcols = demogvarname]
   # actual names will be dist, cumall_d.pctlowinc, cumall_nond.pctlowinc  for example, but using partial colname below still works:
   graphics::plot(cumdata$dist, 100 * cumdata$cumall_d,

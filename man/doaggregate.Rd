@@ -208,6 +208,79 @@ or else an approach that uses higher resolution estimates of residential locatio
 the Decennial census blocks can provide, such as a dasymetric map approach.
 }
 
+\section{\strong{Counts of overlapping sites, and of sites at or near residents:}}{
+Several columns count how many of the analyzed sites the residents are at or near.
+A resident is "at or near" a site if the internal point of the resident's Census block is
+within the radius of a site point, or inside a site that is a polygon or Census unit
+(or inside the buffer added around it, if any).
+Only an analysis of points with a radius, or of buffered polygons or Census units, finds residents near a site.
+For a polygon or Census unit with no buffer, "at or near" means only inside it.
+\itemize{
+\item \code{sitecount_avg}: How many analyzed sites the average resident is at or near (a population-weighted average).
+It counts this site too, so 1 means no resident here is at or near any other analyzed site.
+\item \code{sitecount_max}: The most analyzed sites that any one Census block here is at or near, counting this site.
+For a single site, 2 means that some blocks here are also at or near 1 other analyzed site.
+\item \code{sitecount_unique}: For a single site, this site plus every other analyzed site that shares residents with it,
+so it always equals \code{sitecount_overlapping + 1}.
+In the overall results, the number of analyzed sites that have any Census blocks at or near them.
+\item \code{sitecount_overlapping}: explained just below.
+}
+
+\strong{\code{sitecount_overlapping} in the overall results} of a multisite analysis means
+"At (or near) how many of the analyzed sites are any of the residents at (or near) more than just one of the analyzed sites?"
+or in other words, "How many of the analyzed sites overlap with another analyzed site in their residents,
+in the sense of sharing any block centroids?"
+
+\strong{\code{sitecount_overlapping} for a single site} means
+"How many other unique analyzed sites overlap with this site in their residents,
+in the sense of sharing any block centroids?
+Note that this total (e.g., 2 others overlap with this site) can be larger than
+the maximum count of other sites at or near any one resident (e.g., have up to 1 other site at or near them),
+since some residents at this site may be at or near one other site while other residents here
+may be at or near a different other site, for a collective total of 2 other sites."
+
+If being at or near the analyzed sites is an indication of "impacts"
+(e.g., potential environmental stressors like sources of pollutant exposure or risk),
+these counts of other sites at or near residents are an indication of cumulative impacts.
+In other words, the numbers reveal places where residents actually have
+two or more of these sites at or near their residence.
+
+Only blocks with residents count as shared. Two sites that share only blocks with no residents
+do not count as overlapping, although \code{sitecount_max} does count those blocks.
+The "block centroid" here is the internal point that the Census Bureau provides for each block.
+For Census units such as counties or states, units that contain any of the same residents
+overlap, such as a county and the state it is in.
+}
+
+\section{\strong{Distance to closest site:}}{
+How distance is defined depends on the type of analysis:
+\itemize{
+\item \strong{Points with a radius:} the straight-line distance from the site point to the internal point
+of each Census block within the radius.
+\item \strong{Polygons or Census units (FIPS codes), with or without an added buffer:} no distance is measured.
+Every Census block whose internal point is inside the polygon or Census unit, or inside its buffer,
+gets a distance of 0. So \code{distance_min} and \code{distance_min_avgperson} are 0 and say nothing about proximity.
+Residents in an added buffer also get 0, not their distance from the edge of the polygon or Census unit.
+}
+
+For an analysis of points with a radius,
+"Distance to closest site" (\code{distance_min}) is calculated as the minimum distance from any resident
+(actually from their block's internal point) to the analyzed site.
+For a single site, it is the distance from that site to the closest resident analyzed there.
+In the overall results, it is the shortest distance from any resident to any of the analyzed sites.
+It is meant to indicate approximately how close the sites are to at least some residents.
+The exact distance from some residences will be even shorter than the estimate, and longer from others.
+Since the distance is measured from Census block points not every individual residence,
+(& to site points, for sites defined that way), it is an approximation.
+The approximation becomes less realistic for shorter distances at larger sites or larger census blocks.
+Actual sites and residences and their Census blocks are, of course, not actual points,
+so any reported distance that is not much larger than the size of the residential Census block
+or the analyzed site should be interpreted very cautiously.
+This is true for all the reported distances but is especially relevant for a "minimum" distance indicator.
+
+Only Census blocks where people live count, so \code{distance_min} is blank for a site where no one lives.
+}
+
 \examples{
 EJAM:::structure.of.output.list(testoutput_doaggregate_10pts_1miles)
 

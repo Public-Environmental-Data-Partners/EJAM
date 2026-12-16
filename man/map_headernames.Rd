@@ -5,7 +5,7 @@
 \alias{map_headernames}
 \title{map_headernames provides metadata about all indicators in EJScreen / EJAM}
 \format{
-An object of class \code{data.frame} with 952 rows and 48 columns.
+An object of class \code{data.frame} with 953 rows and 48 columns.
 }
 \usage{
 map_headernames

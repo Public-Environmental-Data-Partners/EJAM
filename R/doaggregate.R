@@ -83,6 +83,81 @@
 #' or else an approach that uses higher resolution estimates of residential locations than even
 #' the Decennial census blocks can provide, such as a dasymetric map approach.
 #'
+#' @details  # **Counts of overlapping sites, and of sites at or near residents:** ####################################################################
+#'
+#' Several columns count how many of the analyzed sites the residents are at or near.
+#' A resident is "at or near" a site if the internal point of the resident's Census block is
+#' within the radius of a site point, or inside a site that is a polygon or Census unit
+#' (or inside the buffer added around it, if any).
+#' Only an analysis of points with a radius, or of buffered polygons or Census units, finds residents near a site.
+#' For a polygon or Census unit with no buffer, "at or near" means only inside it.
+#'
+#'  - `sitecount_avg`: How many analyzed sites the average resident is at or near (a population-weighted average).
+#'    It counts this site too, so 1 means no resident here is at or near any other analyzed site.
+#'
+#'  - `sitecount_max`: The most analyzed sites that any one Census block here is at or near, counting this site.
+#'    For a single site, 2 means that some blocks here are also at or near 1 other analyzed site.
+#'
+#'  - `sitecount_unique`: For a single site, this site plus every other analyzed site that shares residents with it,
+#'    so it always equals `sitecount_overlapping + 1`.
+#'    In the overall results, the number of analyzed sites that have any Census blocks at or near them.
+#'
+#'  - `sitecount_overlapping`: explained just below.
+#'
+#' **`sitecount_overlapping` in the overall results** of a multisite analysis means
+#' "At (or near) how many of the analyzed sites are any of the residents at (or near) more than just one of the analyzed sites?"
+#' or in other words, "How many of the analyzed sites overlap with another analyzed site in their residents,
+#' in the sense of sharing any block centroids?"
+#'
+#' **`sitecount_overlapping` for a single site** means
+#' "How many other unique analyzed sites overlap with this site in their residents,
+#' in the sense of sharing any block centroids?
+#' Note that this total (e.g., 2 others overlap with this site) can be larger than
+#' the maximum count of other sites at or near any one resident (e.g., have up to 1 other site at or near them),
+#' since some residents at this site may be at or near one other site while other residents here
+#' may be at or near a different other site, for a collective total of 2 other sites."
+#'
+#' If being at or near the analyzed sites is an indication of "impacts"
+#' (e.g., potential environmental stressors like sources of pollutant exposure or risk),
+#' these counts of other sites at or near residents are an indication of cumulative impacts.
+#' In other words, the numbers reveal places where residents actually have
+#' two or more of these sites at or near their residence.
+#'
+#' Only blocks with residents count as shared. Two sites that share only blocks with no residents
+#' do not count as overlapping, although `sitecount_max` does count those blocks.
+#' The "block centroid" here is the internal point that the Census Bureau provides for each block.
+#' For Census units such as counties or states, units that contain any of the same residents
+#' overlap, such as a county and the state it is in.
+#'
+#' @details  # **Distance to closest site:** ####################################################################
+#'
+#' How distance is defined depends on the type of analysis:
+#'
+#'  - **Points with a radius:** the straight-line distance from the site point to the internal point
+#'    of each Census block within the radius.
+#'
+#'  - **Polygons or Census units (FIPS codes), with or without an added buffer:** no distance is measured.
+#'    Every Census block whose internal point is inside the polygon or Census unit, or inside its buffer,
+#'    gets a distance of 0. So `distance_min` and `distance_min_avgperson` are 0 and say nothing about proximity.
+#'    Residents in an added buffer also get 0, not their distance from the edge of the polygon or Census unit.
+#'
+#' For an analysis of points with a radius,
+#' "Distance to closest site" (`distance_min`) is calculated as the minimum distance from any resident
+#' (actually from their block's internal point) to the analyzed site.
+#' For a single site, it is the distance from that site to the closest resident analyzed there.
+#' In the overall results, it is the shortest distance from any resident to any of the analyzed sites.
+#' It is meant to indicate approximately how close the sites are to at least some residents.
+#' The exact distance from some residences will be even shorter than the estimate, and longer from others.
+#' Since the distance is measured from Census block points not every individual residence,
+#' (& to site points, for sites defined that way), it is an approximation.
+#' The approximation becomes less realistic for shorter distances at larger sites or larger census blocks.
+#' Actual sites and residences and their Census blocks are, of course, not actual points,
+#' so any reported distance that is not much larger than the size of the residential Census block
+#' or the analyzed site should be interpreted very cautiously.
+#' This is true for all the reported distances but is especially relevant for a "minimum" distance indicator.
+#'
+#' Only Census blocks where people live count, so `distance_min` is blank for a site where no one lives.
+#'
 #'
 #' @param sites2blocks table in [data.table](https://r-datatable.com) format,
 #'   of distances in miles between all sites (facilities) and
@@ -645,9 +720,11 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     warning( "Note the distance for proximity score might need to get adjusted to be the minimum possible value of 0.9 * effective radius of block_radius_miles which is no longer done by default in getblocksnearby() and 1/d is wrong if distance unadjusted is 0, e.g.")
     sites2blocks[, `:=`(
       proximityscore =  1 / distance,  # score here is for only 1 site per block. summed later across all sites near a given block, then get popwtd mean of block prox scores.
-      sitecount = .N,   # but that is done again below, right?
-      # How far is closest site, for each unique block (resident, essentially, or actually avg resident in the block)? # distance_min = collapse::fmin(distance) #,
-      distance_min = distance[1]   # temporarily use first distance among sites near this block to see if essential and how much does this slow it down?
+      sitecount = .N,   # how many sites are near this block
+      # How far is the closest site, for each unique block (resident, essentially, or actually avg resident in the block)?
+      # Must be min(), not distance[1]: sites2blocks is keyed by ejam_uniq_id first, so distance[1] is the distance to the
+      # lowest-numbered nearby site, not the nearest one (EJAM#56). data.table GForce makes min() here as fast as distance[1].
+      distance_min = min(distance)
     ),
     by = "blockid"]
     if (anyNA(sites2blocks$proximityscore)) {message("Proximity scores were requested but set to Inf where distance=0 as when analyzing unbuffered polygons or FIPS or using unadjusted small distances that can equal zero")}
@@ -655,9 +732,11 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
   } else {
 
     sites2blocks[, `:=`(
-      sitecount = .N,  # but that is done again below, right?
-      # How far is closest site, for each unique block (resident, essentially, or actually avg resident in the block)?  # distance_min = collapse::fmin(distance) #,
-      distance_min = distance[1] # temporarily use first distance among sites near this block to see if essential and how much does this slow it down?
+      sitecount = .N,  # how many sites are near this block
+      # How far is the closest site, for each unique block (resident, essentially, or actually avg resident in the block)?
+      # Must be min(), not distance[1]: sites2blocks is keyed by ejam_uniq_id first, so distance[1] is the distance to the
+      # lowest-numbered nearby site, not the nearest one (EJAM#56). data.table GForce makes min() here as fast as distance[1].
+      distance_min = min(distance)
     ),
     by = "blockid"]
   }
@@ -711,6 +790,14 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
     ),
     by = "blockid"]
   }
+  # Distance to the closest site counts only blocks where people live (EJAM#56), so the overall and
+  # per-blockgroup distance_min skip blocks with no residents. distance_min_avgperson already gives them no weight.
+  sites2blocks_overall[!(blockwt > 0), distance_min := NA_real_]
+  # At each site, distance_min is the distance to that site, again only for blocks where people live.
+  # This column takes the place of distance_min, which sites2blocks no longer needs. That is faster than
+  # picking out blocks with residents within each group below, and uses no more memory.
+  sites2blocks[, distance_if_residents := data.table::fifelse(blockwt > 0, distance, NA_real_)]
+  sites2blocks[, distance_min := NULL]
   #  length(testoutput_getblocksnearby_10pts_1miles$blockid) [1] 11567
   #  length(unique(testoutput_getblocksnearby_10pts_1miles$blockid)) [1] 11334
 
@@ -764,7 +851,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
       .(bgwt = sum(blockwt, na.rm = TRUE),     # 550 msec ??
 
         proximityscore = collapse::fmean(proximityscore,   w = blockwt),
-        distance_min   = collapse::fmin(distance),  # already did min or else do only here but not both
+        distance_min   = collapse::fmin(distance_if_residents), # closest block where people live (EJAM#56)
         distance_min_avgperson   = collapse::fmean(distance, w = blockwt), # na.rm = T is default
         sitecount_avg    = collapse::fmean(sitecount, w = blockwt),
         sitecount_max    = collapse::fmax(sitecount ),
@@ -802,7 +889,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
       .(bgwt = sum(blockwt, na.rm = TRUE),     # 550 msec ??
 
         # proximityscore = collapse::fmean(proximityscore,   w = blockwt),
-        distance_min     = collapse::fmin(distance),
+        distance_min     = collapse::fmin(distance_if_residents), # closest block where people live (EJAM#56)
         distance_min_avgperson   = collapse::fmean(distance, w = blockwt), # na.rm = T is default
         sitecount_avg    = collapse::fmean(sitecount, w = blockwt),
         sitecount_max    = collapse::fmax(sitecount ),
@@ -1173,28 +1260,73 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
   # [5] "distance_min"  "distance_min_avgperson"
   # [7] "sitecount_avg"  "sitecount_max"  "sitecount_unique"
 
+  # Averages are weighted by bgwt * pop, the residents of each blockgroup who are inside the buffer,
+  # as for every other average in doaggregate(). Weighting by pop alone (the whole blockgroup) gave
+  # blockgroups barely inside the buffer, at its far edge, as much weight as those fully inside (EJAM#56).
   results_bysite_minmax <- sites2bgs_plusblockgroupdata_bysite[ , .(
     distance_min = collapse::fmin(distance_min),
-    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = pop),   # distance_min_avgperson = weighted.mean(distance_min_avgperson, w= pop, na.rm=TRUE),
+    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = bgwt * pop),
     sitecount_max    = collapse::fmax(sitecount_max ) ,
 
-    sitecount_unique = collapse::fnunique(ejam_uniq_id), ######## CHECK THIS
-    sitecount_avg    = collapse::fmean(sitecount_avg, w = pop)  # sitecount_avg     =weighted.mean(sitecount_avg, w= pop, na.rm=TRUE)
+    sitecount_unique = 1L, # this site itself; sites that share residents with others are updated just below
+    sitecount_avg    = collapse::fmean(sitecount_avg, w = bgwt * pop)
 
   ), by = .(ejam_uniq_id) ]
+
+  ## _sitecount_unique at each site ####
+  # How many unique sites (this one included) are near anyone who is near this site?
+  # 1 means no overlap with any other site; 3 means some residents near this site are also near 2 other sites (EJAM#56).
+  # sitecount_overlapping is the same count without this site: how many OTHER analyzed sites share residents with it.
+  # Two sites overlap if they share a block that has residents (blockwt > 0), so only blocks near 2+ sites matter.
+  # A shared block with no residents does not count, so a site can have sitecount_max 2 but sitecount_unique 1.
+  # A compact FIPS table (one row per blockgroup, from getblocksnearby_from_fips(compact = TRUE)) uses the
+  # blockgroup's lowest block ID in every row for that blockgroup, so 2 FIPS units sharing a blockgroup share that blockid.
+  # A table mixing compact rows and block rows (EJAM#778) would need to compare compact rows by bgid instead.
+  sites2blocks_shared <- sites2blocks[sitecount > 1L & !is.na(blockid) & blockwt > 0, .(ejam_uniq_id, blockid)]
+  if (NROW(sites2blocks_shared) > 0) {
+    # The self-join below makes one row per pair of sites at each shared block, which is sum(sitecount) over these rows.
+    if (sites2blocks[sitecount > 1L & !is.na(blockid) & blockwt > 0, sum(as.numeric(sitecount))] <= 2e7) {
+      # Typical analyses: list each pair of sites sharing a block, then count unique pairs. Takes < 0.1 s.
+      site_pairs <- sites2blocks_shared[sites2blocks_shared, on = "blockid",
+                                        .(ejam_uniq_id = x.ejam_uniq_id, other_id = i.ejam_uniq_id),
+                                        allow.cartesian = TRUE, nomatch = NULL]
+      sitecount_unique_bysite <- unique(site_pairs)[, .(sitecount_unique = .N), by = "ejam_uniq_id"]
+      rm(site_pairs)
+    } else {
+      # Many sites sharing many blocks (e.g., 500 sites at 3 miles in one city): the pairs list would need 100M+ rows.
+      # Instead, a sparse site-by-block matrix times its transpose is nonzero where 2 sites share any of these blocks.
+      site_grp  <- collapse::GRP(sites2blocks_shared$ejam_uniq_id)
+      block_grp <- collapse::GRP(sites2blocks_shared$blockid)
+      site_by_block <- Matrix::sparseMatrix(i = site_grp$group.id, j = block_grp$group.id, x = 1,
+                                            dims = c(site_grp$N.groups, block_grp$N.groups))
+      site_by_site <- Matrix::tcrossprod(site_by_block)
+      sitecount_unique_bysite <- data.table(ejam_uniq_id = site_grp$groups[[1]],
+                                            sitecount_unique = as.integer(Matrix::colSums(site_by_site != 0)))
+      rm(site_grp, block_grp, site_by_block, site_by_site)
+    }
+    results_bysite_minmax[sitecount_unique_bysite, sitecount_unique := i.sitecount_unique, on = "ejam_uniq_id"]
+    rm(sitecount_unique_bysite)
+  }
+  rm(sites2blocks_shared)
+  results_bysite_minmax[, sitecount_overlapping := sitecount_unique - 1L]
+  data.table::setcolorder(results_bysite_minmax, "sitecount_overlapping", after = "sitecount_unique")
   #
   results_bysite <- merge(results_bysite, results_bysite_minmax, by = "ejam_uniq_id") # data.table uses by=, not on=, for merge() or groupingby, and uses on=  for JOINS!
   if (is.function(updateProgress)) {
     boldtext <- paste0('Joining blockgroups to EJScreen indicators')
     updateProgress(message_main = boldtext, value = as.numeric(difftime(Sys.time(), start_time, units = "secs"))) #value was 0.6 in non timer approach
   }
-  results_overall_minmax <- sites2bgs_plusblockgroupdata_bysite[ , .(
+  # Overall stats use the _overall table, which counts each resident once and gives each one the
+  # distance to the NEAREST site. The _bysite table counts a resident near 2 sites twice, once
+  # at each site's distance, which overstated the avg person's distance to the closest site (EJAM#56).
+  results_overall_minmax <- sites2bgs_plusblockgroupdata_overall[ , .(
     distance_min = collapse::fmin(distance_min),
-    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = pop),   # distance_min_avgperson = weighted.mean(distance_min_avgperson, w= pop, na.rm=TRUE),
+    distance_min_avgperson = collapse::fmean(distance_min_avgperson, w = bgwt * pop),
     sitecount_max    = collapse::fmax(sitecount_max ) ,
 
-    sitecount_unique = collapse::fnunique(ejam_uniq_id), ######## CHECK THIS
-    sitecount_avg     = collapse::fmean(sitecount_avg, w = pop)   # sitecount_avg     =weighted.mean(sitecount_avg, w= pop, na.rm=TRUE)
+    sitecount_unique = collapse::fnunique(sites2bgs_plusblockgroupdata_bysite$ejam_uniq_id), # sites with any blocks nearby, even blocks with no residents
+    sitecount_overlapping = sum(results_bysite_minmax$sitecount_overlapping > 0L), # sites that share residents with any other site
+    sitecount_avg     = collapse::fmean(sitecount_avg, w = bgwt * pop)
   ) ]
   results_overall <- cbind(results_overall, results_overall_minmax) # cbind not merge, since only 1 row
 
@@ -1794,7 +1926,7 @@ doaggregate <- function(sites2blocks, sites2states_or_latlon=NA,
       names_sitesinarea,    # E                # "count.NPL"      "count.TSDF"     "num_waterdis"   "num_airpoll"    "num_brownfield" "num_tri"
 
       ### SITE COUNTS and proximity (E-LIKE) from EJAM count of other sites near this site (re: people with 2+ near them)
-      'sitecount_max', 'sitecount_unique', 'sitecount_avg',
+      'sitecount_max', 'sitecount_unique', 'sitecount_overlapping', 'sitecount_avg',
       'distance_min', 'distance_min_avgperson',
 
       # (BUT put all EJ at the end? - only pctile and raw, not avg, not ratio)

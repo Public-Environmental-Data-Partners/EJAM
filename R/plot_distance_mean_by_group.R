@@ -261,13 +261,21 @@ distance_by_group1 <- function(results_bybg_people,
     ))
   }
 
-  # remove duplicated blockgroups, since here we do not need stats site by site, so use shorter distance for any bg that is near 2+ sites.
-  results_bybg_people[ , distance_avg := min(distance_min_avgperson, na.rm = TRUE), by = "bgid"] # bug? they seem to be identical so taking min does nothing here???
-  results_bybg_people[is.infinite(distance_avg), distance_avg := NA]
-  results_bybg_people <- unique(results_bybg_people, by = "bgid")
-  # results_bybg_people$distance_avg[ is.infinite(results_bybg_people$distance_min_avgperson)]  <- NA
-  distance_avg_d    <- results_bybg_people[ , sum(distance_min_avgperson * pop *      .SD,  na.rm = TRUE) / sum(pop *      .SD,  na.rm = TRUE), .SDcols = demogvarname]
-  distance_avg_nond <- results_bybg_people[ , sum(distance_min_avgperson * pop * (1 - .SD), na.rm = TRUE) / sum(pop * (1 - .SD), na.rm = TRUE), .SDcols = demogvarname]
+  # One row per blockgroup: for a blockgroup near 2+ sites, keep the row for the nearest site (EJAM#31).
+  # Work on a new table, so the caller's results_bybg_people is not changed.
+  # (The old code added a column to the caller's table by reference, then ignored that column
+  # and used whichever site's row came first.)
+  cols <- intersect(c("bgid", "distance_min_avgperson", "pop", "bgwt", demogvarname), names(results_bybg_people))
+  x <- data.table::as.data.table(results_bybg_people)
+  dist <- x$distance_min_avgperson
+  dist[is.infinite(dist)] <- NA
+  x <- x[base::order(x$bgid, dist, na.last = TRUE), ..cols]
+  x <- x[!duplicated(x$bgid)]
+  x[is.infinite(distance_min_avgperson), distance_min_avgperson := NA]
+  # weight = residents of the blockgroup inside the buffer (bgwt * pop), as in doaggregate()
+  if ("bgwt" %in% names(x)) {x[ , wt_people := bgwt * pop]} else {x[ , wt_people := pop]}
+  distance_avg_d    <- x[ , sum(distance_min_avgperson * wt_people *      .SD,  na.rm = TRUE) / sum(wt_people *      .SD,  na.rm = TRUE), .SDcols = demogvarname]
+  distance_avg_nond <- x[ , sum(distance_min_avgperson * wt_people * (1 - .SD), na.rm = TRUE) / sum(wt_people * (1 - .SD), na.rm = TRUE), .SDcols = demogvarname]
   # cat(
   #   round( distance_avg_d,   3), " vs ",
   #   round( distance_avg_nond,3),

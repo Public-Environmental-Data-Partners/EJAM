@@ -627,6 +627,9 @@ test_that("getblocksnearby_from_fips(compact = TRUE) has one row per blockgroup,
   expect_equal(out_compact$results_bybg_people, out_full$results_bybg_people)
   expect_equal(out_compact$count_of_blocks_near_multiple_sites, out_full$count_of_blocks_near_multiple_sites)
   expect_gt(out_compact$count_of_blocks_near_multiple_sites, 0)
+  # the state overlaps both counties; each county overlaps only the state
+  expect_equal(out_compact$results_bysite$sitecount_unique, c(3, 2, 2))
+  expect_equal(out_compact$results_bysite$sitecount_overlapping, c(2, 1, 1))
 })
 
 test_that("getblocksnearby_from_fips() finds every blockgroup whose code starts with each FIPS, for a mix of types", {

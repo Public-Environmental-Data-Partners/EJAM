@@ -5,7 +5,7 @@
 \alias{names_e_other}
 \title{a list of variable names for internal use in EJAM}
 \format{
-An object of class \code{character} of length 5.
+An object of class \code{character} of length 6.
 }
 \usage{
 names_e_other
