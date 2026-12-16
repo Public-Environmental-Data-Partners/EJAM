@@ -1611,6 +1611,10 @@ golem_add_external_resources <- function() {
 #' `EJAM_POSTHOG_KEY` (e.g., `ENV EJAM_POSTHOG_KEY=phc_...` in the deploy
 #' Dockerfile), or by launching with `ejamapp(posthog_key = "phc_...")`.
 #'
+#' The script also passes on EJAM's own usage events, which the server sends
+#' on those deploys, such as how sites were selected and how each analysis
+#' ended. See usage_events_js() in utils_usage_analytics.R.
+#'
 #' @param key a PostHog project key, which starts with "phc_". Project keys are
 #'   public by design (every visitor's browser sees them) and can only send
 #'   events. Anything else, such as a personal API key ("phx_..."), which is a
@@ -1637,6 +1641,6 @@ posthog_script <- function(key = global_or_param("posthog_key") %||% Sys.getenv(
     "person_profiles: 'identified_only'", # or 'always' to create profiles for anonymous users as well
     "});"
   )
-  tags$script(HTML(paste(loader, init, sep = "\n")))
+  tags$script(HTML(paste(loader, init, usage_events_js(), sep = "\n")))
 }
 ########################################################################### #
