@@ -5,11 +5,15 @@
 \title{Find the memory limit of the container this R process runs in, if any}
 \usage{
 memory_container_limit_bytes(
-  files = c("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes")
+  files = c("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"),
+  ecs_metadata_uri = Sys.getenv("ECS_CONTAINER_METADATA_URI_V4")
 )
 }
 \arguments{
 \item{files}{cgroup files to check, in order: cgroup v2 first, then cgroup v1.}
+
+\item{ecs_metadata_uri}{address of the AWS ECS task metadata endpoint (version 4), which
+ECS puts in the environment variable ECS_CONTAINER_METADATA_URI_V4. Use "" to skip that step.}
 }
 \value{
 the limit in bytes, or NA if no limit was found
@@ -19,10 +23,14 @@ Find the memory limit of the container this R process runs in, if any
 }
 \details{
 Reads the Linux "control group" (cgroup) memory limit that container platforms
-such as AWS ECS/Fargate and Docker set for a container. Returns NA when there is no
-limit, as on a laptop or on a server without a container memory limit.
+such as Docker set for a container. If that shows no limit, asks the AWS ECS task
+metadata endpoint for the memory limit of the whole task, using
+\code{\link[=memory_ecs_task_limit_bytes]{memory_ecs_task_limit_bytes()}}. That second step is needed on AWS ECS/Fargate when memory
+is set only for the task and not for the container, as for the hosted app: the container's
+own cgroup file then says there is no limit, although the task is stopped if it uses more
+than the task's memory. Returns NA when no limit is found, as on a laptop.
 }
 \seealso{
-\code{\link[=memory_cap_for_app]{memory_cap_for_app()}}
+\code{\link[=memory_cap_for_app]{memory_cap_for_app()}} \code{\link[=memory_ecs_task_limit_bytes]{memory_ecs_task_limit_bytes()}}
 }
 \keyword{internal}

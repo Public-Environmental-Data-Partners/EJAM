@@ -83,6 +83,7 @@ msg <- utils::capture.output({
     # limit minus default_memory_reserve_gb, so a too-large analysis stops with a message for that user
     # instead of the container running out of memory and ending every user's session. No cap if no
     # container limit is found (e.g., on a laptop) or if the R_MAX_VSIZE environment variable is set.
+    # On AWS ECS/Fargate the limit is the memory set for the task, read from the ECS task metadata endpoint.
     default_memory_cap_gb     = NA, # NA means use the container limit minus default_memory_reserve_gb; or a number of GB
     default_memory_reserve_gb = 3,  # GB left for memory used outside R's own (block index, arrow data, packages, pandoc, Chrome)
 

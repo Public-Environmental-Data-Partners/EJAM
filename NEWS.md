@@ -5,6 +5,7 @@ It was left as-is when it appears as all caps in repository names (EJSCREEN-Data
 - `ejam2barplot_sites()`, `plot_barplot_sites()`, and their grouped-site counterparts (`ejam2barplot_sitegroups()` and `plot_barplot_sitegroups()`) now return a ggplot by default. Use `style = "base"` for base graphics arguments and bar midpoints.
 - `ejam2barplot_areafeatures()` now uses shorter and smaller x axis labels.
 - Ratio barplots show an infinite ratio as a zero-height bar with the note "Avg is zero".
+- The hosted web app now finds its memory limit on AWS, so an analysis too large for the server stops with a message instead of the app being stopped (#504).
 
 # EJAM 4.2024.1 (December 2026)
 
